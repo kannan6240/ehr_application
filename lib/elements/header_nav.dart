@@ -1,0 +1,300 @@
+import 'package:ehr_application/elements/main_menu_button.dart';
+import 'package:ehr_application/variables/colors.dart';
+//import 'package:ehr_application/colors.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+void main() {
+  runApp(const YoudrsHeader());
+}
+
+const List<String> list = <String>['HEMA', 'HEASC'];
+
+class LocationDropdown extends StatefulWidget {
+  const LocationDropdown({super.key});
+
+  @override
+  State<LocationDropdown> createState() => _LocationDropdownState();
+}
+
+class _LocationDropdownState extends State<LocationDropdown> {
+  String dropdownValue = 'HEMA';
+
+  @override
+  Widget build(BuildContext context) {
+    return PopupMenuButton<int>(
+      tooltip: 'Select Provider',
+      menuPadding: EdgeInsets.symmetric(vertical: 0),
+      offset: Offset(40, 28),
+      elevation: 8,
+      onSelected: (int value) {
+        setState(() {
+          if (value == 1) {
+            dropdownValue = 'HEMA';
+          } else if (value == 2) {
+            dropdownValue = 'HEASC';
+          }
+        });
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 1,
+          child: Text('HEMA'),
+        ),
+        PopupMenuItem(
+          value: 2,
+          child: Text('HEASC'),
+        ),
+      ],
+      child: Row(
+        mainAxisSize: MainAxisSize.max,
+        children: [
+          Text(
+            dropdownValue,
+            style: TextStyle(color: Colors.white),
+          ),
+          Icon(
+            Icons.keyboard_arrow_down_outlined,
+            size: 14,
+            color: Colors.white,
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class YoudrsHeader extends StatelessWidget {
+  const YoudrsHeader({super.key});
+// Method to show Mega Menu as a modal
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+          width: double.infinity,
+          height: AppSize.headerHeight,
+          decoration: BoxDecoration(color: Color(0xff1B3F69), boxShadow: const [
+            BoxShadow(
+              blurRadius: 20,
+              color: Color(0x54000000),
+              offset: Offset(0, 5),
+            )
+          ]),
+          child: Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(16, 0, 16, 0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(8, 0, 0, 0),
+                  child: Row(
+                    children: [
+                      MainMenuButton(),
+                      SizedBox(width: 24),
+                      Image.asset(
+                        'assets/images/yourdrs-logo.png',
+                        width: 160,
+                        height: 24,
+                        fit: BoxFit.fitWidth,
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(8, 8, 0, 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(24, 0, 8, 0),
+                        child: SizedBox(
+                          width: 512,
+                          height: 32,
+                          child: SearchBar(
+                            leading: SvgPicture.asset(
+                              'assets/icons/search.svg',
+                              width: 14,
+                              height: 14,
+                              colorFilter: ColorFilter.mode(
+                                  Colors.white, BlendMode.srcIn),
+                            ),
+                            side: WidgetStateProperty.resolveWith((states) {
+                              if (states.contains(WidgetState.focused)) {
+                                return BorderSide(
+                                    color: Color.fromARGB(124, 255, 255, 255),
+                                    width: 4,
+                                    strokeAlign: BorderSide.strokeAlignOutside);
+                              }
+                              if (states.contains(WidgetState.hovered)) {
+                                return const BorderSide(
+                                    color: Color(0xffD1D9E1),
+                                    strokeAlign: BorderSide.strokeAlignOutside);
+                              }
+                              return const BorderSide(color: Color(0xff8D9FB4));
+                            }),
+                            backgroundColor: WidgetStateProperty.all(
+                              Color(0xff5F7896),
+                            ),
+                            overlayColor:
+                                WidgetStateProperty.resolveWith((states) {
+                              if (states.contains(WidgetState.focused)) {
+                                return Color(0xff315278);
+                              }
+                              return Color(0xff5F7896);
+                            }),
+                            textStyle: WidgetStateProperty.all(
+                                TextStyle(color: Colors.white, fontSize: 14)),
+                            hintText: 'Search',
+                            hintStyle: WidgetStateProperty.all(
+                                TextStyle(color: Colors.white)),
+                            elevation: WidgetStateProperty.all(0),
+                            padding:
+                                WidgetStateProperty.all(EdgeInsets.symmetric(
+                              horizontal: 16,
+                            )),
+                          ),
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(0, 8, 0, 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.max,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(24, 0, 8, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          mainAxisSize: MainAxisSize.max,
+                          children: [
+                            SizedBox(width: 63, child: LocationDropdown()),
+                            SizedBox(
+                              width: 16,
+                            ),
+                            IconButton(
+                              /* icon: Icon(
+                                  Icons.style_outlined,
+                                  size: 20,
+                                ), */
+                              icon: SvgPicture.asset(
+                                'assets/icons/tags.svg',
+                                width: 18,
+                                height: 18,
+                                colorFilter: ColorFilter.mode(
+                                    Colors.white, BlendMode.srcIn),
+                              ),
+                              color: Colors.white,
+                              tooltip: 'Tags',
+                              onPressed: () {
+                                //Tag On-Pressed
+                              },
+                            ),
+                            SizedBox(
+                              width: 8,
+                            ),
+                            IconButton(
+                              icon: SvgPicture.asset(
+                                'assets/icons/notification.svg',
+                                width: 18,
+                                height: 18,
+                                colorFilter: ColorFilter.mode(
+                                    Colors.white, BlendMode.srcIn),
+                              ),
+                              color: Colors.white,
+                              tooltip: 'Notifications',
+                              onPressed: () {
+                                //Notification On-Pressed
+                              },
+                            ),
+                            SizedBox(
+                              width: 12,
+                            ),
+                            PopupMenuButton<int>(
+                              offset: Offset(-8, 36),
+                              tooltip: 'Profile Menu',
+                              menuPadding: EdgeInsets.symmetric(
+                                vertical: 0,
+                              ),
+                              elevation: 8,
+                              icon: CircleAvatar(
+                                radius: 16,
+                                backgroundImage:
+                                    AssetImage('assets/images/avatar.png'),
+                              ),
+                              onSelected: (int result) {
+                                // Handle the selected menu item here
+                              },
+                              itemBuilder: (BuildContext context) =>
+                                  <PopupMenuEntry<int>>[
+                                PopupMenuItem<int>(
+                                  value: 1,
+                                  child: Row(
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/icons/circle-user.svg',
+                                        width: 14,
+                                        height: 14,
+                                        colorFilter: ColorFilter.mode(
+                                            Color(0xff0C0C0C), BlendMode.srcIn),
+                                      ),
+                                      SizedBox(
+                                        width: 8,
+                                      ),
+                                      Text('Profile'),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuItem<int>(
+                                  value: 2,
+                                  child: Row(
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/icons/settings.svg',
+                                        width: 14,
+                                        height: 14,
+                                        colorFilter: ColorFilter.mode(
+                                            Color(0xff0C0C0C), BlendMode.srcIn),
+                                      ),
+                                      SizedBox(
+                                        width: 8,
+                                      ),
+                                      Text('Settings'),
+                                    ],
+                                  ),
+                                ),
+                                PopupMenuItem<int>(
+                                  value: 3,
+                                  child: Row(
+                                    children: [
+                                      SvgPicture.asset(
+                                        'assets/icons/exit.svg',
+                                        width: 14,
+                                        height: 14,
+                                        colorFilter: ColorFilter.mode(
+                                            Color(0xff0C0C0C), BlendMode.srcIn),
+                                      ),
+                                      SizedBox(
+                                        width: 8,
+                                      ),
+                                      Text('Log out'),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+}

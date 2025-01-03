@@ -1,0 +1,41 @@
+import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/elements/main_menu.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:popover/popover.dart';
+
+void main() {
+  runApp(MainMenuButton());
+}
+
+class MainMenuButton extends StatelessWidget {
+  const MainMenuButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    // Figma Flutter Generator HammenuWidget - INSTANCE
+    return IconButton(
+      onPressed: () => showPopover(
+        context: context,
+        bodyBuilder: (context) => MegaMenuScreen(),
+        direction: PopoverDirection.bottom,
+        width: 900,
+        height: 474,
+        transition: PopoverTransition.other,
+        transitionDuration: Duration(milliseconds: 150),
+        backgroundColor: AppColor.secondaryColor,
+        arrowHeight: 8, // Set the height of the arrow
+        arrowWidth: 16,
+        radius: 20,
+        barrierColor: Colors.transparent,
+        shadow: [BoxShadow(color: Colors.black45, blurRadius: 90)]
+      ),
+      icon: SvgPicture.asset(
+        'assets/icons/bars-staggered.svg',
+        width: 18,
+        height: 18,
+        colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+      ),
+    );
+  }
+}

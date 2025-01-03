@@ -1,0 +1,23 @@
+import 'package:flutter/material.dart';
+
+class AppColor {
+  AppColor._(); // Private constructor to prevent instantiation
+
+  static const Color primaryColor = Color(0xFF1B3F69);
+  static const Color secondaryColor = Color.fromARGB(255, 216, 239, 255);
+  static const Color tertiaryColor = Color(0xFF7E98B7);
+  static const Color brandColor = Color(0xFF288EE2);
+  static const Color brandSecondaryColor = Color(0xFF255A98);
+  static const Color menuIconColor = Color(0xff4F5B76);
+
+  static const Color textColorDark = Color(0xFF0C0C0C);
+  static const Color textColorGrey = Color(0xFF4A4A4A);
+  static const Color textColorLight = Color(0xFFB7B9BC);
+
+  }
+
+  class AppSize{
+    AppSize._();
+
+    static const double headerHeight = 56;
+}
