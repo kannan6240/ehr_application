@@ -14,6 +14,8 @@ class AppColor {
   static const Color textColorGrey = Color(0xFF4A4A4A);
   static const Color textColorLight = Color(0xFFB7B9BC);
 
+  static const Color uiLightGrey = Color(0xFFDBDBDB);
+
   }
 
   class AppSize{

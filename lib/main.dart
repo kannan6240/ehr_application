@@ -1,3 +1,4 @@
+import 'package:ehr_application/elements/home_dashboard.dart';
 import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,8 @@ class YourDrsMain extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        colorSchemeSeed: AppColor.primaryColor,
+        useMaterial3: true,
         fontFamily: 'Inter',
       ),
       home: Scaffold(
@@ -23,12 +26,7 @@ class YourDrsMain extends StatelessWidget {
             YourDrsHome(),
             Row(
               children: [
-                Container(
-                  width: MediaQuery.of(context).size.width * .8,
-                  height:
-                      MediaQuery.of(context).size.height - AppSize.headerHeight,
-                  color: Colors.white,
-                ),
+                HomeDashboard(),
                 Container(
                   width: MediaQuery.of(context).size.width * .2,
                   height:
@@ -39,8 +37,7 @@ class YourDrsMain extends StatelessWidget {
                     children: [
                       DefaultTabController(
                         length: 3,
-                        child: TabBar(
-                          tabs: [
+                        child: TabBar(tabs: [
                           Tab(
                             child: Row(
                               mainAxisSize: MainAxisSize.min,

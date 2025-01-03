@@ -37,6 +37,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.0.16
   popover: ^0.3.1
+  intl: ^0.20.1
 
 dev_dependencies:
   flutter_test:
@@ -74,6 +75,9 @@ flutter:
   - assets/icons/settings.svg
   - assets/icons/exit.svg
   - assets/icons/circle-user.svg
+  - assets/icons/left-arrow.svg
+  - assets/icons/right-arrow.svg
+  - assets/icons/calendar-plus.svg
 
   # Menu Icons
   - assets/icons/menu-icons/office-dashboard.svg
