@@ -28,7 +28,7 @@ class MainMenuButton extends StatelessWidget {
         arrowWidth: 16,
         radius: 20,
         barrierColor: Colors.transparent,
-        shadow: [BoxShadow(color: Colors.black45, blurRadius: 90)]
+        shadow: [BoxShadow(color: Colors.black26, blurRadius: 50, offset: Offset(0, 30))]
       ),
       icon: SvgPicture.asset(
         'assets/icons/bars-staggered.svg',
