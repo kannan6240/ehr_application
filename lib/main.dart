@@ -1,5 +1,5 @@
+import 'package:ehr_application/elements/header_nav.dart';
 import 'package:ehr_application/elements/home_dashboard.dart';
-import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 
@@ -8,7 +8,10 @@ void main() {
 }
 
 class YourDrsMain extends StatelessWidget {
-  const YourDrsMain({super.key});
+  YourDrsMain({super.key});
+
+  // GlobalKey for ScaffoldState
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   Widget build(BuildContext context) {
@@ -20,10 +23,13 @@ class YourDrsMain extends StatelessWidget {
         fontFamily: 'Inter',
       ),
       home: Scaffold(
+        key: scaffoldKey,
+        appBar: YoudrsHeader(
+            scaffoldKey: scaffoldKey), // Passing the scaffoldKey here
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            YourDrsHome(),
+            //YourDrsHome(),
             Row(
               children: [
                 HomeDashboard(),
@@ -77,7 +83,29 @@ class YourDrsMain extends StatelessWidget {
             ),
           ],
         ),
-      ), //YoudrsHome(),
+        endDrawer: Drawer(
+          width: MediaQuery.of(context).size.width * .2,
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  "Notifications",
+                  style: TextStyle(
+                    fontSize: 20,
+                  ),
+                ),
+                Divider(
+                  indent: 10,
+                  thickness: 1,
+                )
+              ],
+            ),
+          ),
+        ),
+      ),
+      //YoudrsHome(),
     );
   }
 }

@@ -1,4 +1,3 @@
-import 'package:ehr_application/elements/header_nav.dart';
 import 'package:flutter/material.dart';
 
 void main(){
@@ -10,6 +9,6 @@ class YourDrsHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return YoudrsHeader();
+    return Placeholder(); //YoudrsHeader();
   }
 }
