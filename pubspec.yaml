@@ -40,8 +40,7 @@ dependencies:
   intl: ^0.20.1
   awesome_side_sheet: ^0.0.3
   animated_custom_dropdown: ^3.1.1
-  phone_form_field: ^10.0.3
-  phone_input: ^1.0.0
+  country_picker: ^2.0.27
 
 
 
