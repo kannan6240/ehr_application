@@ -1,6 +1,7 @@
 import 'package:awesome_side_sheet/Enums/sheet_position.dart';
 import 'package:awesome_side_sheet/side_sheet.dart';
-import 'package:ehr_application/elements/case_type_form_dropdown.dart';
+import 'package:ehr_application/elements/custom_datepicker_field.dart';
+import 'package:ehr_application/elements/custom_dropdown.dart';
 import 'package:ehr_application/elements/profile_pic_upload.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:ehr_application/elements/gender_chips.dart';
@@ -9,11 +10,40 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 
-class QuickAppointment extends StatelessWidget {
-  QuickAppointment({super.key});
+class QuickAppointment extends StatefulWidget {
+  const QuickAppointment({super.key});
 
+  @override
+  State<QuickAppointment> createState() => _QuickAppointmentState();
+}
+
+class _QuickAppointmentState extends State<QuickAppointment> {
   final TextEditingController _dateController = TextEditingController();
   final DateTime _selectedDate = DateTime.now();
+
+  // ignore: unused_field
+  String? _selectedCaseType;
+  // ignore: unused_field
+  String? _selectedIncidentType;
+
+  final List<String> caseTypeOptions = [
+    'Workers Compensation',
+    'Liability',
+    'Auto Accident',
+    'Group Health',
+    'Surgery',
+    'Other',
+  ];
+
+  final List<String> incidentTypeOptions = [
+    'Accident - Work and Motor Vehicle Related',
+    'Accident - Work Related',
+    'Accident - Motor Vehicle Related',
+    'Personal Injury',
+    'Slip and Fall',
+    'Assault',
+    'Other',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -168,61 +198,11 @@ class QuickAppointment extends StatelessWidget {
                                       ),
                                       SizedBox(width: 20),
                                       Expanded(
-                                        child: GestureDetector(
-                                          onTap: () {
-                                            _pickDate(context);
-                                          },
-                                          child: TextField(
-                                            inputFormatters: [
-                                              FilteringTextInputFormatter
-                                                  .digitsOnly, // Allow only digits
-                                              LengthLimitingTextInputFormatter(
-                                                  8), // Limit to 8 characters (dd-MM-yyyy)
-                                              _DateInputFormatter(), // Custom formatter for dashes
-                                            ],
-                                            controller: _dateController,
-                                            decoration: InputDecoration(
-                                              suffixIcon: IconButton(
-                                                  onPressed: () {
-                                                    _pickDate(context);
-                                                  },
-                                                  icon: Icon(
-                                                      Icons.calendar_month)),
-                                              alignLabelWithHint: true,
-                                              contentPadding:
-                                                  EdgeInsets.only(left: 16),
-                                              enabledBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        formBorderRadius),
-                                                borderSide: BorderSide(
-                                                    color: AppColor
-                                                        .formFieldColor),
-                                              ),
-                                              focusedBorder: OutlineInputBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        formBorderRadius),
-                                                borderSide: BorderSide(
-                                                    color: AppColor.brandColor),
-                                              ),
-                                              fillColor: Colors.grey.shade100,
-                                              filled: true,
-                                              label: RichText(
-                                                text: TextSpan(
-                                                  text: 'Date of Birth',
-                                                  children: [
-                                                    TextSpan(
-                                                        text: ' *',
-                                                        style: TextStyle(
-                                                            color: Colors.red))
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+                                          child: DatePickerField(
+                                              requiredField: true,
+                                              labelText: 'Date of Birth',
+                                              firstDate: DateTime(1900),
+                                              lastDate: DateTime.now())),
                                     ],
                                   ),
                                   SizedBox(
@@ -283,14 +263,55 @@ class QuickAppointment extends StatelessWidget {
                   SizedBox(
                     height: 24,
                   ),
-                  Column(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Container(padding: EdgeInsets.all(16),),
-                        ],
+                      Expanded(
+                        child: CustomDropdownWidget(
+                          items: caseTypeOptions,
+                          hintText: 'Case Type',
+                          onChanged: (value) {
+                            setState(
+                              () {
+                                _selectedCaseType = value;
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: 24,
+                      ),
+                      Expanded(
+                        child: CustomDropdownWidget(
+                          items: incidentTypeOptions,
+                          hintText: 'Incident Type',
+                          onChanged: (value) {
+                            setState(
+                              () {
+                                _selectedIncidentType = value;
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: 24,
+                      ),
+                      Expanded(
+                        child: DatePickerField(
+                          labelText: 'Date of Incident',
+                          firstDate: DateTime(1900),
+                          lastDate: DateTime.now(),
+                        ),
                       )
                     ],
+                  ),
+                  SizedBox(
+                    height: 24,
+                  ),
+                  Container(
+                    padding: EdgeInsets.all(16),
                   )
                 ],
               ),
@@ -380,13 +401,10 @@ class _DateInputFormatter extends TextInputFormatter {
 
     // Add dashes based on the length of the input
     if (newText.length > 2 && newText.length <= 4) {
-      newText = newText.substring(0, 2) + '-' + newText.substring(2);
+      newText = '${newText.substring(0, 2)}-${newText.substring(2)}';
     } else if (newText.length > 4) {
-      newText = newText.substring(0, 2) +
-          '-' +
-          newText.substring(2, 4) +
-          '-' +
-          newText.substring(4);
+      newText =
+          '${newText.substring(0, 2)}-${newText.substring(2, 4)}-${newText.substring(4)}';
     }
 
     // Clamp the day (dd)
