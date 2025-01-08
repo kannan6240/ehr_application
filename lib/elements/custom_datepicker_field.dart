@@ -54,6 +54,7 @@ class DatePickerFieldState extends State<DatePickerField> {
           _pickDate(context);
         },
         child: TextField(
+          keyboardType:TextInputType.datetime,
           controller: _controller,
           readOnly: false, // Allow typing
           inputFormatters: [
@@ -83,7 +84,7 @@ class DatePickerFieldState extends State<DatePickerField> {
             label: RichText(
               text: TextSpan(
                 text: widget.labelText,
-                style: const TextStyle(color: Colors.black),
+                style: const TextStyle(color: Colors.black, fontSize: 14),
                 children: widget.requiredField
                     ? const [
                         TextSpan(
