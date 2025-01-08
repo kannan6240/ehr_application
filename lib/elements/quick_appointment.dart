@@ -2,7 +2,6 @@ import 'package:awesome_side_sheet/Enums/sheet_position.dart';
 import 'package:awesome_side_sheet/side_sheet.dart';
 import 'package:ehr_application/elements/custom_datepicker_field.dart';
 import 'package:ehr_application/elements/custom_dropdown.dart';
-import 'package:ehr_application/elements/phone_field.dart';
 import 'package:ehr_application/elements/profile_pic_upload.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:ehr_application/elements/gender_chips.dart';
@@ -264,7 +263,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   SizedBox(
                     height: 24,
                   ),
-                  PhoneField(),
                   SizedBox(
                     height: 60,
                   ),
