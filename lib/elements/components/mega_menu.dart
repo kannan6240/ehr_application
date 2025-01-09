@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ehr_application/variables/colors.dart';
 
-void main() {
-  runApp(MegaMenuScreen());
-}
-
 class MegaMenuScreen extends StatefulWidget {
   const MegaMenuScreen({super.key});
 
@@ -243,7 +239,7 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                               ),
                             ),
                             onPressed: () {
-                              // Handle button press
+                              // go to their respective pages.
                               //print('Clicked: ${submenuItem['title']}');
                             },
                             child: Row(

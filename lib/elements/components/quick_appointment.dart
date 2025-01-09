@@ -1,14 +1,12 @@
 import 'package:awesome_side_sheet/Enums/sheet_position.dart';
 import 'package:awesome_side_sheet/side_sheet.dart';
-import 'package:ehr_application/elements/custom_datepicker_field.dart';
-import 'package:ehr_application/elements/custom_dropdown.dart';
-import 'package:ehr_application/elements/profile_pic_upload.dart';
+import 'package:ehr_application/elements/ui_components/custom_datepicker_field.dart';
+import 'package:ehr_application/elements/ui_components/custom_dropdown.dart';
+import 'package:ehr_application/elements/ui_components/profile_pic_upload.dart';
 import 'package:ehr_application/variables/colors.dart';
-import 'package:ehr_application/elements/gender_chips.dart';
+import 'package:ehr_application/elements/ui_components/gender_chips.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:intl/intl.dart';
 
 class QuickAppointment extends StatefulWidget {
   const QuickAppointment({super.key});
@@ -18,8 +16,6 @@ class QuickAppointment extends StatefulWidget {
 }
 
 class _QuickAppointmentState extends State<QuickAppointment> {
-  final TextEditingController _dateController = TextEditingController();
-  final DateTime _selectedDate = DateTime.now();
 
   // ignore: unused_field
   String? _selectedCaseType;
@@ -395,69 +391,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
         width: 16,
         height: 16,
       ),
-    );
-  }
-
-  void _pickDate(BuildContext context) async {
-    DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: _selectedDate,
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2050),
-    );
-    if (pickedDate != null) {
-      _dateController.text = DateFormat('dd-MM-yyyy')
-          .format(pickedDate); // Update the text field with selected date
-    }
-  }
-}
-
-class _DateInputFormatter extends TextInputFormatter {
-  @override
-  TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue, TextEditingValue newValue) {
-    // Extract only digits
-    String newText = newValue.text.replaceAll(RegExp(r'\D'), '');
-
-    // Add dashes based on the length of the input
-    if (newText.length > 2 && newText.length <= 4) {
-      newText = '${newText.substring(0, 2)}-${newText.substring(2)}';
-    } else if (newText.length > 4) {
-      newText =
-          '${newText.substring(0, 2)}-${newText.substring(2, 4)}-${newText.substring(4)}';
-    }
-
-    // Clamp the day (dd)
-    if (newText.length >= 2) {
-      String day = newText.substring(0, 2);
-      int clampedDay = int.parse(day).clamp(1, 30);
-      newText = clampedDay.toString().padLeft(2, '0') + newText.substring(2);
-    }
-
-    // Clamp the month (MM)
-    if (newText.length >= 5) {
-      String month = newText.substring(3, 5);
-      int clampedMonth = int.parse(month).clamp(1, 12);
-      newText = newText.substring(0, 3) +
-          clampedMonth.toString().padLeft(2, '0') +
-          newText.substring(5);
-    }
-
-    // Clamp the year (yyyy) only when it's fully entered
-    if (newText.length == 10) {
-      String year = newText.substring(6);
-      int clampedYear = int.parse(year).clamp(1900, DateTime.now().year);
-      newText = newText.substring(0, 6) + clampedYear.toString();
-    }
-
-    // Limit the text length to 10 characters (dd-MM-yyyy)
-    if (newText.length > 10) {
-      newText = newText.substring(0, 10);
-    }
-
-    return TextEditingValue(
-      text: newText,
-      selection: TextSelection.collapsed(offset: newText.length),
     );
   }
 }

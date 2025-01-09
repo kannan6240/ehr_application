@@ -1,12 +1,8 @@
 import 'package:ehr_application/variables/colors.dart';
-import 'package:ehr_application/elements/main_menu.dart';
+import 'package:ehr_application/elements/components/mega_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:popover/popover.dart';
-
-void main() {
-  runApp(MainMenuButton());
-}
 
 class MainMenuButton extends StatelessWidget {
   const MainMenuButton({super.key});
@@ -22,7 +18,7 @@ class MainMenuButton extends StatelessWidget {
         width: 900,
         height: 474,
         transition: PopoverTransition.other,
-        transitionDuration: Duration(milliseconds: 150),
+        transitionDuration: Duration(milliseconds: 200),
         backgroundColor: AppColor.secondaryColor,
         arrowHeight: 8, // Set the height of the arrow
         arrowWidth: 16,
@@ -36,6 +32,8 @@ class MainMenuButton extends StatelessWidget {
         height: 18,
         colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
       ),
+      color: Colors.white,
+      tooltip: 'Main Menu',
     );
   }
 }

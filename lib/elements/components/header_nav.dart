@@ -1,6 +1,5 @@
-import 'package:ehr_application/elements/main_menu_button.dart';
+import 'package:ehr_application/elements/components/main_menu_button.dart';
 import 'package:ehr_application/variables/colors.dart';
-//import 'package:ehr_application/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -60,8 +59,8 @@ class _LocationDropdownState extends State<LocationDropdown> {
   }
 }
 
-class YoudrsHeader extends StatelessWidget implements PreferredSizeWidget {
-  const YoudrsHeader({super.key, required this.scaffoldKey});
+class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
+  const YourDrsHeader({super.key, required this.scaffoldKey});
 
   final GlobalKey<ScaffoldState> scaffoldKey;
 
@@ -89,12 +88,15 @@ class YoudrsHeader extends StatelessWidget implements PreferredSizeWidget {
               child: Row(
                 children: [
                   MainMenuButton(),
-                  SizedBox(width: 24),
-                  Image.asset(
-                    'assets/images/yourdrs-logo.png',
-                    width: 160,
-                    height: 24,
-                    fit: BoxFit.fitWidth,
+                  SizedBox(width: 20),
+                  IconButton(
+                    onPressed: (){},
+                    icon: Image.asset(
+                      'assets/images/yourdrs-logo.png',
+                      width: 142,
+                      height: 24,
+                      fit: BoxFit.fitWidth,
+                    ),
                   ),
                 ],
               ),
