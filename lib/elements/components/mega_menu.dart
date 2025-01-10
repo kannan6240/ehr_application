@@ -1,3 +1,6 @@
+import 'package:ehr_application/pages/office_dashboard.dart';
+import 'package:ehr_application/pages/provider_dashboard.dart';
+import 'package:ehr_application/pages/virtual_office.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ehr_application/variables/colors.dart';
@@ -21,20 +24,23 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
     'Settings',
   ];
 
-  final List<List<Map<String, String>>> subMenuItems = [
+  final List<List<Map<String, dynamic>>> subMenuItems = [
     // Submenus for EHR
     [
       {
         'icon': 'assets/icons/menu-icons/office-dashboard.svg',
-        'title': 'Office Dashboard'
+        'title': 'Office Dashboard',
+        'page': OfficeDashboard(),
       },
       {
         'icon': 'assets/icons/menu-icons/virtual-office.svg',
-        'title': 'Virtual Office'
+        'title': 'Virtual Office',
+        'page': VirtualOffice(),
       },
       {
         'icon': 'assets/icons/menu-icons/provider-dashboard.svg',
-        'title': 'Provider Dashboard'
+        'title': 'Provider Dashboard',
+        'page': ProviderDashboard(),
       },
       {
         'icon': 'assets/icons/menu-icons/case-management-dashboard.svg',
@@ -48,7 +54,10 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
         'icon': 'assets/icons/menu-icons/surgical-dashboard.svg',
         'title': 'Surgical Dashboard'
       },
-      {'icon': 'assets/icons/menu-icons/asc-scheduler.svg', 'title': 'ASC Scheduler'},
+      {
+        'icon': 'assets/icons/menu-icons/asc-scheduler.svg',
+        'title': 'ASC Scheduler'
+      },
       {
         'icon': 'assets/icons/menu-icons/my-transcription.svg',
         'title': 'My Transcription'
@@ -81,7 +90,6 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
         'icon': 'assets/icons/menu-icons/external-file-upload.svg',
         'title': 'External Document Upload'
       },
-      
     ],
     // Submenus for Reports
     [
@@ -89,7 +97,6 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
         'icon': 'assets/icons/menu-icons/asc-performance-report.svg',
         'title': 'ASC Performance Report'
       },
-      
     ],
     // Submenus for Settings
     [
@@ -129,7 +136,6 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
         'icon': 'assets/icons/menu-icons/e-prescription.svg',
         'title': 'E-Prescription'
       },
-
     ],
   ];
 
@@ -158,10 +164,8 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(4),
                       child: Material(
-                        elevation: _selectedMainMenuIndex == index
-                              ? 3
-                              : 0,
-                              shadowColor: Colors.black54,
+                        elevation: _selectedMainMenuIndex == index ? 3 : 0,
+                        shadowColor: Colors.black54,
                         borderRadius: BorderRadius.circular(10),
                         child: ListTile(
                           isThreeLine: true,
@@ -170,8 +174,8 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                             style: TextStyle(
                               fontSize: 14,
                               color: _selectedMainMenuIndex == index
-                              ? AppColor.textColorDark
-                              : AppColor.textColorGrey,
+                                  ? AppColor.textColorDark
+                                  : AppColor.textColorGrey,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -218,7 +222,8 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                       crossAxisCount: 2, // Maximum width of each grid item
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 0,
-                      childAspectRatio: 4.5, // change this value for different results
+                      childAspectRatio:
+                          4.5, // change this value for different results
                     ),
                     itemCount: subMenuItems[_selectedMainMenuIndex].length,
                     itemBuilder: (context, index) {
@@ -239,8 +244,14 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                               ),
                             ),
                             onPressed: () {
-                              // go to their respective pages.
-                              //print('Clicked: ${submenuItem['title']}');
+                              final selectedMenuIndex =
+                                  0; // Index of the selected submenu
+                              final selectedItemIndex = 1;
+                              Navigator.pop(context);
+                              Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (context) =>
+                                      subMenuItems[selectedMenuIndex]
+                                          [selectedItemIndex]['page']));
                             },
                             child: Row(
                               children: [

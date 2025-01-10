@@ -33,11 +33,6 @@ class YourDrsMain extends StatelessWidget {
         body: YourDrsHome(), // home.dart
         endDrawer: EndDrawer()
       ),
-      // Defines Routes
-      routes: {
-        '/office_dashboard': (context) => OfficeDashboard(),
-        '/provider_dashboard': (context) => ProviderDashboard(),
-      },
     );
   }
 }

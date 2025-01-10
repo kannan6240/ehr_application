@@ -1,6 +1,7 @@
 import 'package:ehr_application/elements/components/main_menu_button.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 const List<String> list = <String>['HEMA', 'HEASC'];
@@ -89,13 +90,28 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                 children: [
                   MainMenuButton(),
                   SizedBox(width: 20),
-                  IconButton(
-                    onPressed: (){},
-                    icon: Image.asset(
-                      'assets/images/yourdrs-logo.png',
-                      width: 142,
-                      height: 24,
-                      fit: BoxFit.fitWidth,
+                  Animate(
+                    effects: [SlideEffect(
+                      delay: Duration(milliseconds: 500),
+                      duration: Duration(milliseconds: 300),
+                      begin: Offset(.5, 0),
+                      end: Offset(0, 0),
+                      curve: Curves.easeInOutQuart
+                    ), FadeEffect(
+                      delay: Duration(milliseconds: 500),
+                      duration: Duration(milliseconds: 300),
+                      begin: 0,
+                      end: 1,
+                      curve: Curves.easeInOutQuart
+                    )],
+                    child: IconButton(
+                      onPressed: (){},
+                      icon: Image.asset(
+                        'assets/images/yourdrs-logo.png',
+                        width: 142,
+                        height: 24,
+                        fit: BoxFit.fitWidth,
+                      ),
                     ),
                   ),
                 ],
