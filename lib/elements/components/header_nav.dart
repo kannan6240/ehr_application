@@ -61,9 +61,10 @@ class _LocationDropdownState extends State<LocationDropdown> {
 }
 
 class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
-  const YourDrsHeader({super.key, required this.scaffoldKey});
+  const YourDrsHeader({super.key, required this.scaffoldKey, required this.onNavigate});
 
   final GlobalKey<ScaffoldState> scaffoldKey;
+  final Function(Widget) onNavigate; // Callback to update the body
 
 // Method to show Mega Menu as a modal
   @override
@@ -88,7 +89,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
               padding: EdgeInsetsDirectional.fromSTEB(8, 0, 0, 0),
               child: Row(
                 children: [
-                  MainMenuButton(),
+                  MainMenuButton(onNavigate: onNavigate,),
                   SizedBox(width: 20),
                   Animate(
                     effects: [SlideEffect(
@@ -105,7 +106,9 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                       curve: Curves.easeInOutQuart
                     )],
                     child: IconButton(
-                      onPressed: (){},
+                      onPressed: (){
+                        //widget.onNavigate(YourDrsMain());
+                      },
                       icon: Image.asset(
                         'assets/images/yourdrs-logo.png',
                         width: 142,

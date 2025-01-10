@@ -1,8 +1,6 @@
 import 'package:ehr_application/elements/components/header_nav.dart';
 import 'package:ehr_application/elements/ui_components/end_drawer.dart';
 import 'package:ehr_application/pages/home.dart';
-import 'package:ehr_application/pages/office_dashboard.dart';
-import 'package:ehr_application/pages/provider_dashboard.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 
@@ -11,10 +9,7 @@ void main() {
 }
 
 class YourDrsMain extends StatelessWidget {
-  YourDrsMain({super.key});
-
-  // GlobalKey for ScaffoldState
-  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+  const YourDrsMain({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,14 +20,42 @@ class YourDrsMain extends StatelessWidget {
         useMaterial3: true,
         fontFamily: 'Inter',
       ),
-      home: Scaffold(
-        key: scaffoldKey,
-        appBar: YourDrsHeader(
-          scaffoldKey: scaffoldKey,
-        ), // Passing the scaffoldKey here
-        body: YourDrsHome(), // home.dart
-        endDrawer: EndDrawer()
+      home: YourDrsScaffold(),
+    );
+  }
+}
+
+class YourDrsScaffold extends StatefulWidget {
+  const YourDrsScaffold({super.key});
+
+  @override
+  State<YourDrsScaffold> createState() => _YourDrsScaffoldState();
+}
+
+class _YourDrsScaffoldState extends State<YourDrsScaffold> {
+  // GlobalKey for ScaffoldState
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+
+  // Current page widget
+  Widget currentBody = YourDrsHome(); // Default page
+
+  // Method to update the body
+  void updateBody(Widget newBody) {
+    setState(() {
+      currentBody = newBody;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      key: scaffoldKey,
+      appBar: YourDrsHeader(
+        scaffoldKey: scaffoldKey,
+        onNavigate: updateBody, // Pass the updateBody callback
       ),
+      body: currentBody,
+      endDrawer: EndDrawer(),
     );
   }
 }

@@ -6,7 +6,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ehr_application/variables/colors.dart';
 
 class MegaMenuScreen extends StatefulWidget {
-  const MegaMenuScreen({super.key});
+  final Function(Widget) onNavigate; // Callback for navigation
+
+  const MegaMenuScreen({super.key, required this.onNavigate});
 
   @override
   MegaMenuScreenState createState() => MegaMenuScreenState();
@@ -223,13 +225,14 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                       crossAxisSpacing: 16,
                       mainAxisSpacing: 0,
                       childAspectRatio:
-                          4.5, // change this value for different results
+                          4.5, // Change this value for different results
                     ),
                     itemCount: subMenuItems[_selectedMainMenuIndex].length,
                     itemBuilder: (context, index) {
                       if (index < subMenuItems[_selectedMainMenuIndex].length) {
                         final submenuItem =
                             subMenuItems[_selectedMainMenuIndex][index];
+
                         return Container(
                           padding: EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
@@ -244,14 +247,24 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                               ),
                             ),
                             onPressed: () {
-                              final selectedMenuIndex =
-                                  0; // Index of the selected submenu
-                              final selectedItemIndex = 1;
                               Navigator.pop(context);
-                              Navigator.of(context).push(MaterialPageRoute(
-                                  builder: (context) =>
-                                      subMenuItems[selectedMenuIndex]
-                                          [selectedItemIndex]['page']));
+
+                              // Dynamically get the selected item based on the index
+                              final selectedItem =
+                                  subMenuItems[_selectedMainMenuIndex][index];
+                              if (selectedItem.containsKey('page') &&
+                                  selectedItem['page'] != null) {
+                                widget.onNavigate(selectedItem[
+                                    'page']); // Navigate to the selected page
+                              } else {
+                                // Handle cases where 'page' is not defined
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        '${selectedItem['title']} page is not implemented yet.'),
+                                  ),
+                                );
+                              }
                             },
                             child: Row(
                               children: [
@@ -269,8 +282,9 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                                     overflow: TextOverflow.visible,
                                     submenuItem['title']!,
                                     style: TextStyle(
-                                        fontSize: 14,
-                                        color: AppColor.textColorDark),
+                                      fontSize: 14,
+                                      color: AppColor.textColorDark,
+                                    ),
                                   ),
                                 ),
                               ],

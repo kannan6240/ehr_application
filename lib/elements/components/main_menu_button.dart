@@ -5,7 +5,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:popover/popover.dart';
 
 class MainMenuButton extends StatelessWidget {
-  const MainMenuButton({super.key});
+  final Function(Widget) onNavigate; // Callback for navigation
+
+  const MainMenuButton({super.key, required this.onNavigate});
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +15,7 @@ class MainMenuButton extends StatelessWidget {
     return IconButton(
       onPressed: () => showPopover(
         context: context,
-        bodyBuilder: (context) => MegaMenuScreen(),
+        bodyBuilder: (context) => MegaMenuScreen(onNavigate:onNavigate,),
         direction: PopoverDirection.bottom,
         width: 900,
         height: 474,
