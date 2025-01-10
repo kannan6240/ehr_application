@@ -51,6 +51,8 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
     return Scaffold(
       key: scaffoldKey,
       appBar: YourDrsHeader(
+        mainIndex: 0,
+        subIndex: 0,
         scaffoldKey: scaffoldKey,
         onNavigate: updateBody, // Pass the updateBody callback
       ),

@@ -1,8 +1,10 @@
 import 'package:ehr_application/elements/components/main_menu_button.dart';
+import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:ehr_application/elements/components/menu_data.dart';
 
 const List<String> list = <String>['HEMA', 'HEASC'];
 
@@ -61,10 +63,19 @@ class _LocationDropdownState extends State<LocationDropdown> {
 }
 
 class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
-  const YourDrsHeader({super.key, required this.scaffoldKey, required this.onNavigate});
+  const YourDrsHeader({
+    super.key,
+    required this.scaffoldKey,
+    required this.onNavigate,
+    required this.mainIndex,
+    required this.subIndex,
+  });
 
   final GlobalKey<ScaffoldState> scaffoldKey;
-  final Function(Widget) onNavigate; // Callback to update the body
+  final Function(Widget) onNavigate;
+
+  final int mainIndex;
+  final int subIndex;
 
 // Method to show Mega Menu as a modal
   @override
@@ -89,34 +100,44 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
               padding: EdgeInsetsDirectional.fromSTEB(8, 0, 0, 0),
               child: Row(
                 children: [
-                  MainMenuButton(onNavigate: onNavigate,),
+                  MainMenuButton(
+                    onNavigate: onNavigate,
+                  ),
                   SizedBox(width: 20),
                   Animate(
-                    effects: [SlideEffect(
-                      delay: Duration(milliseconds: 500),
-                      duration: Duration(milliseconds: 300),
-                      begin: Offset(.5, 0),
-                      end: Offset(0, 0),
-                      curve: Curves.easeInOutQuart
-                    ), FadeEffect(
-                      delay: Duration(milliseconds: 500),
-                      duration: Duration(milliseconds: 300),
-                      begin: 0,
-                      end: 1,
-                      curve: Curves.easeInOutQuart
-                    )],
-                    child: IconButton(
-                      onPressed: (){
-                        //widget.onNavigate(YourDrsMain());
-                      },
-                      icon: Image.asset(
-                        'assets/images/yourdrs-logo.png',
-                        width: 142,
-                        height: 24,
-                        fit: BoxFit.fitWidth,
+                    effects: [
+                      SlideEffect(
+                          delay: Duration(milliseconds: 500),
+                          duration: Duration(milliseconds: 300),
+                          begin: Offset(.5, 0),
+                          end: Offset(0, 0),
+                          curve: Curves.easeInOutQuart),
+                      FadeEffect(
+                          delay: Duration(milliseconds: 500),
+                          duration: Duration(milliseconds: 300),
+                          begin: 0,
+                          end: 1,
+                          curve: Curves.easeInOutQuart)
+                    ],
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: () {
+                          onNavigate(YourDrsHome());
+                        },
+                        child: Image.asset(
+                          'assets/images/yourdrs-logo.png',
+                          width: 142,
+                          height: 24,
+                          fit: BoxFit.fitWidth,
+                        ),
                       ),
                     ),
                   ),
+                  SizedBox(
+                    width: 20,
+                  ),
+                  Text(getTitle(mainIndex, subIndex)),
                 ],
               ),
             ),
