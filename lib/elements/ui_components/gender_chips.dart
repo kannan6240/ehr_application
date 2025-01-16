@@ -1,15 +1,30 @@
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 
-class GenderChoiceChips extends StatefulWidget {
-  const GenderChoiceChips({super.key});
+class ChoiceChips extends StatefulWidget {
+  final List<String> options;
+  final String? initialChoice;
+  final String title;
+
+  const ChoiceChips({
+    super.key,
+    required this.options,
+    this.initialChoice,
+    required this.title,
+  });
 
   @override
-  State<GenderChoiceChips> createState() => _GenderChoiceChipsState();
+  State<ChoiceChips> createState() => _ChoiceChipsState();
 }
 
-class _GenderChoiceChipsState extends State<GenderChoiceChips> {
-  String? _selectedGender = 'Unknown'; // Default gender selection
+class _ChoiceChipsState extends State<ChoiceChips> {
+  String? _selectedChoice;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedChoice = widget.initialChoice ?? widget.options[0]; // Default to the first option if no initial choice is provided
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -19,20 +34,22 @@ class _GenderChoiceChipsState extends State<GenderChoiceChips> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        Text('Choose Gender', style: textTheme.labelLarge),
+        Text(widget.title, style: textTheme.labelLarge),
         const SizedBox(height: 10.0),
         Wrap(
           spacing: 5.0,
-          children: ['Male', 'Female', 'Unknown'].map((gender) {
+          children: widget.options.map((option) {
             return ChoiceChip(
-              label: Text(gender),
-              selected: _selectedGender == gender,
+              label: Text(option),
+              selected: _selectedChoice == option,
               selectedColor: AppColor.primaryColor,
               checkmarkColor: Colors.white,
-              labelStyle: TextStyle(color: _selectedGender == gender ? Colors.white : Colors.black, ),
+              labelStyle: TextStyle(
+                color: _selectedChoice == option ? Colors.white : Colors.black,
+              ),
               onSelected: (bool selected) {
                 setState(() {
-                  _selectedGender = selected ? gender : null;
+                  _selectedChoice = selected ? option : null;
                 });
               },
             );

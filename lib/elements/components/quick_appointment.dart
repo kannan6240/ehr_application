@@ -7,7 +7,6 @@ import 'package:ehr_application/elements/ui_components/profile_pic_upload.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:ehr_application/elements/ui_components/gender_chips.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 class QuickAppointment extends StatefulWidget {
@@ -210,7 +209,11 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                                         MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
-                                      GenderChoiceChips(),
+                                      ChoiceChips(
+                                        options: ['Male', 'Female', 'Unknown'],
+                                        initialChoice: 'Unknown',
+                                        title: 'Choose a Gender',
+                                      ),
                                       SizedBox(width: 20),
                                       FilledButton(
                                           style: ButtonStyle(
@@ -261,22 +264,80 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                     height: 24,
                   ),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    mainAxisSize: MainAxisSize.max,
                     children: [
+                      //Cell Number
                       Expanded(
-                        child: TextField(
-                          keyboardType: TextInputType.phone,
-                          maxLength: 15,
+                        child: InternationalCodeDropdown(
+                          hintText: 'Cell Number',
                         ),
                       ),
-                      InternationalCodeDropdown(
-                        hintText: 'ISD Code',
+                      SizedBox(
+                        width: 20,
+                      ),
+                      //Home Number
+                      Expanded(
+                        child: InternationalCodeDropdown(
+                          hintText: 'Home Number',
+                        ),
+                      ),
+                      SizedBox(
+                        width: 20,
+                      ),
+                      //Work Number
+                      Expanded(
+                        child: InternationalCodeDropdown(
+                          hintText: 'Work Number',
+                        ),
                       ),
                     ],
                   ),
                   SizedBox(
-                    width: 20,
+                    height: 20,
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        //Last Name
+                        child: TextField(
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: InputDecoration(
+                            alignLabelWithHint: true,
+                            contentPadding: EdgeInsets.only(left: 16),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.circular(formBorderRadius),
+                              borderSide:
+                                  BorderSide(color: AppColor.formFieldColor),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                                borderRadius:
+                                    BorderRadius.circular(formBorderRadius),
+                                borderSide:
+                                    BorderSide(color: AppColor.brandColor)),
+                            fillColor: Colors.grey.shade100,
+                            filled: true,
+                            labelText:'Email ID',
+                            hintText: 'name@email.com',
+                            hintStyle: TextStyle(
+                              fontSize: 14,
+                            ),
+                            labelStyle: TextStyle(
+                              fontSize: 14,
+                            )
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 20),
+                      Expanded(
+                        child: ChoiceChips(
+                          options: ['Email', 'Phone', 'Text'],
+                          initialChoice: 'Phone',
+                          title: 'Authorization to Contact Patient on',
+                        ),
+                      )
+                    ],
                   ),
                   SizedBox(
                     height: 60,
