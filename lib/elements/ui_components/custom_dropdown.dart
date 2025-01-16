@@ -68,7 +68,7 @@ class _CustomDropdownWidgetState extends State<CustomDropdownWidget> {
               ),
               expandedBorder: Border.fromBorderSide(
                 BorderSide(
-                  color: AppColor.formFieldColor,
+                  color: Colors.blue,
                   width: 1,
                 ),
               ),

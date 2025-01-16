@@ -2,10 +2,12 @@ import 'package:awesome_side_sheet/Enums/sheet_position.dart';
 import 'package:awesome_side_sheet/side_sheet.dart';
 import 'package:ehr_application/elements/ui_components/custom_datepicker_field.dart';
 import 'package:ehr_application/elements/ui_components/custom_dropdown.dart';
+import 'package:ehr_application/elements/ui_components/phone_number_field.dart';
 import 'package:ehr_application/elements/ui_components/profile_pic_upload.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:ehr_application/elements/ui_components/gender_chips.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 class QuickAppointment extends StatefulWidget {
@@ -16,7 +18,6 @@ class QuickAppointment extends StatefulWidget {
 }
 
 class _QuickAppointmentState extends State<QuickAppointment> {
-
   // ignore: unused_field
   String? _selectedCaseType;
   // ignore: unused_field
@@ -258,6 +259,24 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   ),
                   SizedBox(
                     height: 24,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    mainAxisSize: MainAxisSize.max,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          keyboardType: TextInputType.phone,
+                          maxLength: 15,
+                        ),
+                      ),
+                      InternationalCodeDropdown(
+                        hintText: 'ISD Code',
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    width: 20,
                   ),
                   SizedBox(
                     height: 60,

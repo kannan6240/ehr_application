@@ -5,11 +5,11 @@ class AppState extends InheritedWidget {
   final Function(String) updateTitle;
 
   const AppState({
-    Key? key,
+    super.key,
     required this.title,
     required this.updateTitle,
-    required Widget child,
-  }) : super(key: key, child: child);
+    required super.child,
+  });
 
   static AppState? of(BuildContext context) {
     return context.dependOnInheritedWidgetOfExactType<AppState>();
