@@ -1,10 +1,10 @@
 import 'package:ehr_application/elements/components/main_menu_button.dart';
+import 'package:ehr_application/elements/components/page_header_title.dart';
 import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:ehr_application/elements/components/menu_data.dart';
 
 const List<String> list = <String>['HEMA', 'HEASC'];
 
@@ -134,10 +134,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                   ),
-                  SizedBox(
-                    width: 20,
-                  ),
-                  Text(getTitle(mainIndex, subIndex)),
+                  PageHeaderTitle(),
                 ],
               ),
             ),
@@ -210,6 +207,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                       mainAxisAlignment: MainAxisAlignment.end,
                       mainAxisSize: MainAxisSize.max,
                       children: [
+                        SizedBox(width: 250,),
                         SizedBox(width: 63, child: LocationDropdown()),
                         SizedBox(
                           width: 16,

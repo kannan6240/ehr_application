@@ -1,4 +1,5 @@
 import 'package:ehr_application/elements/components/header_nav.dart';
+import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/elements/ui_components/end_drawer.dart';
 import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/colors.dart';
@@ -8,19 +9,36 @@ void main() {
   runApp(YourDrsMain());
 }
 
-class YourDrsMain extends StatelessWidget {
+class YourDrsMain extends StatefulWidget {
   const YourDrsMain({super.key});
 
   @override
+  State<YourDrsMain> createState() => _YourDrsMainState();
+}
+
+class _YourDrsMainState extends State<YourDrsMain> {
+  String _title = '';
+
+  void _updateTitle(String newTitle) {
+    setState(() {
+      _title = newTitle;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: AppColor.primaryColor,
-        useMaterial3: true,
-        fontFamily: 'Inter',
+    return AppState(
+      title: _title,
+      updateTitle: _updateTitle,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorSchemeSeed: AppColor.primaryColor,
+          useMaterial3: true,
+          fontFamily: 'Inter',
+        ),
+        home: YourDrsScaffold(),
       ),
-      home: YourDrsScaffold(),
     );
   }
 }

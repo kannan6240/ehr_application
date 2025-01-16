@@ -1,9 +1,8 @@
+import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:ehr_application/elements/components/menu_data.dart';
-
-
 
 class MegaMenuScreen extends StatefulWidget {
   final Function(Widget) onNavigate; // Callback for navigation
@@ -137,6 +136,8 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                               // Dynamically get the selected item based on the index
                               final selectedItem =
                                   subMenuItems[_selectedMainMenuIndex][index];
+                              AppState.of(context)!
+                                  .updateTitle(selectedItem['title']);
                               if (selectedItem.containsKey('page') &&
                                   selectedItem['page'] != null) {
                                 widget.onNavigate(selectedItem[
