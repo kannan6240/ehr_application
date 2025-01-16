@@ -216,23 +216,24 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                                       ),
                                       SizedBox(width: 20),
                                       FilledButton(
-                                          style: ButtonStyle(
-                                              backgroundColor:
-                                                  WidgetStateProperty
-                                                      .resolveWith((states) {
-                                                if (states.contains(
-                                                    WidgetState.hovered)) {
-                                                  return AppColor
-                                                      .brandSecondaryColor;
-                                                }
-                                                return AppColor.primaryColor;
-                                              }),
-                                              padding: WidgetStatePropertyAll(
-                                                  EdgeInsets.symmetric(
-                                                      horizontal: 48,
-                                                      vertical: 20))),
-                                          onPressed: () {},
-                                          child: Text('Search'))
+                                        style: ButtonStyle(
+                                            backgroundColor:
+                                                WidgetStateProperty.resolveWith(
+                                                    (states) {
+                                              if (states.contains(
+                                                  WidgetState.hovered)) {
+                                                return AppColor
+                                                    .brandSecondaryColor;
+                                              }
+                                              return AppColor.primaryColor;
+                                            }),
+                                            padding: WidgetStatePropertyAll(
+                                                EdgeInsets.symmetric(
+                                                    horizontal: 48,
+                                                    vertical: 20))),
+                                        onPressed: () {},
+                                        child: Text('Search'),
+                                      )
                                     ],
                                   ),
                                 ],
@@ -303,30 +304,29 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                         child: TextField(
                           keyboardType: TextInputType.emailAddress,
                           decoration: InputDecoration(
-                            alignLabelWithHint: true,
-                            contentPadding: EdgeInsets.only(left: 16),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(formBorderRadius),
-                              borderSide:
-                                  BorderSide(color: AppColor.formFieldColor),
-                            ),
-                            focusedBorder: OutlineInputBorder(
+                              alignLabelWithHint: true,
+                              contentPadding: EdgeInsets.only(left: 16),
+                              enabledBorder: OutlineInputBorder(
                                 borderRadius:
                                     BorderRadius.circular(formBorderRadius),
                                 borderSide:
-                                    BorderSide(color: AppColor.brandColor)),
-                            fillColor: Colors.grey.shade100,
-                            filled: true,
-                            labelText:'Email ID',
-                            hintText: 'name@email.com',
-                            hintStyle: TextStyle(
-                              fontSize: 14,
-                            ),
-                            labelStyle: TextStyle(
-                              fontSize: 14,
-                            )
-                          ),
+                                    BorderSide(color: AppColor.formFieldColor),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide:
+                                      BorderSide(color: AppColor.brandColor)),
+                              fillColor: Colors.grey.shade100,
+                              filled: true,
+                              labelText: 'Email ID',
+                              hintText: 'name@email.com',
+                              hintStyle: TextStyle(
+                                fontSize: 14,
+                              ),
+                              labelStyle: TextStyle(
+                                fontSize: 14,
+                              )),
                         ),
                       ),
                       SizedBox(width: 20),
@@ -406,6 +406,31 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   SizedBox(
                     height: 24,
                   ),
+                  TextField(
+                    keyboardType: TextInputType.multiline,
+                    maxLines: 3,
+                    decoration: InputDecoration(
+                        alignLabelWithHint: true,
+                        contentPadding: EdgeInsets.only(left: 16, top: 24),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(formBorderRadius),
+                          borderSide:
+                              BorderSide(color: AppColor.formFieldColor),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                            borderRadius:
+                                BorderRadius.circular(formBorderRadius),
+                            borderSide: BorderSide(color: AppColor.brandColor)),
+                        fillColor: Colors.grey.shade100,
+                        filled: true,
+                        labelText: 'Appointment Memo',
+                        hintStyle: TextStyle(
+                          fontSize: 14,
+                        ),
+                        labelStyle: TextStyle(
+                          fontSize: 14,
+                        )),
+                  ),
                   Container(
                     padding: EdgeInsets.all(16),
                   )
@@ -459,8 +484,43 @@ class _QuickAppointmentState extends State<QuickAppointment> {
             child: Container(
               height: AppSize.headerHeight,
               decoration: BoxDecoration(
-                  gradient:
-                      LinearGradient(colors: [Colors.white10, Colors.white])),
+                gradient:
+                    LinearGradient(colors: [Colors.white10, Colors.white]),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      // optional
+                      padding: const EdgeInsets.only(bottom: 1.0),
+                      decoration: BoxDecoration(
+                          border: Border(
+                              bottom: BorderSide(
+                                  width: 1.0, color: Colors.black87))),
+                      child: Text('Clear'),
+                    ),
+                    SizedBox(
+                      width: 32,
+                    ),
+                    FilledButton(
+                      style: ButtonStyle(
+                          backgroundColor:
+                              WidgetStateProperty.resolveWith((states) {
+                            if (states.contains(WidgetState.hovered)) {
+                              return AppColor.brandSecondaryColor;
+                            }
+                            return AppColor.primaryColor;
+                          }),
+                          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(
+                              horizontal: 48, vertical: 20))),
+                      onPressed: () {},
+                      child: Text('Save'),
+                    )
+                  ],
+                ),
+              ),
             ),
           ),
         );
