@@ -116,6 +116,11 @@ final List<List<Map<String, dynamic>>> subMenuItems = [
       'title': 'E-Prescription'
     },
   ],
+  [
+    {
+      'title': '',
+    }
+  ]
 ];
 
 String getTitle(int mainIndex, int subIndex) {

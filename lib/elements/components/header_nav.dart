@@ -1,5 +1,6 @@
 import 'package:ehr_application/elements/components/main_menu_button.dart';
 import 'package:ehr_application/elements/components/page_header_title.dart';
+import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
@@ -122,7 +123,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                     child: MouseRegion(
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
-                        onTap: () {
+                        onTap: () {AppState.of(context)!.updateTitle('');
                           onNavigate(YourDrsHome());
                         },
                         child: Image.asset(
