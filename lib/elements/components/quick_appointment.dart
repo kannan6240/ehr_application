@@ -5,7 +5,7 @@ import 'package:ehr_application/elements/ui_components/custom_dropdown.dart';
 import 'package:ehr_application/elements/ui_components/phone_number_field.dart';
 import 'package:ehr_application/elements/ui_components/profile_pic_upload.dart';
 import 'package:ehr_application/variables/colors.dart';
-import 'package:ehr_application/elements/ui_components/gender_chips.dart';
+import 'package:ehr_application/elements/ui_components/choice_chips.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -39,6 +39,32 @@ class _QuickAppointmentState extends State<QuickAppointment> {
     'Slip and Fall',
     'Assault',
     'Other',
+  ];
+
+  final List<String> appointmentTypeOptions = [
+    'Follow Up Visit',
+    'Wellness Exam',
+    'Initial Evaluation',
+    'Surgery',
+    'System Generated',
+    'Physical Therapy Visit',
+    'In Office Procedure',
+  ];
+
+  final List<String> providerOptions = [
+    'Abhishek Kumar',
+    'Anson Moise',
+    'Thomas Scilaris',
+    'Hossam Mohammed',
+    'Jason Baynes',
+    'Kirill Ilalov',
+    'Vipul Patel',
+  ];
+
+  final List<String> reasonVisitOptions = [
+    'Follow Up Visit',
+    'MRI Review',
+    'New Patient',
   ];
 
   @override
@@ -247,6 +273,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   SizedBox(
                     height: 60,
                   ),
+                  //Patient Contact Details
                   Row(
                     children: [
                       Text(
@@ -322,6 +349,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                               labelText: 'Email ID',
                               hintText: 'name@email.com',
                               hintStyle: TextStyle(
+                                color: AppColor.textColorLight,
                                 fontSize: 14,
                               ),
                               labelStyle: TextStyle(
@@ -342,6 +370,8 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   SizedBox(
                     height: 60,
                   ),
+
+                  // Case Details
                   Row(
                     children: [
                       Text(
@@ -376,7 +406,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                         ),
                       ),
                       SizedBox(
-                        width: 24,
+                        width: 20,
                       ),
                       Expanded(
                         child: CustomDropdownWidget(
@@ -392,7 +422,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                         ),
                       ),
                       SizedBox(
-                        width: 24,
+                        width: 20,
                       ),
                       Expanded(
                         child: DatePickerField(
@@ -404,7 +434,131 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                     ],
                   ),
                   SizedBox(
+                    height: 60,
+                  ),
+                  // Case Details
+                  Row(
+                    children: [
+                      Text(
+                        "Appointment Details",
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                      Expanded(
+                          child: Divider(
+                        indent: 24,
+                        endIndent: 12,
+                      ))
+                    ],
+                  ),
+                  SizedBox(
                     height: 24,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: CustomDropdownWidget(
+                          items: appointmentTypeOptions,
+                          hintText: 'Appointment Type',
+                          onChanged: (value) {
+                            setState(
+                              () {
+                                _selectedCaseType = value;
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: 20,
+                      ),
+                      Expanded(
+                        child: CustomDropdownWidget(
+                          items: providerOptions,
+                          hintText: 'Provider',
+                          onChanged: (value) {
+                            setState(
+                              () {
+                                _selectedIncidentType = value;
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: 20,
+                      ),
+                      Expanded(
+                        child: DatePickerField(
+                          labelText: 'Date of Service',
+                          firstDate: DateTime(1900),
+                          lastDate: DateTime.now(),
+                        ),
+                      )
+                    ],
+                  ),
+                  SizedBox(
+                    height: 60,
+                  ),
+                  //Apointment Slots
+                  Row(
+                    children: [
+                      Text(
+                        "Appointment Details",
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                      Expanded(
+                          child: Divider(
+                        indent: 24,
+                        endIndent: 12,
+                      ))
+                    ],
+                  ),
+                  SizedBox(
+                    height: 24,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        child: CustomDropdownWidget(
+                          items: reasonVisitOptions,
+                          hintText: 'Reason of Visit',
+                          onChanged: (value) {
+                            setState(
+                              () {
+                                _selectedIncidentType = value;
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: 20,
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: ChoiceChips(options: [
+                          '10:00 AM',
+                          '11:00 AM',
+                          '12:00 AM',
+                          '1:00 PM',
+                          '2:00 PM',
+                          '3:00 PM',
+                          '4:00 PM',
+                          '5:00 PM',
+                          '6:00 PM',
+                          '7:00 PM',
+                          '8:00 PM'
+                        ], title: 'Appointment Slots'),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 60,
                   ),
                   TextField(
                     keyboardType: TextInputType.multiline,
@@ -438,6 +592,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
               ),
             ),
           ),
+          //Header of the sheet
           header: ClipRRect(
             borderRadius: BorderRadius.only(topLeft: Radius.circular(24)),
             child: Container(
@@ -479,13 +634,14 @@ class _QuickAppointmentState extends State<QuickAppointment> {
               ),
             ),
           ),
+          //Footer of the sheet
           footer: ClipRRect(
             borderRadius: BorderRadius.only(bottomLeft: Radius.circular(24)),
             child: Container(
               height: AppSize.headerHeight,
               decoration: BoxDecoration(
                 gradient:
-                    LinearGradient(colors: [Colors.white10, Colors.white]),
+                    LinearGradient(colors: [Colors.grey.shade300, Colors.white]),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),

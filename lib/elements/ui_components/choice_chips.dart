@@ -36,8 +36,8 @@ class _ChoiceChipsState extends State<ChoiceChips> {
       children: <Widget>[
         Text(widget.title, style: textTheme.labelLarge),
         const SizedBox(height: 10.0),
-        Wrap(
-          spacing: 5.0,
+        Wrap(runSpacing: 8,
+          spacing: 8.0,
           children: widget.options.map((option) {
             return ChoiceChip(
               label: Text(option),

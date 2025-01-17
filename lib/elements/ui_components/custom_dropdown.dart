@@ -32,6 +32,8 @@ class _CustomDropdownWidgetState extends State<CustomDropdownWidget> {
     _selectedItem = widget.initialValue;
   }
 
+  final controller = SingleSelectController<String>(null);
+
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
@@ -47,6 +49,7 @@ class _CustomDropdownWidgetState extends State<CustomDropdownWidget> {
         alignment: Alignment.centerLeft,
         children: [
           CustomDropdown<String>.search(
+            //controller: controller,
             items: widget.items,
             decoration: CustomDropdownDecoration(
               closedBorderRadius: BorderRadius.circular(widget.borderRadius),
@@ -106,7 +109,10 @@ class _CustomDropdownWidgetState extends State<CustomDropdownWidget> {
                 padding: EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Colors.transparent, Colors.grey.shade100], // Top color
+                    colors: [
+                      Colors.transparent,
+                      Colors.grey.shade100
+                    ], // Top color
                     stops: [0.5, 0.5], // Abrupt stop to make a sharp transition
                     begin: Alignment.topCenter, // Start from the top center
                     end: Alignment.bottomCenter, // End at the bottom center
