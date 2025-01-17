@@ -349,10 +349,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                               labelText: 'Email ID',
                               hintText: 'name@email.com',
                               hintStyle: TextStyle(
-<<<<<<< HEAD
                                 color: AppColor.textColorLight,
-=======
->>>>>>> b53b8750be5f1395ce1a08475193df9638392024
                                 fontSize: 14,
                               ),
                               labelStyle: TextStyle(
@@ -457,7 +454,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   SizedBox(
                     height: 24,
                   ),
-<<<<<<< HEAD
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -564,8 +560,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   SizedBox(
                     height: 60,
                   ),
-=======
->>>>>>> b53b8750be5f1395ce1a08475193df9638392024
                   TextField(
                     keyboardType: TextInputType.multiline,
                     maxLines: 3,
@@ -647,11 +641,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
               height: AppSize.headerHeight,
               decoration: BoxDecoration(
                 gradient:
-<<<<<<< HEAD
                     LinearGradient(colors: [Colors.grey.shade300, Colors.white]),
-=======
-                    LinearGradient(colors: [Colors.white10, Colors.white]),
->>>>>>> b53b8750be5f1395ce1a08475193df9638392024
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 32),
