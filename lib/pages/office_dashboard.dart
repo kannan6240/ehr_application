@@ -3,11 +3,15 @@ import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:tab_container/tab_container.dart';
 
 class OfficeDashboard extends StatefulWidget {
   final TabController? controller;
-  const OfficeDashboard({super.key, this.controller});
+
+  final dynamic borderRadius;
+  const OfficeDashboard({super.key, this.controller, this.borderRadius = 12});
 
   @override
   State<OfficeDashboard> createState() => _OfficeDashboardState();
@@ -16,6 +20,7 @@ class OfficeDashboard extends StatefulWidget {
 class _OfficeDashboardState extends State<OfficeDashboard> {
   // ignore: unused_field
   String? _selectedProvider;
+  final bool _isHovered = false;
 
   bool isProviderChecked = false;
   bool isDetailsChecked = false;
@@ -50,14 +55,19 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
             children: [
               Container(
                 width: MediaQuery.of(context).size.width,
-                height: 50,
+                height: 48,
                 color: AppColor.uiLightGrey,
               ),
-              SizedBox(
-                width: MediaQuery.of(context).size.width,
-                height:
-                    MediaQuery.of(context).size.height - AppSize.headerHeight,
-                child: OfficeDBTabs(),
+              Padding(
+                padding: const EdgeInsets.only(
+                    top: 8), //Padding for the top of the Tab Bars
+                child: SizedBox(
+                  width: MediaQuery.of(context).size.width,
+                  height: MediaQuery.of(context).size.height -
+                      AppSize.headerHeight -
+                      8, //Negative Padding to eliminate the overflow.
+                  child: OfficeDBTabs(),
+                ),
               ),
               Padding(
                 padding: EdgeInsets.symmetric(
@@ -65,11 +75,69 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
+                    FilledButton.tonalIcon(
+                      label: Text('Filter'),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white,
+                      ),
+                      onPressed: () {},
+                      //onstraints: BoxConstraints(maxWidth: 32, maxHeight: 32),
+                      icon: SvgPicture.asset(
+                        'assets/icons/filter-list.svg',
+                        colorFilter: ColorFilter.mode(
+                            AppColor.textColorDark, BlendMode.srcIn),
+                        width: 16,
+                        height: 16,
+                      ),
+                    ),
                     SizedBox(
-                        width: 200,
-                        height: 36,
-                        child: CustomDropdown(closedHeaderPadding: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                      width: 16,
+                    ),
+                    SizedBox(
+                      width: 171,
+                      height: 48,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: CustomDropdown(
+                          hintText: 'Select Provider',
+                          listItemPadding:
+                              EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                          expandedHeaderPadding:
+                              EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                          closedHeaderPadding:
+                              EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                          decoration: CustomDropdownDecoration(
+                            closedBorderRadius:
+                                BorderRadius.circular(widget.borderRadius),
+                            expandedBorderRadius:
+                                BorderRadius.circular(widget.borderRadius),
+                            expandedShadow: [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 20,
+                              ),
+                            ],
+                            closedFillColor: _isHovered
+                                ? Colors.grey.shade200 // Hover color
+                                : Colors.grey.shade100,
+                            closedBorder: Border.fromBorderSide(
+                              BorderSide(
+                                color: AppColor.formFieldColor,
+                                width: 1,
+                              ),
+                            ),
+                            expandedBorder: Border.fromBorderSide(
+                              BorderSide(
+                                color: Colors.blue,
+                                width: 1,
+                              ),
+                            ),
+                            hintStyle: TextStyle(fontSize: 14),
+                            headerStyle: TextStyle(fontSize: 14),
+                            listItemStyle: TextStyle(fontSize: 14),
+                          ),
                           items: providerOptions,
                           onChanged: (value) {
                             setState(
@@ -78,7 +146,12 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                               },
                             );
                           },
-                        )),
+                        ),
+                      ),
+                    ),
+                    SizedBox(
+                      width: 16,
+                    ),
                     GestureDetector(
                       onTap: () {
                         setState(() {
@@ -89,16 +162,19 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                         cursor: SystemMouseCursors.click,
                         child: Row(
                           children: [
-                            Transform.scale(
-                              scale: .81,
-                              child: Checkbox(
-                                value: isProviderChecked,
-                                onChanged: (bool? value) {
-                                  setState(() {
-                                    isProviderChecked = value!;
-                                  });
-                                },
-                              ),
+                            Checkbox(
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6)),
+                              side: BorderSide(
+                                  color: AppColor.tertiaryColor,
+                                  width: 2,
+                                  style: BorderStyle.solid),
+                              value: isProviderChecked,
+                              onChanged: (bool? value) {
+                                setState(() {
+                                  isProviderChecked = value!;
+                                });
+                              },
                             ),
                             const Text('Provider'),
                           ],
@@ -118,16 +194,19 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                         cursor: SystemMouseCursors.click,
                         child: Row(
                           children: [
-                            Transform.scale(
-                              scale: .81,
-                              child: Checkbox(
-                                value: isDetailsChecked,
-                                onChanged: (bool? value) {
-                                  setState(() {
-                                    isDetailsChecked = value!;
-                                  });
-                                },
-                              ),
+                            Checkbox(
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6)),
+                              side: BorderSide(
+                                  color: AppColor.tertiaryColor,
+                                  width: 2,
+                                  style: BorderStyle.solid),
+                              value: isDetailsChecked,
+                              onChanged: (bool? value) {
+                                setState(() {
+                                  isDetailsChecked = value!;
+                                });
+                              },
                             ),
                             const Text('Details'),
                           ],
@@ -201,6 +280,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
       tabBorderRadius: BorderRadius.circular(20),
       borderRadius: BorderRadius.circular(0),
       tabEdge: TabEdge.top,
+      tabExtent: 40,
       tabsStart: .81,
       tabsEnd: .981,
       curve: Curves.easeInOutQuart,
@@ -208,7 +288,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
         animation = CurvedAnimation(curve: Curves.easeIn, parent: animation);
         return SlideTransition(
           position: Tween(
-            begin: const Offset(0.2, 0.0),
+            begin: const Offset(-0.2, 0.0),
             end: const Offset(0.0, 0.0),
           ).animate(animation),
           child: FadeTransition(
@@ -223,10 +303,76 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
       ],
       selectedTextStyle: TextStyle(fontSize: 15.0),
       unselectedTextStyle: TextStyle(fontSize: 13.0),
-      tabs: [Text('Appointment'), Text('Schedule')],
+      tabs: [
+        MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text('Appointment'),
+            )),
+        MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Text('Schedule'),
+            ))
+      ],
       children: [
         Container(
-          child: Text('Child 1'),
+          margin: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
+          child: ListView(
+            // This next line does the trick.
+            scrollDirection: Axis.horizontal,
+            children: <Widget>[
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  color: AppColor.dropZoneColor,
+                ),
+                width: 300,
+              ),
+              SizedBox(
+                width: 20,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  color: AppColor.dropZoneColor,
+                ),
+                width: 300,
+              ),
+              SizedBox(
+                width: 20,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  color: AppColor.dropZoneColor,
+                ),
+                width: 300,
+              ),
+              SizedBox(
+                width: 20,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  color: AppColor.dropZoneColor,
+                ),
+                width: 300,
+              ),
+              SizedBox(
+                width: 20,
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  color: AppColor.dropZoneColor,
+                ),
+                width: 300,
+              ),
+            ],
+          ),
         ),
         Container(
           child: Text('Child 2'),
