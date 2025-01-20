@@ -4,6 +4,10 @@ import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+<<<<<<< HEAD
+=======
+import 'package:iconsax/iconsax.dart';
+>>>>>>> 57b89458b790431a797a0fff8aa9347756bc6212
 import 'package:tab_container/tab_container.dart';
 
 class OfficeDashboard extends StatefulWidget {
