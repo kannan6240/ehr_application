@@ -4,6 +4,7 @@ import 'package:ehr_application/elements/ui_components/end_drawer.dart';
 import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 void main() {
   runApp(YourDrsMain());
@@ -36,6 +37,7 @@ class _YourDrsMainState extends State<YourDrsMain> {
           colorSchemeSeed: AppColor.primaryColor,
           useMaterial3: true,
           fontFamily: 'Inter',
+          textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
         ),
         home: YourDrsScaffold(),
       ),

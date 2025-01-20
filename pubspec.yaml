@@ -36,6 +36,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   flutter_svg: ^2.0.16
+  google_fonts: ^6.2.1
   flutter_animate: ^4.5.2
   iconsax: ^0.0.8
   popover: ^0.3.1
@@ -87,6 +88,8 @@ flutter:
   - assets/icons/right-arrow.svg
   - assets/icons/calendar-plus.svg
   - assets/icons/filter-list.svg
+  - assets/icons/save.svg
+  - assets/icons/delete.svg
 
   # Menu Icons
   - assets/icons/menu-icons/office-dashboard.svg

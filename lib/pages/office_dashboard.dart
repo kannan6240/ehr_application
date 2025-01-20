@@ -1,13 +1,10 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
+import 'package:ehr_application/elements/components/filter_dropdown.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-<<<<<<< HEAD
-=======
-import 'package:iconsax/iconsax.dart';
->>>>>>> 57b89458b790431a797a0fff8aa9347756bc6212
 import 'package:tab_container/tab_container.dart';
 
 class OfficeDashboard extends StatefulWidget {
@@ -80,21 +77,29 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    FilledButton.tonalIcon(
-                      label: Text('Filter'),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.white,
-                      ),
-                      onPressed: () {},
-                      //onstraints: BoxConstraints(maxWidth: 32, maxHeight: 32),
-                      icon: SvgPicture.asset(
-                        'assets/icons/filter-list.svg',
-                        colorFilter: ColorFilter.mode(
-                            AppColor.textColorDark, BlendMode.srcIn),
-                        width: 16,
-                        height: 16,
-                      ),
-                    ),
+                    FilterDropdownButton(
+                        label: 'Filter',
+                        icon: SvgPicture.asset(
+                          'assets/icons/filter-list.svg',
+                          colorFilter:
+                              ColorFilter.mode(Colors.black, BlendMode.srcIn),
+                          width: 16,
+                          height: 16,
+                        ),
+                        dropdownTitle: 'Filter',
+                        dropdownItems: [
+                          'HEASC @ 54 Dean',
+                          'Bronx Cabatu',
+                          'West New York',
+                          'Staten Island',
+                          'HEMA Astoria',
+                        ],
+                        onItemSelected: (selectedValue) {
+                          debugPrint('Selected location: $selectedValue');
+                        },
+                        onApply: (widget) {
+                          Navigator.pop(context);
+                        }),
                     SizedBox(
                       width: 16,
                     ),
