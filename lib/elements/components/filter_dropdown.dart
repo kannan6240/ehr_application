@@ -4,7 +4,6 @@ import 'package:ehr_application/elements/ui_components/section_divider.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:popover/popover.dart';
 
 class FilterDropdownButton extends StatelessWidget {
@@ -41,7 +40,7 @@ class FilterDropdownButton extends StatelessWidget {
         ),
         direction: PopoverDirection.bottom,
         width: 900,
-        height: 250,
+        height: 243,
         transition: PopoverTransition.scale,
         transitionDuration: Duration(milliseconds: 150),
         backgroundColor: Colors.white,
@@ -139,6 +138,7 @@ class _FilterDropdownState extends State<FilterDropdown> {
                       setState(
                         () {
                           _selectedProviderType = value;
+                          widget.onChanged(_selectedProviderType);
                         },
                       );
                     },
@@ -155,6 +155,8 @@ class _FilterDropdownState extends State<FilterDropdown> {
                       setState(
                         () {
                           _selectedLocationType = value;
+                          widget.onChanged(_selectedLocationType);
+                          
                         },
                       );
                     },
@@ -175,35 +177,121 @@ class _FilterDropdownState extends State<FilterDropdown> {
             SizedBox(height: 20),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(
-                  child: CustomDropdownWidget(
-                    items: favoriteOptions,
-                    hintText: 'Favorite Filter',
-                    onChanged: (value) {
-                      setState(
-                        () {
-                          _selectedFavoriteType = value;
+                  child: Column(
+                    children: [
+                      CustomDropdownWidget(
+                        items: favoriteOptions,
+                        hintText: 'Favorite Filter',
+                        onChanged: (value) {
+                          setState(
+                            () {
+                              _selectedFavoriteType = value;
+                              widget.onChanged(_selectedFavoriteType);
+                            },
+                          );
                         },
-                      );
-                    },
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SizedBox(
+                            child: Row(
+                              children: [
+                                Checkbox(
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(6)),
+                                  side: BorderSide(
+                                      color: AppColor.tertiaryColor,
+                                      width: 2,
+                                      style: BorderStyle.solid),
+                                  value: isDefaultChecked,
+                                  onChanged: (bool? value) {
+                                    setState(() {
+                                      isDefaultChecked = value!;
+                                    });
+                                  },
+                                ),
+                                SizedBox(
+                                  width: 4,
+                                ),
+                                Text('Default Filter')
+                              ],
+                            ),
+                          ),
+                          Row(
+                            children: [
+                              IconButton(
+                                onPressed: () {},
+                                icon: SvgPicture.asset(
+                                  'assets/icons/save.svg',
+                                  width: 18,
+                                  height: 18,
+                                  colorFilter: ColorFilter.mode(
+                                      Colors.black, BlendMode.srcIn),
+                                ),
+                              ),
+                              SizedBox(
+                                width: 8,
+                              ),
+                              IconButton(
+                                color: Colors.redAccent,
+                                onPressed: () {},
+                                icon: SvgPicture.asset(
+                                  'assets/icons/delete.svg',
+                                  width: 18,
+                                  height: 18,
+                                  colorFilter: ColorFilter.mode(
+                                      Colors.red.shade300, BlendMode.srcIn),
+                                ),
+                              ),
+                            ],
+                          )
+                        ],
+                      ),
+                    ],
                   ),
                 ),
                 SizedBox(
                   width: 20,
                 ),
                 Expanded(
-                  child: Spacer(),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Container(
+                            // optional
+                            padding: const EdgeInsets.only(bottom: 1.0),
+                            decoration: BoxDecoration(
+                                border: Border(
+                                    bottom: BorderSide(
+                                        width: 1.0, color: Colors.black87))),
+                            child: Text('Clear'),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 SizedBox(
                   width: 20,
                 ),
                 Expanded(
                   child: FilledButton(
+                    style: ButtonStyle(
+                        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(
+                            horizontal: 32, vertical: 20))),
                     onPressed: () {
                       if (widget.onApply != null) {
                         widget.onApply!(
-                          Container(
+                          SizedBox(
+                            height: 30,
                             child: Text('Selected: $_selectedItem'),
                           ),
                         );
@@ -214,57 +302,6 @@ class _FilterDropdownState extends State<FilterDropdown> {
                 ),
               ],
             ),
-            SizedBox(
-              width: 270,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox(
-                    child: Row(
-                      children: [
-                        Checkbox(
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(6)),
-                          side: BorderSide(
-                              color: AppColor.tertiaryColor,
-                              width: 2,
-                              style: BorderStyle.solid),
-                          value: isDefaultChecked,
-                          onChanged: (bool? value) {
-                            setState(() {
-                              isDefaultChecked = value!;
-                            });
-                          },
-                        ),
-                        SizedBox(
-                          width: 4,
-                        ),
-                        IconButton(
-                          onPressed: () {},
-                          icon: SvgPicture.asset(
-                            'assets/icons/save.svg',
-                            width: 20,
-                            height: 20,
-                            colorFilter:
-                                ColorFilter.mode(Colors.black, BlendMode.srcIn),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                      color: Colors.redAccent,
-                      onPressed: () {},
-                      icon: SvgPicture.asset(
-                        'assets/icons/delete.svg',
-                        width: 20,
-                        height: 20,
-                        colorFilter:
-                            ColorFilter.mode(Colors.black, BlendMode.srcIn),
-                      ))
-                ],
-              ),
-            )
           ],
         ),
       ),

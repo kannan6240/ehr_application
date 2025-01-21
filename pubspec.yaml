@@ -38,7 +38,7 @@ dependencies:
   flutter_svg: ^2.0.16
   google_fonts: ^6.2.1
   flutter_animate: ^4.5.2
-  iconsax: ^0.0.8
+  iconsax_plus: ^1.0.0
   popover: ^0.3.1
   intl: ^0.20.1
   awesome_side_sheet: ^0.0.3

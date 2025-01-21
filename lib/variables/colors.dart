@@ -15,7 +15,7 @@ class AppColor {
   static const Color textColorLight = Color(0xFFB7B9BC);
 
   static const Color formFieldColor = Color(0xFFB6B8BB);
-  static const Color dropZoneColor = Color.fromARGB(255, 243, 243, 243);
+  static const Color dropZoneColor = Color(0xFFF4F3F9);
 
   static const Color uiLightGrey = Color(0xFFDBDBDB);
 

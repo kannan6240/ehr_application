@@ -5,6 +5,7 @@ import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/variables/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:tab_container/tab_container.dart';
 
 class OfficeDashboard extends StatefulWidget {
@@ -56,7 +57,7 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
               Container(
                 width: MediaQuery.of(context).size.width,
                 height: 48,
-                color: AppColor.uiLightGrey,
+                color: AppColor.secondaryColor,
               ),
               Padding(
                 padding: const EdgeInsets.only(
@@ -171,6 +172,13 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                         child: Row(
                           children: [
                             Checkbox(
+                              fillColor: WidgetStateProperty.resolveWith(
+                                (states) {
+                                  return states.contains(WidgetState.selected)
+                                      ? AppColor.primaryColor
+                                      : Colors.white;
+                                },
+                              ),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(6)),
                               side: BorderSide(
@@ -203,6 +211,13 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                         child: Row(
                           children: [
                             Checkbox(
+                              fillColor: WidgetStateProperty.resolveWith(
+                                (states) {
+                                  return states.contains(WidgetState.selected)
+                                      ? AppColor.primaryColor
+                                      : Colors.white;
+                                },
+                              ),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(6)),
                               side: BorderSide(
@@ -226,7 +241,7 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                     ),
                     IconButton(
                       icon: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        isFavorite ? IconsaxPlusBold.heart : IconsaxPlusLinear.heart,
                         color: isFavorite ? Colors.red : Colors.grey,
                       ),
                       onPressed: _toggleFavorite,
@@ -334,7 +349,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
             children: <Widget>[
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
                   color: AppColor.dropZoneColor,
                 ),
                 width: 300,
@@ -344,7 +359,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
               ),
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
                   color: AppColor.dropZoneColor,
                 ),
                 width: 300,
@@ -354,7 +369,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
               ),
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
                   color: AppColor.dropZoneColor,
                 ),
                 width: 300,
@@ -364,7 +379,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
               ),
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
                   color: AppColor.dropZoneColor,
                 ),
                 width: 300,
@@ -374,7 +389,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
               ),
               Container(
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(16),
                   color: AppColor.dropZoneColor,
                 ),
                 width: 300,
@@ -382,9 +397,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
             ],
           ),
         ),
-        Container(
-          child: Text('Child 2'),
-        ),
+        Text('Child 2'),
       ],
     );
   }

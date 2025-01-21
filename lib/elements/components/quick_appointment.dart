@@ -160,14 +160,19 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    Container(
-                      // optional
-                      padding: const EdgeInsets.only(bottom: 1.0),
-                      decoration: BoxDecoration(
-                          border: Border(
-                              bottom: BorderSide(
-                                  width: 1.0, color: Colors.black87))),
-                      child: Text('Clear'),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                      child: Container(
+                        // optional
+                        padding: const EdgeInsets.only(bottom: 1.0),
+                        decoration: BoxDecoration(
+                            border: Border(
+                                bottom: BorderSide(
+                                    width: 1.0, color: Colors.black87))),
+                        child: Text('Clear'),
+                      ),
                     ),
                     SizedBox(
                       width: 32,
@@ -177,13 +182,15 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                           backgroundColor:
                               WidgetStateProperty.resolveWith((states) {
                             if (states.contains(WidgetState.hovered)) {
-                              return AppColor.brandSecondaryColor;
+                              return AppColor.primaryColor;
                             }
                             return AppColor.primaryColor;
                           }),
                           padding: WidgetStatePropertyAll(EdgeInsets.symmetric(
                               horizontal: 48, vertical: 20))),
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                       child: Text('Save'),
                     )
                   ],
