@@ -13,30 +13,31 @@ class _PageHeaderTitleState extends State<PageHeaderTitle> {
     final title = AppState.of(context)?.title ?? '';
 
     return title.isNotEmpty
-        ? SizedBox(
-          width: 400,
-          child: Row(
+        ? Expanded(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               mainAxisSize: MainAxisSize.max,
               children: [
-                SizedBox(width: 20),
                 VerticalDivider(
                   color: Colors.white54,
                   thickness: 1,
-                  width: 20,
+                  width: 32,
                   indent: 16,
                   endIndent: 16,
                 ),
-                SizedBox(width: 20),
-                Text(
-                  title,
-                  style: TextStyle(color: Colors.white54),
+                Flexible(
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: Colors.white54,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ),
               ],
             ),
-        )
-        : SizedBox(
-            width: 400,
-          );
+          )
+        : SizedBox();
   }
 }

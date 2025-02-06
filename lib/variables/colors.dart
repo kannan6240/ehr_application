@@ -1,3 +1,4 @@
+import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
 
 class AppColor {
@@ -18,11 +19,54 @@ class AppColor {
   static const Color dropZoneColor = Color(0xFFF4F3F9);
 
   static const Color uiLightGrey = Color(0xFFDBDBDB);
-
-  }
-
-  class AppSize{
-    AppSize._();
-
-    static const double headerHeight = 56;
 }
+
+class AppSize {
+  AppSize._();
+
+  static const double headerHeight = 56;
+  static const double filterbarHeight = 48;
+}
+
+ThemeData primaryTheme = ThemeData(
+  checkboxTheme: CheckboxThemeData(
+    checkColor: WidgetStateColor.resolveWith((states) => Colors.white),
+    fillColor: WidgetStateProperty.resolveWith(
+      (states) {
+        return states.contains(WidgetState.selected)
+            ? AppColor.primaryColor
+            : Colors.white;
+      },
+    ),
+    shape: SmoothRectangleBorder(
+      borderRadius: SmoothBorderRadius(
+        cornerRadius: 6,
+        cornerSmoothing: .6,
+      ),
+    ),
+    side: BorderSide(
+        color: AppColor.tertiaryColor, width: 2, style: BorderStyle.solid),
+  ),
+  iconButtonTheme: IconButtonThemeData(
+    style: ButtonStyle(
+      backgroundColor: WidgetStatePropertyAll(Colors.white),
+      foregroundColor: WidgetStatePropertyAll(AppColor.menuIconColor),
+      iconColor: WidgetStatePropertyAll(AppColor.menuIconColor),
+      iconSize: WidgetStatePropertyAll(20),
+    ),
+  ),
+
+  chipTheme: ChipThemeData(
+    backgroundColor: Colors.amber.shade50,
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(
+        color: Colors.amber.shade400
+      ),
+    ),
+    deleteIconColor: Colors.amber.shade700
+    
+  ),
+
+
+);

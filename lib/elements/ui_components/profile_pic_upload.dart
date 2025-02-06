@@ -60,7 +60,7 @@ class HoverProfileImageState extends State<HoverProfileImage> {
                 height: 130,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.black.withOpacity(0.6),
+                  color: Colors.black.withValues(alpha: .6),
                 ),
                 child: Icon(
                   Icons.upload,

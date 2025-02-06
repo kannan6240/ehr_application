@@ -1,4 +1,3 @@
-
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +18,7 @@ class HomeDashboard extends StatelessWidget {
         children: [
           Container(
             width: dashboardWidth,
-            height: 48,
+            height: AppSize.filterbarHeight,
             color: AppColor.uiLightGrey,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),

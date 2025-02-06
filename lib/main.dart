@@ -36,8 +36,9 @@ class _YourDrsMainState extends State<YourDrsMain> {
         theme: ThemeData(
           colorSchemeSeed: AppColor.primaryColor,
           useMaterial3: true,
-          fontFamily: 'Inter',
-          textTheme: GoogleFonts.interTextTheme(Theme.of(context).textTheme),
+          fontFamily: 'Plus Jakarta Sans',
+          textTheme:
+              GoogleFonts.plusJakartaSansTextTheme(Theme.of(context).textTheme),
         ),
         home: YourDrsScaffold(),
       ),
