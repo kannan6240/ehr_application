@@ -253,6 +253,15 @@ class FilterBar extends StatelessWidget {
                   IconsaxPlusLinear.printer,
                 ),
               ),
+              IconButton(
+                  constraints: BoxConstraints(
+                    maxHeight: 48,
+                    maxWidth: 48,
+                  ),
+                  style: primaryTheme.iconButtonTheme.style,
+                  iconSize: 18,
+                  onPressed: () {},
+                  icon: const Icon(IconsaxPlusLinear.printer)),
             ],
           ),
         ],
