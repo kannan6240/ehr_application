@@ -9,6 +9,7 @@ import 'package:ehr_application/variables/colors.dart';
 import 'package:ehr_application/elements/ui_components/choice_chips.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:iconsax_plus/iconsax_plus.dart';
 
 class QuickAppointment extends StatefulWidget {
   const QuickAppointment({super.key});
@@ -73,10 +74,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
     final sheetWidth = MediaQuery.of(context).size.width * .7;
 
     return IconButton(
-      style: IconButton.styleFrom(
-        backgroundColor: Colors.white,
-      ),
-      constraints: BoxConstraints(maxWidth: 32, maxHeight: 32),
+      style: primaryTheme.iconButtonTheme.style,
+      padding: EdgeInsets.all(8),
+      constraints: BoxConstraints(maxWidth: 48, maxHeight: 48),
       onPressed: () {
         aweSideSheet(
           transitionDuration: Duration(milliseconds: 300),
@@ -200,12 +200,14 @@ class _QuickAppointmentState extends State<QuickAppointment> {
           ),
         );
       },
-      icon: SvgPicture.asset(
+      iconSize: 20,
+      icon: Icon(IconsaxPlusLinear.calendar_add)
+      /* SvgPicture.asset(
         'assets/icons/calendar-plus.svg',
-        colorFilter: ColorFilter.mode(AppColor.textColorDark, BlendMode.srcIn),
-        width: 16,
-        height: 16,
-      ),
+        colorFilter: ColorFilter.mode(AppColor.menuIconColor, BlendMode.srcIn),
+        width: 18,
+        height: 18,
+      ), */
     );
   }
 

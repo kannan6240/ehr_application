@@ -4,15 +4,17 @@ import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:ehr_application/elements/ui_components/appointment_info_chip.dart';
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/variables/colors.dart';
+import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
+import 'package:like_button/like_button.dart';
 import 'package:tab_container/tab_container.dart';
 
 class OfficeDashboard extends StatefulWidget {
   final TabController? controller;
 
-  final dynamic borderRadius;
+  final double borderRadius;
   const OfficeDashboard({super.key, this.controller, this.borderRadius = 12});
 
   @override
@@ -29,6 +31,7 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
 
   bool isFavorite = false;
 
+  // ignore: unused_element
   void _toggleFavorite() {
     setState(() {
       isFavorite = !isFavorite;
@@ -173,19 +176,6 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                         child: Row(
                           children: [
                             Checkbox(
-                              fillColor: WidgetStateProperty.resolveWith(
-                                (states) {
-                                  return states.contains(WidgetState.selected)
-                                      ? AppColor.primaryColor
-                                      : Colors.white;
-                                },
-                              ),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(6)),
-                              side: BorderSide(
-                                  color: AppColor.tertiaryColor,
-                                  width: 2,
-                                  style: BorderStyle.solid),
                               value: isProviderChecked,
                               onChanged: (bool? value) {
                                 setState(() {
@@ -240,22 +230,23 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                     SizedBox(
                       width: 16,
                     ),
-                    IconButton(
-                      icon: Icon(
-                        isFavorite
-                            ? IconsaxPlusBold.heart
-                            : IconsaxPlusLinear.heart,
-                        color: isFavorite ? Colors.red : Colors.grey,
+                    InkWell(
+                      mouseCursor: SystemMouseCursors.click,
+                      child: LikeButton(
+                        likeBuilder: (bool isLiked) {
+                          return Icon(
+                            isLiked
+                                ? IconsaxPlusBold.heart
+                                : IconsaxPlusLinear.heart,
+                            color: isLiked ? Colors.redAccent : Colors.grey,
+                          );
+                        },
                       ),
-                      onPressed: _toggleFavorite,
                     ),
                     SizedBox(
                       width: 16,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8.0),
-                      child: QuickAppointment(),
-                    ),
+                    QuickAppointment(),
                     SizedBox(
                       width: 16,
                     ),
@@ -351,8 +342,9 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
             scrollDirection: Axis.horizontal,
             children: <Widget>[
               Container(
+                //dropzone
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: SmoothBorderRadius.all(SmoothRadius(cornerRadius: 16, cornerSmoothing: .6)),
                   color: AppColor.dropZoneColor,
                 ),
                 width: 300,
@@ -362,173 +354,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
                   child: Column(
                     //mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8)),
-                        //height: 142,
-                        child: Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      //FUP Chip
-                                      AppointmentInfoChip(
-                                        variant: 'TEL',
-                                      ),
-                                      // 3 Dots Menu
-                                      IconButton(
-                                        iconSize: 20,
-                                        constraints: BoxConstraints(
-                                          maxHeight: 36,
-                                          maxWidth: 36,
-                                        ),
-                                        onPressed: () {},
-                                        icon: Icon(Icons.more_vert),
-                                      ),
-                                    ],
-                                  ),
-                                  //Patient Name
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          'Mattson Kenneth',
-                                          style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  // Provider Name and Appointment Time
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        'Jason Baynes',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                      Text(
-                                        '8:13 AM',
-                                        style: TextStyle(fontSize: 12),
-                                      )
-                                    ],
-                                  ),
-                                  SizedBox(
-                                    height: 12,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Divider(
-                              color: AppColor.uiLightGrey,
-                              thickness: 1,
-                              height: 1,
-                            ),
-                            //Card Action Buttons
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: IconButton(
-                                    style: ButtonStyle(
-                                      shape: WidgetStatePropertyAll(
-                                        RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.all(Radius.zero),
-                                        ),
-                                      ),
-                                    ),
-                                    iconSize: 20,
-                                    onPressed: () {},
-                                    highlightColor: AppColor.primaryColor,
-                                    splashColor: Colors.white,
-                                    icon: Icon(IconsaxPlusLinear.sms_tracking),
-                                  ),
-                                ),
-                                Container(
-                                  width: 1,
-                                  height: 40,
-                                  color: AppColor.uiLightGrey,
-                                ),
-                                Expanded(
-                                  child: IconButton(
-                                    style: ButtonStyle(
-                                      //fixedSize: WidgetStatePropertyAll(Size(64, 40)),
-                                      shape: WidgetStatePropertyAll(
-                                        RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.all(Radius.zero),
-                                        ),
-                                      ),
-                                    ),
-                                    iconSize: 20,
-                                    onPressed: () {},
-                                    icon: Icon(IconsaxPlusLinear.global),
-                                  ),
-                                ),
-                                Container(
-                                  width: 1,
-                                  height: 40,
-                                  color: AppColor.uiLightGrey,
-                                ),
-                                Expanded(
-                                  child: IconButton(
-                                    style: ButtonStyle(
-                                      fixedSize:
-                                          WidgetStatePropertyAll(Size(64, 40)),
-                                      shape: WidgetStatePropertyAll(
-                                        RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.all(Radius.zero),
-                                        ),
-                                      ),
-                                    ),
-                                    iconSize: 20,
-                                    onPressed: () {},
-                                    icon: Icon(IconsaxPlusLinear.info_circle),
-                                  ),
-                                ),
-                                Container(
-                                  width: 1,
-                                  height: 40,
-                                  color: AppColor.uiLightGrey,
-                                ),
-                                Expanded(
-                                  child: IconButton(
-                                    style: ButtonStyle(
-                                      fixedSize:
-                                          WidgetStatePropertyAll(Size(67, 40)),
-                                      shape: WidgetStatePropertyAll(
-                                        RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.all(Radius.zero),
-                                        ),
-                                      ),
-                                    ),
-                                    iconSize: 20,
-                                    onPressed: () {},
-                                    icon: Icon(IconsaxPlusLinear.arrow_right),
-                                  ),
-                                ),
-                              ],
-                            )
-                          ],
-                        ),
-                      ),
+                      PatientCard(), //draggable patient card
                     ],
                   ),
                 ),
@@ -537,6 +363,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
                 width: 20,
               ),
               Container(
+                //dropzone
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   color: AppColor.dropZoneColor,
@@ -547,6 +374,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
                 width: 20,
               ),
               Container(
+                //dropzone
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   color: AppColor.dropZoneColor,
@@ -578,6 +406,184 @@ class _OfficeDBTabsState extends State<OfficeDBTabs>
         ),
         Text('Child 2'),
       ],
+    );
+  }
+}
+
+class PatientCard extends StatelessWidget {
+  const PatientCard({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        border: Border.all(
+          color: Colors.black12,
+          
+        ),
+        color: Colors.white,
+        borderRadius: SmoothBorderRadius.all(
+          SmoothRadius(
+            cornerRadius: 8,
+            cornerSmoothing: .6,
+          ),
+        ),
+      ),
+      //height: 142,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    //FUP Chip
+                    AppointmentInfoChip(
+                      variant: 'TEL',
+                    ),
+                    // 3 Dots Menu
+                    IconButton(
+                      iconSize: 20,
+                      constraints: BoxConstraints(
+                        maxHeight: 36,
+                        maxWidth: 36,
+                      ),
+                      onPressed: () {},
+                      icon: Icon(Icons.more_vert),
+                    ),
+                  ],
+                ),
+                //Patient Name
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Mattson Kenneth',
+                        style: TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
+                ),
+                SizedBox(
+                  height: 12,
+                ),
+                // Provider Name and Appointment Time
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Jason Baynes',
+                      style: TextStyle(
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      '8:13 AM',
+                      style: TextStyle(fontSize: 12),
+                    )
+                  ],
+                ),
+                SizedBox(
+                  height: 8,
+                ),
+              ],
+            ),
+          ),
+          Divider(
+            color: AppColor.uiLightGrey,
+            thickness: 1,
+            height: 1,
+          ),
+          //Card Action Buttons
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: IconButton(
+                  style: ButtonStyle(
+                    shape: WidgetStatePropertyAll(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.zero),
+                      ),
+                    ),
+                  ),
+                  iconSize: 20,
+                  onPressed: () {},
+                  splashColor: Colors.blue,
+                  icon: Icon(IconsaxPlusLinear.sms_tracking),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                color: AppColor.uiLightGrey,
+              ),
+              Expanded(
+                child: IconButton(
+                  style: ButtonStyle(
+                    //fixedSize: WidgetStatePropertyAll(Size(64, 40)),
+                    shape: WidgetStatePropertyAll(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.zero),
+                      ),
+                    ),
+                  ),
+                  iconSize: 20,
+                  onPressed: () {},
+                  icon: Icon(IconsaxPlusLinear.global),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                color: AppColor.uiLightGrey,
+              ),
+              Expanded(
+                child: IconButton(
+                  style: ButtonStyle(
+                    fixedSize: WidgetStatePropertyAll(Size(64, 40)),
+                    shape: WidgetStatePropertyAll(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.zero),
+                      ),
+                    ),
+                  ),
+                  iconSize: 20,
+                  onPressed: () {},
+                  icon: Icon(IconsaxPlusLinear.info_circle),
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 40,
+                color: AppColor.uiLightGrey,
+              ),
+              Expanded(
+                child: IconButton(
+                  style: ButtonStyle(
+                    fixedSize: WidgetStatePropertyAll(Size(67, 40)),
+                    shape: WidgetStatePropertyAll(
+                      RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.zero),
+                      ),
+                    ),
+                  ),
+                  iconSize: 20,
+                  onPressed: () {},
+                  icon: Icon(IconsaxPlusLinear.arrow_right),
+                ),
+              ),
+            ],
+          )
+        ],
+      ),
     );
   }
 }
