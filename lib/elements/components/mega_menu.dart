@@ -1,7 +1,7 @@
 import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/variables/constants.dart';
 import 'package:ehr_application/elements/components/menu_data.dart';
 
 class MegaMenuScreen extends StatefulWidget {

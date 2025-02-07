@@ -1,5 +1,6 @@
 import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppColor {
   AppColor._(); // Private constructor to prevent instantiation
@@ -24,11 +25,25 @@ class AppColor {
 class AppSize {
   AppSize._();
 
-  static const double headerHeight = 56;
+  static const double headerHeight = 60;
   static const double filterbarHeight = 48;
 }
 
+class AppSpacing {
+  AppSpacing._();
+
+  static const double four = 4;
+  static const double eight = 8;
+  static const double twelve = 12;
+  static const double sixteen = 16;
+  static const double twenty = 20;
+  static const double twentyFour = 24;
+  static const double fourtyEight = 48;
+}
+
 ThemeData primaryTheme = ThemeData(
+  fontFamily: 'DM Sans',
+  textTheme: GoogleFonts.dmSansTextTheme(),
   checkboxTheme: CheckboxThemeData(
     checkColor: WidgetStateColor.resolveWith((states) => Colors.white),
     fillColor: WidgetStateProperty.resolveWith(
@@ -55,18 +70,12 @@ ThemeData primaryTheme = ThemeData(
       iconSize: WidgetStatePropertyAll(20),
     ),
   ),
-
   chipTheme: ChipThemeData(
-    backgroundColor: Colors.amber.shade50,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: BorderSide(
-        color: Colors.amber.shade400
+      backgroundColor: Colors.amber.shade50,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: Colors.amber.shade400),
       ),
-    ),
-    deleteIconColor: Colors.amber.shade700
-    
-  ),
-
-
+      deleteIconColor: Colors.amber.shade700),
+  colorSchemeSeed: AppColor.primaryColor,
 );

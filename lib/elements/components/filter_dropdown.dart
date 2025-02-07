@@ -1,7 +1,7 @@
 import 'package:ehr_application/elements/ui_components/custom_datepicker_field.dart';
 import 'package:ehr_application/elements/ui_components/custom_dropdown.dart';
 import 'package:ehr_application/elements/ui_components/section_divider.dart';
-import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:popover/popover.dart';

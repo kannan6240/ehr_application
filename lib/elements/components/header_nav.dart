@@ -2,7 +2,7 @@ import 'package:ehr_application/elements/components/main_menu_button.dart';
 import 'package:ehr_application/elements/components/page_header_title.dart';
 import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/pages/home.dart';
-import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -97,7 +97,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
       width: double.infinity,
       height: AppSize.headerHeight,
       decoration: BoxDecoration(
-        color: Color(0xff1B3F69),
+        color: AppColor.primaryColor,
         /* boxShadow: const [
           BoxShadow(
             blurRadius: 20,

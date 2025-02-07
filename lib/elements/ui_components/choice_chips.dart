@@ -1,4 +1,4 @@
-import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 
 class ChoiceChips extends StatefulWidget {

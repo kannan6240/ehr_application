@@ -3,7 +3,7 @@ import 'package:ehr_application/elements/components/filter_dropdown.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:ehr_application/elements/ui_components/appointment_info_chip.dart';
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
-import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/variables/constants.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';

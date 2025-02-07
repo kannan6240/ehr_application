@@ -2,7 +2,7 @@ import 'package:ehr_application/elements/components/header_nav.dart';
 import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/elements/ui_components/end_drawer.dart';
 import 'package:ehr_application/pages/home.dart';
-import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 

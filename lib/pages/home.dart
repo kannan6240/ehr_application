@@ -1,5 +1,5 @@
 import 'package:ehr_application/elements/dashboards/home_dashboard.dart';
-import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 
 

@@ -1,7 +1,7 @@
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:flutter/material.dart';
-import 'package:ehr_application/variables/colors.dart';
+import 'package:ehr_application/variables/constants.dart';
 
 class HomeDashboard extends StatelessWidget {
   const HomeDashboard({super.key});
