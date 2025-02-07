@@ -15,8 +15,8 @@ class YourDrsHome extends StatelessWidget {
           children: [
             HomeDashboard(),
             Container(
-              width: MediaQuery.of(context).size.width * .2,
-              height: MediaQuery.of(context).size.height - AppSize.headerHeight,
+              width: AppSize.sidebarWidth(context),
+              height: AppSize.bodyHeightMinusHeader(context),
               color: AppColor.secondaryColor,
               child: Column(
                 mainAxisSize: MainAxisSize.min,

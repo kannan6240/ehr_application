@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:like_button/like_button.dart';
+import 'dart:html' as html;
 
 class ProviderDashboard extends StatefulWidget {
   const ProviderDashboard({super.key});
@@ -24,7 +25,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   @override
   void initState() {
     super.initState();
-    _dataSource = CustomDataTableSource(_generateData(), _updateSelectedCount);
+    _dataSource = CustomDataTableSource(_generateData(), _updateSelectedCount, _onRowTap);
   }
 
   void _updateSelectedCount(int count) {
@@ -33,6 +34,14 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
 
   void _clearSelectedRows() {
     setState(() => _dataSource.clearSelection());
+  }
+
+  // ✅ Open `EpisodeActivityStatement` in a new tab
+  void _onRowTap(int rowIndex) {
+    html.window.open(
+      '/episode_activity_statement?rowIndex=$rowIndex', // ✅ Opens in new tab
+      '_blank',
+    );
   }
 
   @override
@@ -124,8 +133,9 @@ class CustomDataTableSource extends DataTableSource {
   final Function(int) onSelectionChanged;
   final Set<int> _selectedRows = {};
   int get totalRows => _fullData.length;
+  final Function(int) onRowTap;
 
-  CustomDataTableSource(this._fullData, this.onSelectionChanged);
+  CustomDataTableSource(this._fullData, this.onSelectionChanged, this.onRowTap);
 
   void clearSelection() {
     _selectedRows.clear();
@@ -145,7 +155,14 @@ class CustomDataTableSource extends DataTableSource {
             onSelectionChanged(_selectedRows.length);
             notifyListeners();
           },
-          cells: _fullData[index].map((cell) => DataCell(Text(cell))).toList(),
+          cells: _fullData[index]
+              .map(
+                (cell) => DataCell(
+                  Text(cell),
+                  onTap: () => onRowTap(index),
+                ),
+              )
+              .toList(),
         );
 
   @override

@@ -1,4 +1,6 @@
+import 'package:ehr_application/elements/dashboards/eas_body.dart';
 import 'package:ehr_application/variables/constants.dart';
+import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -14,11 +16,13 @@ class EpisodeActivityStatement extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       theme: ThemeData(
+        colorSchemeSeed: AppColor.primaryColor,
         textTheme: GoogleFonts.dmSansTextTheme(Theme.of(context).textTheme),
       ),
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         appBar: EASAppBar(),
+        body: EASbody(),
       ),
     );
   }
@@ -34,6 +38,7 @@ class EASAppBar extends StatefulWidget implements PreferredSizeWidget {
   Size get preferredSize => Size.fromHeight(AppSize.headerHeight);
 }
 
+//HEADER
 class EASAppBarState extends State<EASAppBar>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
@@ -72,7 +77,8 @@ class EASAppBarState extends State<EASAppBar>
                     ),
                   ),
                   CircleAvatar(
-                    backgroundImage: AssetImage('assets/images/profile-image-10.jpg'),
+                    backgroundImage:
+                        AssetImage('assets/images/profile-image-10.jpg'),
                   ),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -88,7 +94,6 @@ class EASAppBarState extends State<EASAppBar>
                             color: Colors.white,
                             letterSpacing: 1,
                             wordSpacing: 2,
-                        
                           ),
                         ),
                       ),

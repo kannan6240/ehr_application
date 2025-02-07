@@ -27,6 +27,22 @@ class AppSize {
 
   static const double headerHeight = 60;
   static const double filterbarHeight = 48;
+
+  static double sidebarWidth(BuildContext context) {
+    return MediaQuery.of(context).size.width * .2;
+  }
+
+  static double bodyHeightMinusHeader(BuildContext context) {
+    return MediaQuery.of(context).size.height - headerHeight;
+  }
+
+  static double bodyWidthExcludingSidebar(BuildContext context) {
+    return MediaQuery.of(context).size.width * .8;
+  }
+
+  static double fullWidth(BuildContext context) {
+    return MediaQuery.of(context).size.width;
+  }
 }
 
 class AppSpacing {
