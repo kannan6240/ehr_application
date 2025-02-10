@@ -1,6 +1,5 @@
 import 'package:ehr_application/elements/dashboards/eas_body.dart';
 import 'package:ehr_application/variables/constants.dart';
-import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
