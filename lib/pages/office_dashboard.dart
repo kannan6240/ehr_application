@@ -1,15 +1,13 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:ehr_application/elements/components/filter_dropdown.dart';
+import 'package:ehr_application/elements/components/officedb_tabs.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
-import 'package:ehr_application/elements/ui_components/appointment_info_chip.dart';
+import 'package:ehr_application/elements/ui_components/checkbox.dart';
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
+import 'package:ehr_application/elements/ui_components/like_button.dart';
 import 'package:ehr_application/variables/constants.dart';
-import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:iconsax_plus/iconsax_plus.dart';
-import 'package:like_button/like_button.dart';
-import 'package:tab_container/tab_container.dart';
 
 class OfficeDashboard extends StatefulWidget {
   final TabController? controller;
@@ -83,28 +81,29 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     FilterDropdownButton(
-                        label: 'Filter',
-                        icon: SvgPicture.asset(
-                          'assets/icons/filter-list.svg',
-                          colorFilter:
-                              ColorFilter.mode(Colors.black, BlendMode.srcIn),
-                          width: 16,
-                          height: 16,
-                        ),
-                        dropdownTitle: 'Filter',
-                        dropdownItems: [
-                          'HEASC @ 54 Dean',
-                          'Bronx Cabatu',
-                          'West New York',
-                          'Staten Island',
-                          'HEMA Astoria',
-                        ],
-                        onItemSelected: (selectedValue) {
-                          debugPrint('Selected location: $selectedValue');
-                        },
-                        onApply: (widget) {
-                          Navigator.pop(context);
-                        }),
+                      label: 'Filter',
+                      icon: SvgPicture.asset(
+                        'assets/icons/filter-list.svg',
+                        colorFilter:
+                            ColorFilter.mode(Colors.black, BlendMode.srcIn),
+                        width: 16,
+                        height: 16,
+                      ),
+                      dropdownTitle: 'Filter',
+                      dropdownItems: [
+                        'HEASC @ 54 Dean',
+                        'Bronx Cabatu',
+                        'West New York',
+                        'Staten Island',
+                        'HEMA Astoria',
+                      ],
+                      onItemSelected: (selectedValue) {
+                        debugPrint('Selected location: $selectedValue');
+                      },
+                      onApply: (widget) {
+                        Navigator.pop(context);
+                      },
+                    ),
                     SizedBox(
                       width: 16,
                     ),
@@ -165,84 +164,15 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                     SizedBox(
                       width: 16,
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          isProviderChecked = !isProviderChecked;
-                        });
-                      },
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: Row(
-                          children: [
-                            Checkbox(
-                              value: isProviderChecked,
-                              onChanged: (bool? value) {
-                                setState(() {
-                                  isProviderChecked = value!;
-                                });
-                              },
-                            ),
-                            const Text('Provider'),
-                          ],
-                        ),
-                      ),
-                    ),
+                    YourDRSCheckboxWithText(labelText: 'Provider'),
                     SizedBox(
                       width: 16,
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          isDetailsChecked = !isDetailsChecked;
-                        });
-                      },
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: Row(
-                          children: [
-                            Checkbox(
-                              fillColor: WidgetStateProperty.resolveWith(
-                                (states) {
-                                  return states.contains(WidgetState.selected)
-                                      ? AppColor.primaryColor
-                                      : Colors.white;
-                                },
-                              ),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(6)),
-                              side: BorderSide(
-                                  color: AppColor.tertiaryColor,
-                                  width: 2,
-                                  style: BorderStyle.solid),
-                              value: isDetailsChecked,
-                              onChanged: (bool? value) {
-                                setState(() {
-                                  isDetailsChecked = value!;
-                                });
-                              },
-                            ),
-                            const Text('Details'),
-                          ],
-                        ),
-                      ),
-                    ),
+                    YourDRSCheckboxWithText(labelText: 'Details'),
                     SizedBox(
                       width: 16,
                     ),
-                    InkWell(
-                      mouseCursor: SystemMouseCursors.click,
-                      child: LikeButton(
-                        likeBuilder: (bool isLiked) {
-                          return Icon(
-                            isLiked
-                                ? IconsaxPlusBold.heart
-                                : IconsaxPlusLinear.heart,
-                            color: isLiked ? Colors.redAccent : Colors.grey,
-                          );
-                        },
-                      ),
-                    ),
+                    YourDRSLikeButton(),
                     SizedBox(
                       width: 16,
                     ),
@@ -261,327 +191,6 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class OfficeDBTabs extends StatefulWidget {
-  const OfficeDBTabs({super.key});
-
-  @override
-  State<OfficeDBTabs> createState() => _OfficeDBTabsState();
-}
-
-class _OfficeDBTabsState extends State<OfficeDBTabs>
-    with SingleTickerProviderStateMixin {
-  late final TabController _controller;
-  late TextTheme textTheme;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TabController(vsync: this, length: 3);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return TabContainer(
-      tabBorderRadius: BorderRadius.circular(20),
-      borderRadius: BorderRadius.circular(0),
-      tabEdge: TabEdge.top,
-      tabExtent: 40,
-      tabsStart: .81,
-      tabsEnd: .981,
-      curve: Curves.easeInOutQuart,
-      transitionBuilder: (child, animation) {
-        animation = CurvedAnimation(curve: Curves.easeIn, parent: animation);
-        return SlideTransition(
-          position: Tween(
-            begin: const Offset(-0.2, 0.0),
-            end: const Offset(0.0, 0.0),
-          ).animate(animation),
-          child: FadeTransition(
-            opacity: animation,
-            child: child,
-          ),
-        );
-      },
-      colors: const <Color>[
-        Colors.white,
-        Colors.white,
-      ],
-      selectedTextStyle: TextStyle(fontSize: 15.0),
-      unselectedTextStyle: TextStyle(fontSize: 13.0),
-      tabs: [
-        MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text('Appointment'),
-            )),
-        MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text('Schedule'),
-            ))
-      ],
-      children: [
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 24, horizontal: 24),
-          child: ListView(
-            // This next line does the trick.
-            scrollDirection: Axis.horizontal,
-            children: <Widget>[
-              Container(
-                //dropzone
-                decoration: BoxDecoration(
-                  borderRadius: SmoothBorderRadius.all(SmoothRadius(cornerRadius: 16, cornerSmoothing: .6)),
-                  color: AppColor.dropZoneColor,
-                ),
-                width: 300,
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8),
-                  child: Column(
-                    //mainAxisSize: MainAxisSize.min,
-                    children: [
-                      PatientCard(), //draggable patient card
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: 20,
-              ),
-              Container(
-                //dropzone
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: AppColor.dropZoneColor,
-                ),
-                width: 300,
-              ),
-              SizedBox(
-                width: 20,
-              ),
-              Container(
-                //dropzone
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: AppColor.dropZoneColor,
-                ),
-                width: 300,
-              ),
-              SizedBox(
-                width: 20,
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: AppColor.dropZoneColor,
-                ),
-                width: 300,
-              ),
-              SizedBox(
-                width: 20,
-              ),
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: AppColor.dropZoneColor,
-                ),
-                width: 300,
-              ),
-            ],
-          ),
-        ),
-        Text('Child 2'),
-      ],
-    );
-  }
-}
-
-class PatientCard extends StatelessWidget {
-  const PatientCard({
-    super.key,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.black12,
-          
-        ),
-        color: Colors.white,
-        borderRadius: SmoothBorderRadius.all(
-          SmoothRadius(
-            cornerRadius: 8,
-            cornerSmoothing: .6,
-          ),
-        ),
-      ),
-      //height: 142,
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    //FUP Chip
-                    AppointmentInfoChip(
-                      variant: 'TEL',
-                    ),
-                    // 3 Dots Menu
-                    IconButton(
-                      iconSize: 20,
-                      constraints: BoxConstraints(
-                        maxHeight: 36,
-                        maxWidth: 36,
-                      ),
-                      onPressed: () {},
-                      icon: Icon(Icons.more_vert),
-                    ),
-                  ],
-                ),
-                //Patient Name
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Mattson Kenneth',
-                        style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(
-                  height: 12,
-                ),
-                // Provider Name and Appointment Time
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Jason Baynes',
-                      style: TextStyle(
-                        fontSize: 12,
-                      ),
-                    ),
-                    Text(
-                      '8:13 AM',
-                      style: TextStyle(fontSize: 12),
-                    )
-                  ],
-                ),
-                SizedBox(
-                  height: 8,
-                ),
-              ],
-            ),
-          ),
-          Divider(
-            color: AppColor.uiLightGrey,
-            thickness: 1,
-            height: 1,
-          ),
-          //Card Action Buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: IconButton(
-                  style: ButtonStyle(
-                    shape: WidgetStatePropertyAll(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.zero),
-                      ),
-                    ),
-                  ),
-                  iconSize: 20,
-                  onPressed: () {},
-                  splashColor: Colors.blue,
-                  icon: Icon(IconsaxPlusLinear.sms_tracking),
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 40,
-                color: AppColor.uiLightGrey,
-              ),
-              Expanded(
-                child: IconButton(
-                  style: ButtonStyle(
-                    //fixedSize: WidgetStatePropertyAll(Size(64, 40)),
-                    shape: WidgetStatePropertyAll(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.zero),
-                      ),
-                    ),
-                  ),
-                  iconSize: 20,
-                  onPressed: () {},
-                  icon: Icon(IconsaxPlusLinear.global),
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 40,
-                color: AppColor.uiLightGrey,
-              ),
-              Expanded(
-                child: IconButton(
-                  style: ButtonStyle(
-                    fixedSize: WidgetStatePropertyAll(Size(64, 40)),
-                    shape: WidgetStatePropertyAll(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.zero),
-                      ),
-                    ),
-                  ),
-                  iconSize: 20,
-                  onPressed: () {},
-                  icon: Icon(IconsaxPlusLinear.info_circle),
-                ),
-              ),
-              Container(
-                width: 1,
-                height: 40,
-                color: AppColor.uiLightGrey,
-              ),
-              Expanded(
-                child: IconButton(
-                  style: ButtonStyle(
-                    fixedSize: WidgetStatePropertyAll(Size(67, 40)),
-                    shape: WidgetStatePropertyAll(
-                      RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.zero),
-                      ),
-                    ),
-                  ),
-                  iconSize: 20,
-                  onPressed: () {},
-                  icon: Icon(IconsaxPlusLinear.arrow_right),
-                ),
-              ),
-            ],
-          )
         ],
       ),
     );
