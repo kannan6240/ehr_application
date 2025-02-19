@@ -3,14 +3,17 @@ import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/elements/ui_components/end_drawer.dart';
 import 'package:ehr_application/pages/episode_activity_statement.dart';
 import 'package:ehr_application/pages/home.dart';
+import 'package:ehr_application/pages/login_page.dart';
 import 'package:ehr_application/pages/office_dashboard.dart';
 import 'package:ehr_application/pages/provider_dashboard.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:html' as html;
+import 'package:http/http.dart' as http;
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(YourDrsMain());
 }
 
@@ -44,9 +47,11 @@ class _YourDrsMainState extends State<YourDrsMain> {
           textTheme:
               GoogleFonts.plusJakartaSansTextTheme(Theme.of(context).textTheme),
         ),
-        initialRoute: '/',
+        home: FutureBuilder(future: null,builder: (context, dataSnapShot){
+          return LoginPage();
+        }),
         routes: {
-          '/': (context) => YourDrsScaffold(),
+          '/home': (context) => YourDrsScaffold(),
           '/office-dashboard': (context) => OfficeDashboard(),
           '/provider-dashboard': (context) => ProviderDashboard(),
           '/episode_activity_statement': (context) =>

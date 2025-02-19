@@ -52,6 +52,7 @@ dependencies:
   figma_squircle_updated: ^1.0.1
   data_table_2: ^2.5.18
   url_launcher: ^6.3.1
+  get: ^4.7.2
 
 
 dev_dependencies:
