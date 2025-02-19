@@ -98,7 +98,7 @@ class _LoginPageState extends State<LoginPage> {
         Fluttertoast.showToast(msg: "Server error: ${res.statusCode}");
       }
     } catch (errorMsg) {
-      debugPrint("Error :: " + errorMsg.toString());
+      debugPrint("Error :: $errorMsg");
       Fluttertoast.showToast(msg: "Failed to connect to server.");
     }
   }

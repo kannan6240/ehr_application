@@ -77,7 +77,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
             },
             initialFirstRowIndex: 0,
             onPageChanged: (rowIndex) {
-              print(rowIndex / _rowsPerPage);
+              //print(rowIndex / _rowsPerPage);
             },
             datarowCheckboxTheme: primaryTheme.checkboxTheme,
             headingCheckboxTheme: primaryTheme.checkboxTheme,
