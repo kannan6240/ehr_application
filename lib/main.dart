@@ -8,6 +8,7 @@ import 'package:ehr_application/pages/office_dashboard.dart';
 import 'package:ehr_application/pages/provider_dashboard.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:html' as html;
 import 'package:http/http.dart' as http;
@@ -38,7 +39,7 @@ class _YourDrsMainState extends State<YourDrsMain> {
     return AppState(
       title: _title,
       updateTitle: _updateTitle,
-      child: MaterialApp(
+      child: GetMaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           colorSchemeSeed: AppColor.primaryColor,
@@ -51,7 +52,7 @@ class _YourDrsMainState extends State<YourDrsMain> {
           return LoginPage();
         }),
         routes: {
-          '/home': (context) => YourDrsScaffold(),
+          '/dashboard': (context) => YourDrsScaffold(),
           '/office-dashboard': (context) => OfficeDashboard(),
           '/provider-dashboard': (context) => ProviderDashboard(),
           '/episode_activity_statement': (context) =>
