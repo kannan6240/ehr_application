@@ -25,7 +25,8 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   @override
   void initState() {
     super.initState();
-    _dataSource = CustomDataTableSource(_generateData(), _updateSelectedCount, _onRowTap);
+    _dataSource =
+        CustomDataTableSource(_generateData(), _updateSelectedCount, _onRowTap);
   }
 
   void _updateSelectedCount(int count) {
@@ -132,10 +133,11 @@ class CustomDataTableSource extends DataTableSource {
   final List<List<String>> _fullData;
   final Function(int) onSelectionChanged;
   final Set<int> _selectedRows = {};
-  int get totalRows => _fullData.length;
   final Function(int) onRowTap;
 
   CustomDataTableSource(this._fullData, this.onSelectionChanged, this.onRowTap);
+
+  int get totalRows => _fullData.length;
 
   void clearSelection() {
     _selectedRows.clear();
@@ -159,7 +161,11 @@ class CustomDataTableSource extends DataTableSource {
               .map(
                 (cell) => DataCell(
                   Text(cell),
-                  onTap: () => onRowTap(index),
+                  onTap: () {
+                    onRowTap(index);
+                    final url = '/episode_activity_statement?row=$index';
+                    html.window.open(url, '_blank');
+                  },
                 ),
               )
               .toList(),

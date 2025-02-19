@@ -1,10 +1,14 @@
 import 'package:ehr_application/elements/components/header_nav.dart';
 import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/elements/ui_components/end_drawer.dart';
+import 'package:ehr_application/pages/episode_activity_statement.dart';
 import 'package:ehr_application/pages/home.dart';
+import 'package:ehr_application/pages/office_dashboard.dart';
+import 'package:ehr_application/pages/provider_dashboard.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:html' as html;
 
 void main() {
   runApp(YourDrsMain());
@@ -40,7 +44,14 @@ class _YourDrsMainState extends State<YourDrsMain> {
           textTheme:
               GoogleFonts.plusJakartaSansTextTheme(Theme.of(context).textTheme),
         ),
-        home: YourDrsScaffold(),
+        initialRoute: '/',
+        routes: {
+          '/': (context) => YourDrsScaffold(),
+          '/office-dashboard': (context) => OfficeDashboard(),
+          '/provider-dashboard': (context) => ProviderDashboard(),
+          '/episode_activity_statement': (context) =>
+              EpisodeActivityStatement(),
+        },
       ),
     );
   }
@@ -61,10 +72,25 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
   Widget currentBody = YourDrsHome(); // Default page
 
   // Method to update the body
+  // Method to update the body and URL
   void updateBody(Widget newBody) {
     setState(() {
       currentBody = newBody;
     });
+
+    // Update the URL based on the new body
+    if (newBody is OfficeDashboard) {
+      html.window.history
+          .pushState(null, 'Office Dashboard', '/office-dashboard');
+    } else if (newBody is ProviderDashboard) {
+      html.window.history
+          .pushState(null, 'Provider Dashboard', '/provider-dashboard');
+    } else if (newBody is EpisodeActivityStatement) {
+      html.window.history.pushState(
+          null, 'Episode Activity Statement', '/episode_activity_statement');
+    } else {
+      html.window.history.pushState(null, 'Home', '/');
+    }
   }
 
   @override
@@ -75,7 +101,7 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
         mainIndex: 0,
         subIndex: 0,
         scaffoldKey: scaffoldKey,
-        onNavigate: updateBody, // Pass the updateBody callback
+        onNavigate: updateBody, // Pass the new body and URL
       ),
       body: currentBody,
       endDrawer: EndDrawer(),
