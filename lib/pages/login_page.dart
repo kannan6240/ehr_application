@@ -1,8 +1,16 @@
+import 'dart:convert';
+
+import 'package:ehr_application/api_connection/api_connection.dart';
 import 'package:ehr_application/elements/ui_components/checkbox.dart';
+import 'package:ehr_application/main.dart';
+import 'package:ehr_application/users/user_model.dart';
+import 'package:ehr_application/users/user_preferences.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
+import 'package:http/http.dart' as http;
 
 void main() {
   runApp(LoginPage());
@@ -17,6 +25,7 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   var formKey = GlobalKey<FormState>();
+  final _passwordFocusNode = FocusNode();
   var emailController = TextEditingController();
   var passwordController = TextEditingController();
   var isObscure = true.obs;
@@ -44,6 +53,56 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {});
   }
 
+  loginUserNow() async {
+    try {
+      var res = await http.post(
+        Uri.parse(API.login),
+        /* headers: <String, String>{
+          'Content-Type': 'application/json; charset=UTF-8',
+        }, */
+        body: {
+          "user_email": emailController.text.trim(),
+          "user_password": passwordController.text.trim(),
+        },
+      );
+
+      if (res.statusCode == 200) {
+        var resBodyOfLogin = jsonDecode(res.body);
+        if (resBodyOfLogin['success'] == true) {
+          Fluttertoast.showToast(
+            msg: "Welcome back!",
+            backgroundColor: AppColor.tertiaryColor,
+            webBgColor: "linear-gradient(to right, #1B3F69, #1B3F69",
+            textColor: Colors.white,
+            timeInSecForIosWeb: 2,
+          );
+          User userInfo = User.fromJson(resBodyOfLogin["userData"]);
+
+          // Save userInfo to local storage using Shared Preferences
+          await RememberUserPrefs.saveRememberUser(userInfo);
+
+          Future.delayed(Duration(milliseconds: 2000), () {
+            Get.to(YourDrsScaffold(),
+                routeName: 'dashboard', transition: Transition.noTransition);
+          });
+        } else {
+          Fluttertoast.showToast(
+            msg: "Something went wrong, try again.",
+            backgroundColor: AppColor.tertiaryColor,
+            webBgColor: "linear-gradient(to right, #1B3F69, #1B3F69",
+            textColor: Colors.white,
+            timeInSecForIosWeb: 2,
+          );
+        }
+      } else {
+        Fluttertoast.showToast(msg: "Server error: ${res.statusCode}");
+      }
+    } catch (errorMsg) {
+      debugPrint("Error :: " + errorMsg.toString());
+      Fluttertoast.showToast(msg: "Failed to connect to server.");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final double formBorderRadius = 12;
@@ -56,7 +115,7 @@ class _LoginPageState extends State<LoginPage> {
                 flex: 3,
                 child: Column(
                   children: [
-                    Container(
+                    SizedBox(
                       width: MediaQuery.of(context).size.width,
                       height: MediaQuery.of(context).size.height,
                       child: Image.asset(
@@ -103,9 +162,21 @@ class _LoginPageState extends State<LoginPage> {
                                 children: [
                                   TextFormField(
                                     controller: emailController,
-                                    validator: (value) => value == ""
-                                        ? "Please Enter Email Address"
-                                        : null,
+                                    autovalidateMode:
+                                        AutovalidateMode.onUnfocus,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Please enter an email address';
+                                      } else if (!value.contains('@')) {
+                                        return 'Please enter a valid email address';
+                                      } else {
+                                        return null;
+                                      }
+                                    },
+                                    onFieldSubmitted: (_) {
+                                      FocusScope.of(context)
+                                          .requestFocus(_passwordFocusNode);
+                                    },
                                     decoration: InputDecoration(
                                       alignLabelWithHint: true,
                                       contentPadding: EdgeInsets.only(left: 16),
@@ -125,6 +196,22 @@ class _LoginPageState extends State<LoginPage> {
                                           color: AppColor.brandColor,
                                         ),
                                       ),
+                                      errorBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          formBorderRadius,
+                                        ),
+                                        borderSide: BorderSide(
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                      focusedErrorBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          formBorderRadius,
+                                        ),
+                                        borderSide: BorderSide(
+                                          color: Colors.red,
+                                        ),
+                                      ),
                                       fillColor: Colors.grey.shade100,
                                       filled: true,
                                       label: Text(
@@ -137,6 +224,14 @@ class _LoginPageState extends State<LoginPage> {
                                     () => TextFormField(
                                       obscureText: isObscure.value,
                                       controller: passwordController,
+                                      validator: (value) => value == ""
+                                          ? "Please enter your password"
+                                          : null,
+                                      onFieldSubmitted: (_) {
+                                        if (formKey.currentState!.validate()) {
+                                          loginUserNow();
+                                        }
+                                      },
                                       decoration: InputDecoration(
                                         suffixIcon: passwordController
                                                 .text.isNotEmpty
@@ -160,10 +255,28 @@ class _LoginPageState extends State<LoginPage> {
                                               color: AppColor.formFieldColor),
                                         ),
                                         focusedBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                formBorderRadius),
-                                            borderSide: BorderSide(
-                                                color: AppColor.brandColor)),
+                                          borderRadius: BorderRadius.circular(
+                                              formBorderRadius),
+                                          borderSide: BorderSide(
+                                            color: AppColor.brandColor,
+                                          ),
+                                        ),
+                                        errorBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            formBorderRadius,
+                                          ),
+                                          borderSide: BorderSide(
+                                            color: Colors.red,
+                                          ),
+                                        ),
+                                        focusedErrorBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            formBorderRadius,
+                                          ),
+                                          borderSide: BorderSide(
+                                            color: Colors.red,
+                                          ),
+                                        ),
                                         fillColor: Colors.grey.shade100,
                                         filled: true,
                                         label: Text(
@@ -205,7 +318,11 @@ class _LoginPageState extends State<LoginPage> {
                                         ),
                                       ),
                                     ),
-                                    onPressed: () {},
+                                    onPressed: () {
+                                      if (formKey.currentState!.validate()) {
+                                        loginUserNow();
+                                      }
+                                    },
                                     child: Text('Sign in'),
                                   ),
                                   SizedBox(
