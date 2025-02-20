@@ -82,7 +82,7 @@ class _LoginPageState extends State<LoginPage> {
           await RememberUserPrefs.saveRememberUser(userInfo);
 
           Future.delayed(Duration(milliseconds: 2000), () {
-            Get.to(YourDrsScaffold(),
+            Get.to(() => YourDrsScaffold(),
                 routeName: 'dashboard', transition: Transition.noTransition);
           });
         } else {

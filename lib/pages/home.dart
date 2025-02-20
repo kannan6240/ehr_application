@@ -22,7 +22,7 @@ class YourDrsHome extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DefaultTabController(
-                    length: 3,
+                    length: 2,
                     child: TabBar(tabs: [
                       Tab(
                         child: Row(
