@@ -10,6 +10,7 @@ import 'package:ehr_application/elements/ui_components/phone_number_field.dart';
 import 'package:ehr_application/elements/ui_components/profile_pic_upload.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:ehr_application/elements/ui_components/choice_chips.dart';
+import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -35,24 +36,23 @@ class _QuickAppointmentState extends State<QuickAppointment> {
   final TextEditingController _appointmentDateController =
       TextEditingController(); // Add this
 
-  String _selectedGender =
-      'Unknown'; // Add this variable to store the selected gender
+  String _selectedGender = 'Unknown'; // Add this variable to store the selected gender
+  String _selectedAuth = 'Phone'; // Add this variable to store the selected gender
 
   Future<void> _submitAppointment() async {
     try {
       final response = await http.post(
         Uri.parse(API.patientAppointment),
-        /* headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        }, */
         body: {
           'patient_first_name': _patientFirstNameController.text.trim(),
           'patient_last_name': _patientLastNameController.text.trim(),
           'patient_dob': _dobController.text.trim(),
           'patient_gender': _selectedGender, // Use the variable
           'patient_email': _patientEmailController.text.trim(),
+          'patient_auth': _selectedAuth, //Not yet in DB
           'appointment_date': _appointmentDateController.text.trim(),
           'appointment_time': _appointmentTimeController.text.trim(),
+          'appointment_type': _selectedAppointmentType ?? '',
         },
       );
 
@@ -79,10 +79,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
     }
   }
 
-  // ignore: unused_field
   String? _selectedCaseType;
-  // ignore: unused_field
   String? _selectedIncidentType;
+  String? _selectedAppointmentType;
 
   final List<String> caseTypeOptions = [
     'Workers Compensation',
@@ -132,6 +131,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
   @override
   Widget build(BuildContext context) {
     final sheetWidth = MediaQuery.of(context).size.width * .7;
+    final double sheetBorderRadius = 24;
 
     return IconButton(
         style: primaryTheme.iconButtonTheme.style,
@@ -165,58 +165,45 @@ class _QuickAppointmentState extends State<QuickAppointment> {
             ),
 
             //Header of the sheet
-            header: ClipRRect(
-              borderRadius: BorderRadius.only(topLeft: Radius.circular(24)),
-              child: Container(
-                height: AppSize.headerHeight,
-                color: AppColor.secondaryColor,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/calendar-plus.svg',
-                            colorFilter: ColorFilter.mode(
-                                AppColor.textColorDark, BlendMode.srcIn),
-                            width: 18,
-                            height: 18,
-                          ),
-                          SizedBox(
-                            width: 8,
-                          ),
-                          Text(
-                            'Quick Appointment',
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w600),
-                          ),
-                        ],
-                      ),
-                      IconButton(
-                          onPressed: () => Navigator.pop(context),
-                          icon: Icon(Icons.close))
-                    ],
+            header: AppBar(
+              toolbarHeight: AppSize.headerHeight,
+              backgroundColor: AppColor.secondaryColor,
+              titleSpacing: 0,
+              title: Text('Quick Appointment'),
+              shape: SmoothRectangleBorder(
+                borderRadius: SmoothBorderRadius.only(
+                  topLeft: SmoothRadius(
+                    cornerRadius: sheetBorderRadius,
+                    cornerSmoothing: .6,
                   ),
                 ),
               ),
+              leading: Icon(IconsaxPlusLinear.calendar_add),
+              leadingWidth: 72,
+              actions: [
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: Icon(
+                    Icons.close,
+                  ),
+                ),
+                SizedBox(
+                  width: 24,
+                )
+              ],
             ),
+
             //Footer of the sheet
             footer: ClipRRect(
               borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(24),
+                bottomLeft: Radius.circular(sheetBorderRadius),
               ),
               child: Container(
                 height: AppSize.headerHeight,
                 decoration: BoxDecoration(
-                  color:Colors.grey.shade200,
-                  border: Border(top: BorderSide(
-                    color: Colors.grey.shade300
-                  ))
-                ),
+                    color: Colors.grey.shade200,
+                    border:
+                        Border(top: BorderSide(color: Colors.grey.shade300))),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 32),
                   child: Row(
@@ -306,84 +293,25 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
+                          spacing: 20,
                           children: [
                             Expanded(
                               //First Name
-                              child: TextFormField(
-                                autofocus: true,
+                              child: YDTextFormField(
                                 controller: _patientFirstNameController,
-                                decoration: InputDecoration(
-                                  alignLabelWithHint: true,
-                                  contentPadding:
-                                      EdgeInsets.only(left: 16),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                        formBorderRadius),
-                                    borderSide: BorderSide(
-                                      color: AppColor.formFieldColor,
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      formBorderRadius,
-                                    ),
-                                    borderSide: BorderSide(
-                                      color: AppColor.brandColor,
-                                    ),
-                                  ),
-                                  fillColor: Colors.grey.shade100,
-                                  filled: true,
-                                  label: RichText(
-                                    text: TextSpan(
-                                      text: 'First Name',
-                                      children: [
-                                        TextSpan(
-                                            text: ' *',
-                                            style: TextStyle(
-                                                color: Colors.red))
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                                labelText: "First Name",
+                                isRequired: true,
+                                autofocus: true,
                               ),
                             ),
-                            SizedBox(width: 20),
+                            //SizedBox(width: 20),
                             Expanded(
                               //Last Name
-                              child: TextFormField(
-                                controller: _patientLastNameController,
-                                decoration: InputDecoration(
-                                  alignLabelWithHint: true,
-                                  contentPadding:
-                                      EdgeInsets.only(left: 16),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                        formBorderRadius),
-                                    borderSide: BorderSide(
-                                        color: AppColor.formFieldColor),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                          formBorderRadius),
-                                      borderSide: BorderSide(
-                                          color: AppColor.brandColor)),
-                                  fillColor: Colors.grey.shade100,
-                                  filled: true,
-                                  label: RichText(
-                                    text: TextSpan(
-                                      text: 'Last Name',
-                                      children: [
-                                        TextSpan(
-                                            text: ' *',
-                                            style: TextStyle(
-                                                color: Colors.red))
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              child: YDTextFormField(
+                                  controller: _patientLastNameController,
+                                  labelText: "Last Name"),
                             ),
-                            SizedBox(width: 20),
+                            //SizedBox(width: 20),
                             Expanded(
                               child: DatePickerField(
                                 key: ValueKey("dob"),
@@ -400,8 +328,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                           height: 16,
                         ),
                         Row(
-                          mainAxisAlignment:
-                              MainAxisAlignment.spaceBetween,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             ChoiceChips(
@@ -419,10 +346,8 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                             FilledButton(
                               style: ButtonStyle(
                                   backgroundColor:
-                                      WidgetStateProperty.resolveWith(
-                                          (states) {
-                                    if (states
-                                        .contains(WidgetState.hovered)) {
+                                      WidgetStateProperty.resolveWith((states) {
+                                    if (states.contains(WidgetState.hovered)) {
                                       return AppColor.brandSecondaryColor;
                                     }
                                     return AppColor.primaryColor;
@@ -482,44 +407,30 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   Expanded(
                     flex: 1,
                     //Last Name
-                    child: TextField(
+                    child: YDTextFormField(
+                      controller: _patientEmailController,
+                      labelText: "Email address",
                       keyboardType: TextInputType.emailAddress,
-                      decoration: InputDecoration(
-                          alignLabelWithHint: true,
-                          contentPadding: EdgeInsets.only(left: 16),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius:
-                                BorderRadius.circular(formBorderRadius),
-                            borderSide:
-                                BorderSide(color: AppColor.formFieldColor),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(formBorderRadius),
-                              borderSide:
-                                  BorderSide(color: AppColor.brandColor)),
-                          fillColor: Colors.grey.shade100,
-                          filled: true,
-                          labelText: 'Email ID',
-                          hintText: 'name@email.com',
-                          hintStyle: TextStyle(
-                            color: AppColor.textColorLight,
-                            fontSize: 14,
-                          ),
-                          labelStyle: TextStyle(
-                            fontSize: 14,
-                          )),
+                      hintText: "name@email.com",
                     ),
                   ),
                   SizedBox(width: 20),
-                  /* Expanded(
+                  Expanded(
                     child: ChoiceChips(
+                      key: ValueKey("Authorization"),
+                      onSelected: (selected) {
+                        setState(() {
+                          _selectedAuth = selected;
+                        });
+                      },
                       options: ['Email', 'Phone', 'Text'],
                       initialChoice: 'Phone',
                       title: 'Authorization to Contact Patient on',
                     ),
-                  ) */
+                    
+                  )
                 ],
+                
               ),
               SizedBox(
                 height: 60,
@@ -587,7 +498,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       onChanged: (value) {
                         setState(
                           () {
-                            _selectedCaseType = value;
+                            _selectedAppointmentType = value;
                           },
                         );
                       },
@@ -696,6 +607,66 @@ class _QuickAppointmentState extends State<QuickAppointment> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class YDTextFormField extends StatelessWidget {
+  const YDTextFormField({
+    super.key,
+    required this.controller,
+    required this.labelText,
+    this.hintText,
+    this.isRequired = false,
+    this.autofocus = false,
+    this.formBorderRadius = 12, // Default value
+    this.keyboardType = TextInputType.text,
+  });
+
+  final TextEditingController controller;
+  final String labelText;
+  final String? hintText;
+  final bool isRequired;
+  final bool autofocus;
+  final double formBorderRadius;
+  final TextInputType keyboardType;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      autofocus: autofocus,
+      controller: controller,
+      keyboardType: keyboardType,
+      decoration: InputDecoration(
+        alignLabelWithHint: true,
+        contentPadding: const EdgeInsets.only(left: 16),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(formBorderRadius),
+          borderSide: BorderSide(color: AppColor.formFieldColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(formBorderRadius),
+          borderSide: BorderSide(color: AppColor.brandColor),
+        ),
+        fillColor: Colors.grey.shade100,
+        filled: true,
+        label: RichText(
+          text: TextSpan(
+            text: labelText,
+            style: const TextStyle(color: Colors.black), // Ensures visibility
+            children: isRequired
+                ? [
+                    const TextSpan(
+                      text: ' *',
+                      style: TextStyle(color: Colors.red),
+                    )
+                  ]
+                : [],
+          ),
+        ),
+        hintText: hintText,
+        hintStyle: const TextStyle(fontSize: 14, color: Colors.grey),
       ),
     );
   }
