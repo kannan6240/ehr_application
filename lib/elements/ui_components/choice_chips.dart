@@ -3,14 +3,16 @@ import 'package:flutter/material.dart';
 
 class ChoiceChips extends StatefulWidget {
   final List<String> options;
-  final String? initialChoice;
+  final String initialChoice;
   final String title;
+  final ValueChanged<String> onSelected;
 
   const ChoiceChips({
     super.key,
     required this.options,
-    this.initialChoice,
+    required this.initialChoice,
     required this.title,
+    required this.onSelected
   });
 
   @override
@@ -18,12 +20,12 @@ class ChoiceChips extends StatefulWidget {
 }
 
 class _ChoiceChipsState extends State<ChoiceChips> {
-  String? _selectedChoice;
+  late String selectedChoice;
 
   @override
   void initState() {
     super.initState();
-    _selectedChoice = widget.initialChoice ?? widget.options[0]; // Default to the first option if no initial choice is provided
+    selectedChoice = widget.initialChoice;
   }
 
   @override
@@ -41,16 +43,17 @@ class _ChoiceChipsState extends State<ChoiceChips> {
           children: widget.options.map((option) {
             return ChoiceChip(
               label: Text(option),
-              selected: _selectedChoice == option,
+              selected: selectedChoice == option,
               selectedColor: AppColor.primaryColor,
               checkmarkColor: Colors.white,
               labelStyle: TextStyle(
-                color: _selectedChoice == option ? Colors.white : Colors.black,
+                color: selectedChoice == option ? Colors.white : Colors.black,
               ),
               onSelected: (bool selected) {
                 setState(() {
-                  _selectedChoice = selected ? option : null;
+                  selectedChoice = selected ? option : widget.initialChoice;
                 });
+                widget.onSelected(selectedChoice);
               },
             );
           }).toList(),
@@ -58,4 +61,5 @@ class _ChoiceChipsState extends State<ChoiceChips> {
       ],
     );
   }
+  String get selectedGender => selectedChoice;
 }

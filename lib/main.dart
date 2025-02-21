@@ -6,9 +6,10 @@ import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/pages/login_page.dart';
 import 'package:ehr_application/pages/office_dashboard.dart';
 import 'package:ehr_application/pages/provider_dashboard.dart';
+import 'package:ehr_application/users/current_user.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get_navigation/src/root/get_material_app.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:html' as html;
 
@@ -97,6 +98,8 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
       html.window.history.pushState(null, 'Home', '/');
     }
   }
+
+  //CurrentUser rememberCurrentUser = Get.put(CurrentUser());
 
   @override
   Widget build(BuildContext context) {

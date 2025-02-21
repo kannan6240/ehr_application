@@ -165,13 +165,13 @@ class _FilterDropdownState extends State<FilterDropdown> {
                 SizedBox(
                   width: 20,
                 ),
-                Expanded(
+                /* Expanded(
                   child: DatePickerField(
                     labelText: 'Date Range',
                     firstDate: DateTime(1900),
                     lastDate: DateTime.now(),
                   ),
-                )
+                ) */
               ],
             ),
             SizedBox(height: 20),

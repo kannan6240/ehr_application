@@ -79,7 +79,7 @@ class _LoginPageState extends State<LoginPage> {
           User userInfo = User.fromJson(resBodyOfLogin["userData"]);
 
           // Save userInfo to local storage using Shared Preferences
-          await RememberUserPrefs.saveRememberUser(userInfo);
+          await RememberUserPrefs.storeUserInfo(userInfo);
 
           Future.delayed(Duration(milliseconds: 2000), () {
             Get.to(() => YourDrsScaffold(),

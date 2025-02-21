@@ -8,12 +8,14 @@ class DatePickerField extends StatefulWidget {
   final DateTime firstDate;
   final DateTime lastDate;
   final bool requiredField;
+  final TextEditingController controller;
 
   const DatePickerField({
     super.key,
     required this.labelText,
     required this.firstDate,
     required this.lastDate,
+    required this.controller,
     this.requiredField = false,
   });
 
@@ -31,6 +33,8 @@ class DatePickerFieldState extends State<DatePickerField> {
     _controller.text = ''; // Make the field initially empty
   }
 
+   TextEditingController get controller => _controller; // Add this getter
+
   Future<void> _pickDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
@@ -41,7 +45,7 @@ class DatePickerFieldState extends State<DatePickerField> {
 
     if (pickedDate != null) {
       setState(() {
-        _controller.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+        _controller.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
     }
   }
