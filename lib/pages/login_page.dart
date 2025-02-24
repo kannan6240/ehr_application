@@ -57,7 +57,6 @@ class _LoginPageState extends State<LoginPage> {
     try {
       var res = await http.post(
         Uri.parse(API.login),
-        
         body: {
           "user_email": emailController.text.trim(),
           "user_password": passwordController.text.trim(),
@@ -85,7 +84,7 @@ class _LoginPageState extends State<LoginPage> {
           });
         } else {
           Fluttertoast.showToast(
-            msg: "Something went wrong, try again.",
+            msg: "Check your credentials, try again.",
             backgroundColor: AppColor.tertiaryColor,
             webBgColor: "linear-gradient(to right, #1B3F69, #1B3F69",
             textColor: Colors.white,

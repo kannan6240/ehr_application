@@ -6,6 +6,7 @@ import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/pages/login_page.dart';
 import 'package:ehr_application/pages/office_dashboard.dart';
 import 'package:ehr_application/pages/provider_dashboard.dart';
+import 'package:ehr_application/users/user_preferences.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -47,9 +48,15 @@ class _YourDrsMainState extends State<YourDrsMain> {
           textTheme:
               GoogleFonts.plusJakartaSansTextTheme(Theme.of(context).textTheme),
         ),
-        home: FutureBuilder(future: null,builder: (context, dataSnapShot){
-          return LoginPage();
-        }),
+        home: FutureBuilder(
+            future: RememberUserPrefs.readUserInfo(),
+            builder: (context, dataSnapShot) {
+              if (dataSnapShot.data == null) {
+                return LoginPage();
+              } else {
+                return YourDrsScaffold();
+              }
+            }),
         routes: {
           '/dashboard': (context) => YourDrsScaffold(),
           '/office-dashboard': (context) => OfficeDashboard(),
