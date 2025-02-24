@@ -24,11 +24,16 @@ class DatePickerField extends StatefulWidget {
 }
 
 class DatePickerFieldState extends State<DatePickerField> {
+  late TextEditingController _controller;
+
   @override
   void initState() {
     super.initState();
-    widget.controller.text = ''; // Make the field initially empty
+    _controller = TextEditingController();
+    _controller.text = ''; // Make the field initially empty
   }
+
+   TextEditingController get controller => _controller; // Add this getter
 
   Future<void> _pickDate(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -40,7 +45,7 @@ class DatePickerFieldState extends State<DatePickerField> {
 
     if (pickedDate != null) {
       setState(() {
-        widget.controller.text = DateFormat('yyyy-MM-dd').format(pickedDate); // Use 'yyyy-MM-dd' format
+        _controller.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
     }
   }
@@ -53,8 +58,8 @@ class DatePickerFieldState extends State<DatePickerField> {
           _pickDate(context);
         },
         child: TextField(
-          keyboardType: TextInputType.datetime,
-          controller: widget.controller,
+          keyboardType:TextInputType.datetime,
+          controller: _controller,
           readOnly: false, // Allow typing
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
@@ -98,7 +103,6 @@ class DatePickerFieldState extends State<DatePickerField> {
     );
   }
 }
-
 
 class _DateInputFormatter extends TextInputFormatter {
   @override
