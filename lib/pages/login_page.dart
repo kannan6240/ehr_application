@@ -57,9 +57,7 @@ class _LoginPageState extends State<LoginPage> {
     try {
       var res = await http.post(
         Uri.parse(API.login),
-        /* headers: <String, String>{
-          'Content-Type': 'application/json; charset=UTF-8',
-        }, */
+        
         body: {
           "user_email": emailController.text.trim(),
           "user_password": passwordController.text.trim(),
