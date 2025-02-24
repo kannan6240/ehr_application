@@ -1,4 +1,3 @@
-import 'package:ehr_application/elements/ui_components/custom_datepicker_field.dart';
 import 'package:ehr_application/elements/ui_components/custom_dropdown.dart';
 import 'package:ehr_application/elements/ui_components/section_divider.dart';
 import 'package:ehr_application/variables/constants.dart';

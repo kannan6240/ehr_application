@@ -6,7 +6,6 @@ import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/pages/login_page.dart';
 import 'package:ehr_application/pages/office_dashboard.dart';
 import 'package:ehr_application/pages/provider_dashboard.dart';
-import 'package:ehr_application/users/current_user.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';

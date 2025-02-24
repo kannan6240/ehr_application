@@ -12,7 +12,6 @@ import 'package:ehr_application/variables/constants.dart';
 import 'package:ehr_application/elements/ui_components/choice_chips.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:http/http.dart' as http;
 
