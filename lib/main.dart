@@ -44,9 +44,10 @@ class _YourDrsMainState extends State<YourDrsMain> {
         theme: ThemeData(
           colorSchemeSeed: AppColor.primaryColor,
           useMaterial3: true,
+          //fontFamily: 'DMSans'
           fontFamily: 'Plus Jakarta Sans',
           textTheme:
-              GoogleFonts.plusJakartaSansTextTheme(Theme.of(context).textTheme),
+              GoogleFonts.dmSansTextTheme(Theme.of(context).textTheme),
         ),
         home: FutureBuilder(
             future: RememberUserPrefs.readUserInfo(),
