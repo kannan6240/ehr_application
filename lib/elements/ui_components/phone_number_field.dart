@@ -1,4 +1,4 @@
-
+import 'package:ehr_application/elements/ui_components/checkbox.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_multi_formatter/formatters/masked_input_formatter.dart';
@@ -8,6 +8,7 @@ class InternationalCodeDropdown extends StatefulWidget {
   final String? initialValue;
   final void Function(String?)? onChanged;
   final double borderRadius;
+  final TextEditingController controller;
 
   const InternationalCodeDropdown({
     super.key,
@@ -15,11 +16,11 @@ class InternationalCodeDropdown extends StatefulWidget {
     this.initialValue,
     this.onChanged,
     this.borderRadius = 12.0,
+    required this.controller,
   });
 
   @override
-  State<InternationalCodeDropdown> createState() =>
-      _InternationalCodeDropdownState();
+  State<InternationalCodeDropdown> createState() => _InternationalCodeDropdownState();
 }
 
 class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
@@ -43,7 +44,6 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
 
   @override
   Widget build(BuildContext context) {
-
     return Row(
       mainAxisSize: MainAxisSize.max,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,11 +68,14 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
                     borderSide: BorderSide(color: AppColor.formFieldColor),
                   ),
                   focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(widget.borderRadius),
-                        bottomLeft: Radius.circular(widget.borderRadius),
-                      ),
-                      borderSide: BorderSide(color: AppColor.brandColor)),
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(widget.borderRadius),
+                      bottomLeft: Radius.circular(widget.borderRadius),
+                    ),
+                    borderSide: BorderSide(
+                      color: AppColor.brandColor,
+                    ),
+                  ),
                   fillColor: Colors.grey.shade100,
                   filled: true,
                 ),
@@ -95,84 +98,24 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
                   });
                 },
               ),
-              /* CustomDropdown<String>(
-                items: _countryCodes,
-                decoration: CustomDropdownDecoration(
-                  closedBorderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(widget.borderRadius),
-                    bottomLeft: Radius.circular(widget.borderRadius),
-                  ),
-                  expandedBorderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(widget.borderRadius),
-                    bottomLeft: Radius.circular(widget.borderRadius),
-                    bottomRight: Radius.circular(widget.borderRadius),
-                  ),
-                  expandedShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 20,
-                    ),
-                  ],
-                  closedFillColor: _isHovered
-                      ? Colors.grey.shade200 // Hover color
-                      : Colors.grey.shade100,
-                  closedBorder: Border.fromBorderSide(
-                    BorderSide(
-                      color: AppColor.formFieldColor,
-                      width: 1,
-                    ),
-                  ),
-                  expandedBorder: Border.fromBorderSide(
-                    BorderSide(
-                      color: Colors.blue,
-                      width: 1,
-                    ),
-                  ),
-                  hintStyle: TextStyle(fontSize: 14),
-                  headerStyle: TextStyle(fontSize: 14),
-                  listItemStyle: TextStyle(fontSize: 14),
-                  searchFieldDecoration: SearchFieldDecoration(
-                    hintStyle: TextStyle(fontSize: 14),
-                  ),
-                ),
-                closedHeaderPadding: EdgeInsets.fromLTRB(8, 13, 8, 13),
-                expandedHeaderPadding: EdgeInsets.fromLTRB(8, 13, 8, 13),
-                initialItem: _countryCodes.first,
-                onChanged: (newValue) {
-                  setState(() {
-                    _selectedItem = newValue;
-                  });
-                  widget.onChanged?.call(newValue);
-                },
-              ), */
+              
               // Floating Label
               Positioned(
                 left: 12,
-                top: _selectedItem == null || _selectedItem!.isEmpty
-                    ? 18
-                    : -8, // Adjust based on whether item is selected
+                top: _selectedItem == null || _selectedItem!.isEmpty ? 18 : -8, // Adjust based on whether item is selected
                 child: AnimatedOpacity(
-                  opacity: _selectedItem == null || _selectedItem!.isEmpty
-                      ? 0.0
-                      : 1.0,
+                  opacity: _selectedItem == null || _selectedItem!.isEmpty ? 0.0 : 1.0,
                   duration: Duration(milliseconds: 200),
                   child: Container(
                     padding: EdgeInsets.symmetric(horizontal: 4),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [
-                          Colors.transparent,
-                          Colors.grey.shade100
-                        ], // Top color
-                        stops: [
-                          0.5,
-                          0.5
-                        ], // Abrupt stop to make a sharp transition
+                        colors: [Colors.transparent, Colors.grey.shade100], // Top color
+                        stops: [0.5, 0.5], // Abrupt stop to make a sharp transition
                         begin: Alignment.topCenter, // Start from the top center
                         end: Alignment.bottomCenter, // End at the bottom center
                       ),
-                      borderRadius:
-                          BorderRadius.circular(8), // Optional: Rounded corners
+                      borderRadius: BorderRadius.circular(8), // Optional: Rounded corners
                     ),
                     child: Text(
                       'ISD Code',
@@ -190,7 +133,8 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
         ),
         // Phone number text field
         Expanded(
-          child: TextField(
+          child: TextFormField(
+
             keyboardType: TextInputType.phone,
             //maxLength: 15,
             autocorrect: false,
@@ -201,13 +145,7 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
                 height: 10,
                 child: Padding(
                   padding: const EdgeInsets.only(right: 16.0),
-                  child: Checkbox(
-                      value: _isChecked,
-                      onChanged: (bool? value) {
-                        setState(() {
-                          _isChecked = value ?? false;
-                        });
-                      }),
+                  child: YourDRSCheckboxOnly(),
                 ),
               ),
               labelText: widget.hintText,

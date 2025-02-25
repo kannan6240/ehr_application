@@ -29,8 +29,7 @@ class DatePickerFieldState extends State<DatePickerField> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController();
-    _controller.text = ''; // Make the field initially empty
+    widget.controller.text = ''; // Make the field initially empty
   }
 
    TextEditingController get controller => _controller; // Add this getter
@@ -45,22 +44,21 @@ class DatePickerFieldState extends State<DatePickerField> {
 
     if (pickedDate != null) {
       setState(() {
-        _controller.text = DateFormat('yyyy-MM-dd').format(pickedDate);
+        widget.controller.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
+    return GestureDetector(
         onTap: () {
           _pickDate(context);
         },
-        child: TextField(
+        child: TextFormField(
           keyboardType:TextInputType.datetime,
-          controller: _controller,
-          readOnly: false, // Allow typing
+          controller: widget.controller,
+          readOnly: true, // Allow typing
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(10),
@@ -99,7 +97,7 @@ class DatePickerFieldState extends State<DatePickerField> {
             ),
           ),
         ),
-      ),
+      
     );
   }
 }

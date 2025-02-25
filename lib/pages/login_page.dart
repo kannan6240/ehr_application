@@ -7,10 +7,10 @@ import 'package:ehr_application/users/user_model.dart';
 import 'package:ehr_application/users/user_preferences.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:http/http.dart' as http;
+import 'package:toastification/toastification.dart';
 
 void main() {
   runApp(LoginPage());
@@ -66,13 +66,30 @@ class _LoginPageState extends State<LoginPage> {
       if (res.statusCode == 200) {
         var resBodyOfLogin = jsonDecode(res.body);
         if (resBodyOfLogin['success'] == true) {
-          Fluttertoast.showToast(
+          toastification.show(
+            // ignore: use_build_context_synchronously
+            context: context,
+            type: ToastificationType.success,
+            style: ToastificationStyle.flatColored,
+            title: Text("Welcome Back!"),
+            description: Text("lets go to your Dashboard."),
+            alignment: Alignment.topRight,
+            autoCloseDuration: const Duration(seconds: 4),
+            animationBuilder: (context, animation, alignment, child) {
+              return ScaleTransition(scale: animation, child: child);
+            },
+            boxShadow: highModeShadow,
+            showProgressBar: true,
+            applyBlurEffect: true,
+          );
+
+          /* Fluttertoast.showToast(
             msg: "Welcome back!",
             backgroundColor: AppColor.tertiaryColor,
             webBgColor: "linear-gradient(to right, #1B3F69, #1B3F69",
             textColor: Colors.white,
             timeInSecForIosWeb: 2,
-          );
+          ); */
           User userInfo = User.fromJson(resBodyOfLogin["userData"]);
 
           // Save userInfo to local storage using Shared Preferences
@@ -83,20 +100,65 @@ class _LoginPageState extends State<LoginPage> {
                 routeName: 'dashboard', transition: Transition.noTransition);
           });
         } else {
+          toastification.show(
+            // ignore: use_build_context_synchronously
+            context: context,
+            type: ToastificationType.warning,
+            style: ToastificationStyle.flatColored,
+            title: Text("Check your credentials."),
+            description: Text("Either your email or Password is wrong."),
+            alignment: Alignment.topRight,
+            autoCloseDuration: const Duration(seconds: 4),
+            animationBuilder: (context, animation, alignment, child) {
+              return ScaleTransition(scale: animation, child: child);
+            },
+            boxShadow: highModeShadow,
+            showProgressBar: true,
+          ); /* 
           Fluttertoast.showToast(
             msg: "Check your credentials, try again.",
             backgroundColor: AppColor.tertiaryColor,
             webBgColor: "linear-gradient(to right, #1B3F69, #1B3F69",
             textColor: Colors.white,
             timeInSecForIosWeb: 2,
-          );
+          ); */
         }
       } else {
-        Fluttertoast.showToast(msg: "Server error: ${res.statusCode}");
+        toastification.show(
+          // ignore: use_build_context_synchronously
+          context: context,
+          type: ToastificationType.error,
+          style: ToastificationStyle.flatColored,
+          title: Text("Server Error"),
+          description: Text('${res.statusCode}'),
+          alignment: Alignment.topRight,
+          autoCloseDuration: const Duration(seconds: 4),
+          animationBuilder: (context, animation, alignment, child) {
+            return ScaleTransition(scale: animation, child: child);
+          },
+          boxShadow: highModeShadow,
+          showProgressBar: true,
+        );
+        //Fluttertoast.showToast(msg: "Server error: ${res.statusCode}");
       }
     } catch (errorMsg) {
       debugPrint("Error :: $errorMsg");
-      Fluttertoast.showToast(msg: "Failed to connect to server.");
+      toastification.show(
+        // ignore: use_build_context_synchronously
+        context: context,
+        type: ToastificationType.error,
+        style: ToastificationStyle.flatColored,
+        title: Text("Failed to connect to server."),
+        description: Text('$errorMsg'),
+        alignment: Alignment.topRight,
+        autoCloseDuration: const Duration(seconds: 4),
+        animationBuilder: (context, animation, alignment, child) {
+          return ScaleTransition(scale: animation, child: child);
+        },
+        boxShadow: highModeShadow,
+        showProgressBar: true,
+      );
+      //Fluttertoast.showToast(msg: "Failed to connect to server.");
     }
   }
 
