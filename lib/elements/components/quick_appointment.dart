@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
 import 'package:toastification/toastification.dart';
 
 class QuickAppointment extends StatefulWidget {
@@ -32,19 +33,13 @@ class _QuickAppointmentState extends State<QuickAppointment> {
   final TextEditingController _patientHomeNumController = TextEditingController();
   final TextEditingController _patientWorkNumController = TextEditingController();
   final TextEditingController _patientEmailController = TextEditingController();
-  final TextEditingController _caseTypeController = TextEditingController();
-  final TextEditingController _incidentTypeController = TextEditingController();
   final TextEditingController _dateOfIncidentController = TextEditingController();
-  final TextEditingController _appointmentTypeController = TextEditingController();
-  final TextEditingController _providerController = TextEditingController();
   final TextEditingController _appointmentDateController = TextEditingController();
-  final TextEditingController _appointmentTimeController = TextEditingController();
-  final TextEditingController _reasonOfVisitController = TextEditingController();
   final TextEditingController _appointmentMemoController = TextEditingController();
 
   String _selectedGender = 'Unknown';
   String _selectedAuth = 'Phone';
-  String _selectedAppointmentTime = '';
+  String? _selectedAppointmentTime;
   String? _selectedCaseType;
   String? _selectedIncidentType;
   String? _selectedAppointmentType;
@@ -53,6 +48,8 @@ class _QuickAppointmentState extends State<QuickAppointment> {
 
   Future<void> _submitAppointment() async {
     try {
+      
+
       final response = await http.post(
         Uri.parse(API.patientAppointment),
         body: {
@@ -72,7 +69,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
           'provider_name': _selectedProvider ?? '',
           'appointment_date': _appointmentDateController.text.trim(),
           'reason_of_visit': _selectedReasonOfVisit ?? '',
-          'appointment_time': _selectedAppointmentTime,
+          'appointment_time': _selectedAppointmentTime ?? '',
           'appointment_memo': _appointmentMemoController.text.trim(),
         },
       );
@@ -82,8 +79,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
         if (result['success']) {
           final patientName = '${_patientFirstNameController.text.trim()} ${_patientLastNameController.text.trim()}';
           final appointmentDate = _appointmentDateController.text.trim();
-          final appointmentTime = _appointmentTimeController.text.trim();
+          final appointmentTime = _selectedAppointmentTime;
           toastification.show(
+            // ignore: use_build_context_synchronously
             context: context,
             type: ToastificationType.success,
             style: ToastificationStyle.flatColored,
