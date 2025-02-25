@@ -25,7 +25,6 @@ class InternationalCodeDropdown extends StatefulWidget {
 
 class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
   String? _selectedItem;
-  bool _isChecked = false;
 
   final List<String> _countryCodes = [
     '+1 (USA)',
@@ -98,7 +97,7 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
                   });
                 },
               ),
-              
+
               // Floating Label
               Positioned(
                 left: 12,
@@ -134,7 +133,7 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
         // Phone number text field
         Expanded(
           child: TextFormField(
-
+            controller: widget.controller,
             keyboardType: TextInputType.phone,
             //maxLength: 15,
             autocorrect: false,

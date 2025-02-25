@@ -86,7 +86,7 @@ class DatePickerFieldState extends State<DatePickerField> {
             label: RichText(
               text: TextSpan(
                 text: widget.labelText,
-                style: const TextStyle(color: Colors.black, fontSize: 14),
+                style: const TextStyle(color: Colors.black, fontSize: 14, fontFamily: 'DMSans'),
                 children: widget.requiredField
                     ? const [
                         TextSpan(

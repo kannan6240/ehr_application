@@ -15,7 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:http/http.dart' as http;
-import 'package:intl/intl.dart';
 import 'package:toastification/toastification.dart';
 
 class QuickAppointment extends StatefulWidget {
@@ -352,6 +351,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                                   label: RichText(
                                     text: TextSpan(
                                       text: 'First Name',
+                                      style: TextStyle(
+                                        fontFamily: 'DMSans'
+                                      ),
                                       children: [TextSpan(text: ' *', style: TextStyle(color: Colors.red))],
                                     ),
                                   ),
@@ -376,6 +378,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                                   filled: true,
                                   label: RichText(
                                     text: TextSpan(
+                                      style: TextStyle(
+                                        fontFamily: 'DMSans'
+                                      ),
                                       text: 'Last Name',
                                       children: [TextSpan(text: ' *', style: TextStyle(color: Colors.red))],
                                     ),
