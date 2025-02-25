@@ -58,7 +58,7 @@ class DatePickerFieldState extends State<DatePickerField> {
         child: TextFormField(
           keyboardType:TextInputType.datetime,
           controller: widget.controller,
-          readOnly: true, // Allow typing
+          readOnly: false, // Allow typing
           inputFormatters: [
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(10),

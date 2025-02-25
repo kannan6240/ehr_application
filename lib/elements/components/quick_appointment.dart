@@ -48,8 +48,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
 
   Future<void> _submitAppointment() async {
     try {
-      
-
       final response = await http.post(
         Uri.parse(API.patientAppointment),
         body: {
@@ -69,7 +67,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
           'provider_name': _selectedProvider ?? '',
           'appointment_date': _appointmentDateController.text.trim(),
           'reason_of_visit': _selectedReasonOfVisit ?? '',
-          'appointment_time': _selectedAppointmentTime ?? '',
+          'appointment_time': _selectedAppointmentTime,
           'appointment_memo': _appointmentMemoController.text.trim(),
         },
       );
