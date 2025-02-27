@@ -43,7 +43,6 @@ dependencies:
   iconsax_plus: ^1.0.0
   popover: ^0.3.1
   intl: ^0.20.1
-  lottie: ^3.3.1
   awesome_side_sheet: ^0.0.3
   animated_custom_dropdown: ^3.1.1
   flutter_multi_formatter: ^2.13.0
