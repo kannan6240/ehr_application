@@ -130,36 +130,34 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   }
 
   List<DataColumn> get _columns => [
-        for (var label in [
-          'Case #',
-          'Patient Name',
-          'Date of birth',
-          'Gender',
-          'Cell Number',
-          'Home Number',
-          'Work Number',
-          'Email Address',
-          'Authorization',
-          'Case Type',
-          'Incident Type',
-          'Date of Incident',
-          'Provider',
-          'Appointment Type',
-          'Appointment Date',
-          'Appointment time',
-          'Reason of Visit',
-          'Appointment Memo',
-          'Appointment Status',
-          'Dictation Status',
-          'Superbill Status',
-          'Created By',
-          'Created On',
-          'Last Modified By',
-          'Last Modified On',
-          'Actions'
-        ])
-          DataColumn(label: Text(label))
-      ];
+  DataColumn2(label: Text('Case #'), fixedWidth: 70,),
+  DataColumn2(label: Text('Patient Name'), size: ColumnSize.L),
+  DataColumn2(label: Text('Date of birth'), size: ColumnSize.M),
+  DataColumn2(label: Text('Gender'), size: ColumnSize.S),
+  DataColumn2(label: Text('Cell Number')),
+  DataColumn2(label: Text('Home Number')),
+  DataColumn2(label: Text('Work Number')),
+  DataColumn2(label: Text('Email Address')),
+  DataColumn2(label: Text('Authorization')),
+  DataColumn2(label: Text('Case Type')),
+  DataColumn2(label: Text('Incident Type')),
+  DataColumn2(label: Text('Date of Incident')),
+  DataColumn2(label: Text('Provider')),
+  DataColumn2(label: Text('Appointment Type')),
+  DataColumn2(label: Text('Appointment Date')),
+  DataColumn2(label: Text('Appointment time')),
+  DataColumn2(label: Text('Reason of Visit')),
+  DataColumn2(label: Text('Appointment Memo')),
+  DataColumn2(label: Text('Appointment Status')),
+  DataColumn2(label: Text('Dictation Status')),
+  DataColumn2(label: Text('Superbill Status')),
+  DataColumn2(label: Text('Created By')),
+  DataColumn2(label: Text('Created On')),
+  DataColumn2(label: Text('Last Modified By')),
+  DataColumn2(label: Text('Last Modified On')),
+  DataColumn2(label: Text('Actions')),
+];
+
 }
 
 class CustomDataTableSource extends DataTableSource {
