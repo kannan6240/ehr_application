@@ -49,7 +49,7 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
       children: [
         // Country code dropdown
         SizedBox(
-          width: 100,
+          width: 120,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.centerLeft,

@@ -1,10 +1,17 @@
+import 'dart:convert';
+
+import 'package:ehr_application/api_connection/api_connection.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
+import 'package:http/http.dart' as http;
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 class EASbody extends StatefulWidget {
-  const EASbody({super.key});
+  final Map<String, dynamic>? appointment;
+  const EASbody({super.key, required this.appointment});
 
   @override
   State<EASbody> createState() => _EASbodyState();
@@ -12,6 +19,32 @@ class EASbody extends StatefulWidget {
 
 class _EASbodyState extends State<EASbody> {
   bool isSidebarExpanded = true; // Control the state of the sidebar
+  Map<String, dynamic>? appointment;
+  bool isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchAppointment();
+  }
+
+  Future<void> _fetchAppointment() async {
+    final id = Get.parameters['patient_id'];
+    if (id == null) {
+      setState(() => isLoading = false);
+      return;
+    }
+    final response = await http.get(Uri.parse('${API.patientAppointment}?id=$id'));
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      if (data['success']) {
+        setState(() {
+          appointment = data['appointment'];
+          isLoading = false;
+        });
+      }
+    }
+  }
 
   void toggleSidebar() {
     setState(() {

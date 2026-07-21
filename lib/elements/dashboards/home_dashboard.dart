@@ -544,8 +544,8 @@ class _BlinkingTimeState extends State<BlinkingTime> {
             widget.timeZone.split('/').last.replaceAll('_', ' '),
             style: TextStyle(
               color: AppColor.textColorGrey,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
             ),
           ),
         if (widget.isTime)
@@ -554,7 +554,8 @@ class _BlinkingTimeState extends State<BlinkingTime> {
               style: TextStyle(
                 color: AppColor.textColorGrey,
                 fontFamily: 'DMSans',
-                fontSize: 14,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
               ),
               children: [
                 TextSpan(text: hour),

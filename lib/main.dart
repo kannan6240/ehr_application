@@ -46,24 +46,33 @@ class _YourDrsMainState extends State<YourDrsMain> {
           useMaterial3: true,
           //fontFamily: 'DMSans'
           fontFamily: 'Plus Jakarta Sans',
-          textTheme:
-              GoogleFonts.dmSansTextTheme(Theme.of(context).textTheme),
+          textTheme: GoogleFonts.dmSansTextTheme(Theme.of(context).textTheme),
         ),
-        home: FutureBuilder(
-            future: RememberUserPrefs.readUserInfo(),
-            builder: (context, dataSnapShot) {
-              if (dataSnapShot.data == null) {
-                return LoginPage();
-              } else {
-                return YourDrsScaffold();
-              }
-            }),
+        home: Builder(
+          builder: (context) {
+            final path = Uri.base.path;
+
+            if (path == '/episode_activity_statement') {
+              return const EpisodeActivityStatement();
+            }
+
+            return FutureBuilder(
+              future: RememberUserPrefs.readUserInfo(),
+              builder: (context, dataSnapShot) {
+                if (dataSnapShot.data == null) {
+                  return LoginPage();
+                }
+
+                return const YourDrsScaffold();
+              },
+            );
+          },
+        ),
         routes: {
           '/dashboard': (context) => YourDrsScaffold(),
           '/office-dashboard': (context) => OfficeDashboard(),
           '/provider-dashboard': (context) => ProviderDashboard(),
-          '/episode_activity_statement': (context) =>
-              EpisodeActivityStatement(),
+          '/episode_activity_statement': (context) => EpisodeActivityStatement(),
         },
       ),
     );
@@ -93,14 +102,11 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
 
     // Update the URL based on the new body
     if (newBody is OfficeDashboard) {
-      html.window.history
-          .pushState(null, 'Office Dashboard', '/office-dashboard');
+      html.window.history.pushState(null, 'Office Dashboard', '/office-dashboard');
     } else if (newBody is ProviderDashboard) {
-      html.window.history
-          .pushState(null, 'Provider Dashboard', '/provider-dashboard');
+      html.window.history.pushState(null, 'Provider Dashboard', '/provider-dashboard');
     } else if (newBody is EpisodeActivityStatement) {
-      html.window.history.pushState(
-          null, 'Episode Activity Statement', '/episode_activity_statement');
+      html.window.history.pushState(null, 'Episode Activity Statement', '/episode_activity_statement');
     } else {
       html.window.history.pushState(null, 'Home', '/');
     }

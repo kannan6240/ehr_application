@@ -34,33 +34,31 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   }
 
   Future<void> _fetchData() async {
-  try {
-    final response = await http.get(Uri.parse(API.patientAppointment));
-    //debugPrint('Response status: ${response.statusCode}');
-    //debugPrint('Response body: ${response.body}');
+    try {
+      final response = await http.get(Uri.parse(API.patientAppointment));
+      //debugPrint('Response status: ${response.statusCode}');
+      //debugPrint('Response body: ${response.body}');
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      if (data['success']) {
-        final List<dynamic> appointments = data['appointments'];
-        final List<Map<String, dynamic>> appointmentsList = List<Map<String, dynamic>>.from(
-          appointments.map((appointment) => Map<String, dynamic>.from(appointment))
-        );
-        setState(() {
-          _dataSource = CustomDataTableSource(appointmentsList, _updateSelectedCount, _onRowTap);
-        });
-        //debugPrint('Data fetched successfully');
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success']) {
+          final List<dynamic> appointments = data['appointments'];
+          final List<Map<String, dynamic>> appointmentsList =
+              List<Map<String, dynamic>>.from(appointments.map((appointment) => Map<String, dynamic>.from(appointment)));
+          setState(() {
+            _dataSource = CustomDataTableSource(appointmentsList, _updateSelectedCount, _onRowTap);
+          });
+          //debugPrint('Data fetched successfully');
+        } else {
+          debugPrint('Error: ${data['message']}');
+        }
       } else {
-        debugPrint('Error: ${data['message']}');
+        debugPrint('Failed to fetch data: ${response.statusCode}');
       }
-    } else {
-      debugPrint('Failed to fetch data: ${response.statusCode}');
+    } catch (e) {
+      debugPrint('Exception caught: $e');
     }
-  } catch (e) {
-    debugPrint('Exception caught: $e');
   }
-}
-
 
   void _updateSelectedCount(int count) {
     setState(() => _selectedRowCount = count);
@@ -130,34 +128,36 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   }
 
   List<DataColumn> get _columns => [
-  DataColumn2(label: Text('Case #'), fixedWidth: 70,),
-  DataColumn2(label: Text('Patient Name'), size: ColumnSize.L),
-  DataColumn2(label: Text('Date of birth'), size: ColumnSize.M),
-  DataColumn2(label: Text('Gender'), size: ColumnSize.S),
-  DataColumn2(label: Text('Cell Number')),
-  DataColumn2(label: Text('Home Number')),
-  DataColumn2(label: Text('Work Number')),
-  DataColumn2(label: Text('Email Address')),
-  DataColumn2(label: Text('Authorization')),
-  DataColumn2(label: Text('Case Type')),
-  DataColumn2(label: Text('Incident Type')),
-  DataColumn2(label: Text('Date of Incident')),
-  DataColumn2(label: Text('Provider')),
-  DataColumn2(label: Text('Appointment Type')),
-  DataColumn2(label: Text('Appointment Date')),
-  DataColumn2(label: Text('Appointment time')),
-  DataColumn2(label: Text('Reason of Visit')),
-  DataColumn2(label: Text('Appointment Memo')),
-  DataColumn2(label: Text('Appointment Status')),
-  DataColumn2(label: Text('Dictation Status')),
-  DataColumn2(label: Text('Superbill Status')),
-  DataColumn2(label: Text('Created By')),
-  DataColumn2(label: Text('Created On')),
-  DataColumn2(label: Text('Last Modified By')),
-  DataColumn2(label: Text('Last Modified On')),
-  DataColumn2(label: Text('Actions')),
-];
-
+        DataColumn2(
+          label: Text('Case #'),
+          fixedWidth: 70,
+        ),
+        DataColumn2(label: Text('Patient Name'), size: ColumnSize.L),
+        DataColumn2(label: Text('Date of birth'), size: ColumnSize.M),
+        DataColumn2(label: Text('Gender'), size: ColumnSize.S),
+        DataColumn2(label: Text('Cell Number')),
+        DataColumn2(label: Text('Home Number')),
+        DataColumn2(label: Text('Work Number')),
+        DataColumn2(label: Text('Email Address')),
+        DataColumn2(label: Text('Authorization')),
+        DataColumn2(label: Text('Case Type')),
+        DataColumn2(label: Text('Incident Type')),
+        DataColumn2(label: Text('Date of Incident')),
+        DataColumn2(label: Text('Provider')),
+        DataColumn2(label: Text('Appointment Type')),
+        DataColumn2(label: Text('Appointment Date')),
+        DataColumn2(label: Text('Appointment time')),
+        DataColumn2(label: Text('Reason of Visit')),
+        DataColumn2(label: Text('Appointment Memo')),
+        DataColumn2(label: Text('Appointment Status')),
+        DataColumn2(label: Text('Dictation Status')),
+        DataColumn2(label: Text('Superbill Status')),
+        DataColumn2(label: Text('Created By')),
+        DataColumn2(label: Text('Created On')),
+        DataColumn2(label: Text('Last Modified By')),
+        DataColumn2(label: Text('Last Modified On')),
+        DataColumn2(label: Text('Actions')),
+      ];
 }
 
 class CustomDataTableSource extends DataTableSource {
@@ -216,9 +216,11 @@ class CustomDataTableSource extends DataTableSource {
               IconButton(
                 icon: Icon(Icons.open_in_new),
                 onPressed: () {
-                  onRowTap(index);
-                  final url = '/episode_activity_statement?row=$index';
-                  html.window.open(url, '_blank');
+                  final appointmentId = _fullData[index]['patient_id'];
+                  html.window.open(
+                    '/episode_activity_statement?id=$appointmentId',
+                    '_blank',
+                  );
                 },
               ),
             ),
@@ -232,8 +234,6 @@ class CustomDataTableSource extends DataTableSource {
   @override
   int get selectedRowCount => _selectedRows.length;
 }
-
-
 
 class FilterBar extends StatelessWidget {
   final int selectedRowCount;

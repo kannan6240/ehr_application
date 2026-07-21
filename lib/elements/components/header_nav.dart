@@ -127,12 +127,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                           begin: Offset(.5, 0),
                           end: Offset(0, 0),
                           curve: Curves.easeInOutQuart),
-                      FadeEffect(
-                          delay: Duration(milliseconds: 500),
-                          duration: Duration(milliseconds: 300),
-                          begin: 0,
-                          end: 1,
-                          curve: Curves.easeInOutQuart)
+                      FadeEffect(delay: Duration(milliseconds: 500), duration: Duration(milliseconds: 300), begin: 0, end: 1, curve: Curves.easeInOutQuart)
                     ],
                     child: MouseRegion(
                       cursor: SystemMouseCursors.click,
@@ -162,46 +157,45 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                   SizedBox(
                     width: MediaQuery.of(context).size.width * .3,
                     height: 36,
-                    child: SearchBar(
-                      leading: SvgPicture.asset(
-                        'assets/icons/search.svg',
-                        width: 14,
-                        height: 14,
-                        colorFilter:
-                            ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                    child: TextSelectionTheme(
+                      data: TextSelectionThemeData(
+                        cursorColor: Colors.white,
+                        selectionColor: Color(0x66315278),
+                        selectionHandleColor: Colors.white,
                       ),
-                      side: WidgetStateProperty.resolveWith((states) {
-                        if (states.contains(WidgetState.focused)) {
-                          return BorderSide(
-                              color: Color.fromARGB(124, 255, 255, 255),
-                              width: 4,
-                              strokeAlign: BorderSide.strokeAlignOutside);
-                        }
-                        if (states.contains(WidgetState.hovered)) {
-                          return const BorderSide(
-                              color: Color(0xffD1D9E1),
-                              strokeAlign: BorderSide.strokeAlignOutside);
-                        }
-                        return const BorderSide(color: Color(0xff8D9FB4));
-                      }),
-                      backgroundColor: WidgetStateProperty.all(
-                        Color(0xff5F7896),
+                      child: SearchBar(
+                        leading: SvgPicture.asset(
+                          'assets/icons/search.svg',
+                          width: 14,
+                          height: 14,
+                          colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                        ),
+                        side: WidgetStateProperty.resolveWith((states) {
+                          if (states.contains(WidgetState.focused)) {
+                            return BorderSide(color: Color.fromARGB(124, 255, 255, 255), width: 4, strokeAlign: BorderSide.strokeAlignOutside);
+                          }
+                          if (states.contains(WidgetState.hovered)) {
+                            return const BorderSide(color: Color(0xffD1D9E1), strokeAlign: BorderSide.strokeAlignOutside);
+                          }
+                          return const BorderSide(color: Color(0xff8D9FB4));
+                        }),
+                        backgroundColor: WidgetStateProperty.all(
+                          Color(0xff5F7896),
+                        ),
+                        overlayColor: WidgetStateProperty.resolveWith((states) {
+                          if (states.contains(WidgetState.focused)) {
+                            return Color(0xff315278);
+                          }
+                          return Color(0xff5F7896);
+                        }),
+                        textStyle: WidgetStateProperty.all(TextStyle(color: Colors.white, fontSize: 14)),
+                        hintText: 'Search',
+                        hintStyle: WidgetStateProperty.all(TextStyle(color: Colors.white)),
+                        elevation: WidgetStateProperty.all(0),
+                        padding: WidgetStateProperty.all(EdgeInsets.symmetric(
+                          horizontal: 16,
+                        )),
                       ),
-                      overlayColor: WidgetStateProperty.resolveWith((states) {
-                        if (states.contains(WidgetState.focused)) {
-                          return Color(0xff315278);
-                        }
-                        return Color(0xff5F7896);
-                      }),
-                      textStyle: WidgetStateProperty.all(
-                          TextStyle(color: Colors.white, fontSize: 14)),
-                      hintText: 'Search',
-                      hintStyle: WidgetStateProperty.all(
-                          TextStyle(color: Colors.white)),
-                      elevation: WidgetStateProperty.all(0),
-                      padding: WidgetStateProperty.all(EdgeInsets.symmetric(
-                        horizontal: 16,
-                      )),
                     ),
                   )
                 ],
@@ -229,8 +223,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                           'assets/icons/tags.svg',
                           width: 18,
                           height: 18,
-                          colorFilter:
-                              ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                          colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
                         ),
                         color: Colors.white,
                         tooltip: 'Tags',
@@ -246,8 +239,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                           'assets/icons/notification.svg',
                           width: 18,
                           height: 18,
-                          colorFilter:
-                              ColorFilter.mode(Colors.white, BlendMode.srcIn),
+                          colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
                         ),
                         color: Colors.white,
                         tooltip: 'Notifications',
@@ -267,14 +259,12 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                         elevation: 8,
                         icon: CircleAvatar(
                           radius: 16,
-                          backgroundImage:
-                              AssetImage('assets/images/avatar.png'),
+                          backgroundImage: AssetImage('assets/images/avatar.png'),
                         ),
                         onSelected: (int result) {
                           // Handle the selected menu item here
                         },
-                        itemBuilder: (BuildContext context) =>
-                            <PopupMenuEntry<int>>[
+                        itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
                           PopupMenuItem<int>(
                             value: 1,
                             child: Row(
@@ -283,8 +273,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                                   'assets/icons/circle-user.svg',
                                   width: 14,
                                   height: 14,
-                                  colorFilter: ColorFilter.mode(
-                                      Color(0xff0C0C0C), BlendMode.srcIn),
+                                  colorFilter: ColorFilter.mode(Color(0xff0C0C0C), BlendMode.srcIn),
                                 ),
                                 SizedBox(
                                   width: 8,
@@ -301,8 +290,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                                   'assets/icons/settings.svg',
                                   width: 14,
                                   height: 14,
-                                  colorFilter: ColorFilter.mode(
-                                      Color(0xff0C0C0C), BlendMode.srcIn),
+                                  colorFilter: ColorFilter.mode(Color(0xff0C0C0C), BlendMode.srcIn),
                                 ),
                                 SizedBox(
                                   width: 8,
@@ -319,8 +307,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                                   'assets/icons/exit.svg',
                                   width: 14,
                                   height: 14,
-                                  colorFilter: ColorFilter.mode(
-                                      Color(0xff0C0C0C), BlendMode.srcIn),
+                                  colorFilter: ColorFilter.mode(Color(0xff0C0C0C), BlendMode.srcIn),
                                 ),
                                 SizedBox(
                                   width: 8,
