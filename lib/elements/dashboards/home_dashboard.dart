@@ -16,7 +16,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'dart:async';
 
 class HomeDashboard extends StatefulWidget {
-  HomeDashboard({super.key});
+  const HomeDashboard({super.key});
 
   @override
   State<HomeDashboard> createState() => _HomeDashboardState();
@@ -34,7 +34,6 @@ class _HomeDashboardState extends State<HomeDashboard> {
   List<dynamic> _appointments = [];
 
   DateTime? _selectedDate;
-  bool _isLoading = false;
 
   @override
   void initState() {
@@ -44,7 +43,6 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   Future<void> fetchAppointments({String? date}) async {
     setState(() {
-      _isLoading = true;
     });
 
     try {
@@ -67,7 +65,6 @@ class _HomeDashboardState extends State<HomeDashboard> {
       _showError(e.toString());
     } finally {
       setState(() {
-        _isLoading = false;
       });
     }
   }
@@ -502,6 +499,7 @@ class BlinkingTime extends StatefulWidget {
   });
 
   @override
+  // ignore: library_private_types_in_public_api
   _BlinkingTimeState createState() => _BlinkingTimeState();
 }
 

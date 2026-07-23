@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:ehr_application/api_connection/api_connection.dart';
 import 'package:ehr_application/elements/ui_components/checkbox.dart';
 import 'package:ehr_application/main.dart';

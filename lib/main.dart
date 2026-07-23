@@ -11,7 +11,7 @@ import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'dart:html' as html;
+import 'package:web/web.dart' as web;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -102,13 +102,13 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
 
     // Update the URL based on the new body
     if (newBody is OfficeDashboard) {
-      html.window.history.pushState(null, 'Office Dashboard', '/office-dashboard');
+      web.window.history.pushState(null, 'Office Dashboard', '/office-dashboard');
     } else if (newBody is ProviderDashboard) {
-      html.window.history.pushState(null, 'Provider Dashboard', '/provider-dashboard');
+      web.window.history.pushState(null, 'Provider Dashboard', '/provider-dashboard');
     } else if (newBody is EpisodeActivityStatement) {
-      html.window.history.pushState(null, 'Episode Activity Statement', '/episode_activity_statement');
+      web.window.history.pushState(null, 'Episode Activity Statement', '/episode_activity_statement');
     } else {
-      html.window.history.pushState(null, 'Home', '/');
+      web.window.history.pushState(null, 'Home', '/');
     }
   }
 

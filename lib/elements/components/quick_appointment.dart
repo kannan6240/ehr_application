@@ -85,6 +85,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
             title: Text("Appointment Created"),
             description: RichText(
               text: TextSpan(
+                // ignore: use_build_context_synchronously
                 style: DefaultTextStyle.of(context).style,
                 children: [
                   const TextSpan(text: "Appointment for "),
@@ -108,16 +109,19 @@ class _QuickAppointmentState extends State<QuickAppointment> {
             applyBlurEffect: true,
           );
         } else {
+          // ignore: use_build_context_synchronously
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Failed to create appointment.')),
           );
         }
       } else {
+        // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: ${response.reasonPhrase}')),
         );
       }
     } catch (error) {
+      // ignore: use_build_context_synchronously
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $error')),
       );

@@ -11,7 +11,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:http/http.dart' as http;
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:like_button/like_button.dart';
-import 'dart:html' as html;
+import 'package:web/web.dart' as web;
 
 class ProviderDashboard extends StatefulWidget {
   const ProviderDashboard({super.key});
@@ -69,7 +69,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   }
 
   void _onRowTap(int rowIndex) {
-    html.window.open(
+    web.window.open(
       '/episode_activity_statement?rowIndex=$rowIndex',
       '_blank',
     );
@@ -217,7 +217,7 @@ class CustomDataTableSource extends DataTableSource {
                 icon: Icon(Icons.open_in_new),
                 onPressed: () {
                   final appointmentId = _fullData[index]['patient_id'];
-                  html.window.open(
+                  web.window.open(
                     '/episode_activity_statement?id=$appointmentId',
                     '_blank',
                   );

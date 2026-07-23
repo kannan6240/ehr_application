@@ -79,7 +79,7 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
                   filled: true,
                 ),
                 // Initial Value
-                value: '+1 (USA)',
+                initialValue: '+1 (USA)',
                 // Down Arrow Icon
                 icon: const Icon(Icons.keyboard_arrow_down),
                 // Array list of items
