@@ -52,7 +52,7 @@ class _LoginPageState extends State<LoginPage> {
     setState(() {});
   }
 
-  loginUserNow() async {
+  Future<void> loginUserNow() async {
     try {
       var res = await http.post(
         Uri.parse(API.login),
@@ -95,8 +95,7 @@ class _LoginPageState extends State<LoginPage> {
           await RememberUserPrefs.storeUserInfo(userInfo);
 
           Future.delayed(Duration(milliseconds: 2000), () {
-            Get.to(() => YourDrsScaffold(),
-                routeName: 'dashboard', transition: Transition.noTransition);
+            Get.to(() => YourDrsScaffold(), routeName: 'dashboard', transition: Transition.noTransition);
           });
         } else {
           toastification.show(
@@ -140,15 +139,18 @@ class _LoginPageState extends State<LoginPage> {
         );
         //Fluttertoast.showToast(msg: "Server error: ${res.statusCode}");
       }
-    } catch (errorMsg) {
-      debugPrint("Error :: $errorMsg");
+    } on http.ClientException catch (e) {
+      debugPrint("Client Error: $e");
+
       toastification.show(
         // ignore: use_build_context_synchronously
         context: context,
         type: ToastificationType.error,
         style: ToastificationStyle.flatColored,
-        title: Text("Failed to connect to server."),
-        description: Text('$errorMsg'),
+        title: const Text("Network Error"),
+        description: const Text(
+          "Unable to connect to the server. Please try again later.",
+        ),
         alignment: Alignment.topRight,
         autoCloseDuration: const Duration(seconds: 4),
         animationBuilder: (context, animation, alignment, child) {
@@ -157,7 +159,26 @@ class _LoginPageState extends State<LoginPage> {
         boxShadow: highModeShadow,
         showProgressBar: true,
       );
-      //Fluttertoast.showToast(msg: "Failed to connect to server.");
+    } catch (e) {
+      debugPrint("Unexpected Error: $e");
+
+      toastification.show(
+        // ignore: use_build_context_synchronously
+        context: context,
+        type: ToastificationType.error,
+        style: ToastificationStyle.flatColored,
+        title: const Text("Error"),
+        description: const Text(
+          "Something went wrong. Please try again.",
+        ),
+        alignment: Alignment.topRight,
+        autoCloseDuration: const Duration(seconds: 4),
+        animationBuilder: (context, animation, alignment, child) {
+          return ScaleTransition(scale: animation, child: child);
+        },
+        boxShadow: highModeShadow,
+        showProgressBar: true,
+      );
     }
   }
 
@@ -220,8 +241,7 @@ class _LoginPageState extends State<LoginPage> {
                                 children: [
                                   TextFormField(
                                     controller: emailController,
-                                    autovalidateMode:
-                                        AutovalidateMode.onUnfocus,
+                                    autovalidateMode: AutovalidateMode.onUnfocus,
                                     validator: (value) {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter an email address';
@@ -232,8 +252,7 @@ class _LoginPageState extends State<LoginPage> {
                                       }
                                     },
                                     onFieldSubmitted: (_) {
-                                      FocusScope.of(context)
-                                          .requestFocus(_passwordFocusNode);
+                                      FocusScope.of(context).requestFocus(_passwordFocusNode);
                                     },
                                     decoration: InputDecoration(
                                       alignLabelWithHint: true,
@@ -282,39 +301,29 @@ class _LoginPageState extends State<LoginPage> {
                                     () => TextFormField(
                                       obscureText: isObscure.value,
                                       controller: passwordController,
-                                      validator: (value) => value == ""
-                                          ? "Please enter your password"
-                                          : null,
+                                      validator: (value) => value == "" ? "Please enter your password" : null,
                                       onFieldSubmitted: (_) {
                                         if (formKey.currentState!.validate()) {
                                           loginUserNow();
                                         }
                                       },
                                       decoration: InputDecoration(
-                                        suffixIcon: passwordController
-                                                .text.isNotEmpty
+                                        suffixIcon: passwordController.text.isNotEmpty
                                             ? IconButton(
                                                 icon: Icon(
-                                                  isObscure.value
-                                                      ? IconsaxPlusLinear.eye
-                                                      : IconsaxPlusLinear
-                                                          .eye_slash,
+                                                  isObscure.value ? IconsaxPlusLinear.eye : IconsaxPlusLinear.eye_slash,
                                                 ),
                                                 onPressed: _togglePasswordView,
                                               )
                                             : null,
                                         alignLabelWithHint: true,
-                                        contentPadding:
-                                            EdgeInsets.only(left: 16),
+                                        contentPadding: EdgeInsets.only(left: 16),
                                         enabledBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                              formBorderRadius),
-                                          borderSide: BorderSide(
-                                              color: AppColor.formFieldColor),
+                                          borderRadius: BorderRadius.circular(formBorderRadius),
+                                          borderSide: BorderSide(color: AppColor.formFieldColor),
                                         ),
                                         focusedBorder: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                              formBorderRadius),
+                                          borderRadius: BorderRadius.circular(formBorderRadius),
                                           borderSide: BorderSide(
                                             color: AppColor.brandColor,
                                           ),
@@ -345,25 +354,18 @@ class _LoginPageState extends State<LoginPage> {
                                     ),
                                   ),
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      YourDRSCheckboxWithText(
-                                          labelText: 'Remember me'),
-                                      TextButton(
-                                          onPressed: () {},
-                                          child: Text('Forgot Password?'))
+                                      YourDRSCheckboxWithText(labelText: 'Remember me'),
+                                      TextButton(onPressed: () {}, child: Text('Forgot Password?'))
                                     ],
                                   ),
                                   FilledButton(
                                     style: ButtonStyle(
-                                      fixedSize: WidgetStatePropertyAll(
-                                          Size.fromWidth(450)),
-                                      backgroundColor:
-                                          WidgetStateProperty.resolveWith(
+                                      fixedSize: WidgetStatePropertyAll(Size.fromWidth(450)),
+                                      backgroundColor: WidgetStateProperty.resolveWith(
                                         (states) {
-                                          if (states
-                                              .contains(WidgetState.hovered)) {
+                                          if (states.contains(WidgetState.hovered)) {
                                             return AppColor.brandSecondaryColor;
                                           }
                                           return AppColor.primaryColor;
@@ -387,8 +389,7 @@ class _LoginPageState extends State<LoginPage> {
                                     height: 100,
                                   ),
                                   Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     spacing: 20,
                                     children: [
                                       Text('Terms of Use'),
@@ -463,9 +464,7 @@ class _PasswordFieldState extends State<PasswordField> {
         suffixIcon: _passwordController.text.isNotEmpty
             ? IconButton(
                 icon: Icon(
-                  _isObscured
-                      ? IconsaxPlusLinear.eye
-                      : IconsaxPlusLinear.eye_slash,
+                  _isObscured ? IconsaxPlusLinear.eye : IconsaxPlusLinear.eye_slash,
                 ),
                 onPressed: _togglePasswordView,
               )
@@ -476,9 +475,7 @@ class _PasswordFieldState extends State<PasswordField> {
           borderRadius: BorderRadius.circular(widget.formBorderRadius),
           borderSide: BorderSide(color: AppColor.formFieldColor),
         ),
-        focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(widget.formBorderRadius),
-            borderSide: BorderSide(color: AppColor.brandColor)),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(widget.formBorderRadius), borderSide: BorderSide(color: AppColor.brandColor)),
         fillColor: Colors.grey.shade100,
         filled: true,
         label: Text(

@@ -7,7 +7,7 @@ class CurrentUser extends GetxController{
 
   User get user => _currentUser.value;
 
-  getUserInfo() async{
+  Future<void> getUserInfo() async{
     User? getUserInfoFromLocalStorage = await RememberUserPrefs.readUserInfo();
     _currentUser.value = getUserInfoFromLocalStorage!;
   }

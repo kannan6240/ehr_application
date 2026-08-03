@@ -1035,7 +1035,7 @@ found in the LICENSE file.
 --------------------------------------------------------------------------------
 animated_custom_dropdown
 
-Copyright (c) 2024 Abdullah Chauhan
+Copyright (c) 2026 Abdullah Chauhan
 
 Redistribution and use in source and binary forms, with or without
 modification, are permitted provided that the following conditions are
@@ -21519,6 +21519,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 jni_flutter
+jni_util
 
 Copyright 2026, the Dart project authors.
 
