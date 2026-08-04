@@ -26,6 +26,8 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   int _rowsPerPage = 20;
   int _selectedRowCount = 0;
   late CustomDataTableSource _dataSource;
+  int? _sortColumnIndex;
+  bool _sortAscending = true;
 
   @override
   void initState() {
@@ -76,6 +78,38 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     );
   }
 
+  void _sort(
+    String Function(Map<String, dynamic> row) getField,
+    int columnIndex,
+    bool ascending,
+  ) {
+    _dataSource.sort(
+      getField,
+      ascending,
+    );
+
+    setState(() {
+      _sortColumnIndex = columnIndex;
+      _sortAscending = ascending;
+    });
+  }
+
+  void _sortNumber(
+    num Function(Map<String, dynamic> row) getField,
+    int columnIndex,
+    bool ascending,
+  ) {
+    _dataSource.sortNumber(
+      getField,
+      ascending,
+    );
+
+    setState(() {
+      _sortColumnIndex = columnIndex;
+      _sortAscending = ascending;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -87,6 +121,8 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         Padding(
           padding: const EdgeInsets.only(top: 48),
           child: PaginatedDataTable2(
+            sortColumnIndex: _sortColumnIndex,
+            sortAscending: _sortAscending,
             columns: _columns,
             source: _dataSource,
             rowsPerPage: _rowsPerPage,
@@ -130,34 +166,293 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
 
   List<DataColumn> get _columns => [
         DataColumn2(
-          label: Text('Case #'),
-          fixedWidth: 70,
+          label: const Text('Case #'),
+          fixedWidth: 90,
+          numeric: true,
+          onSort: (columnIndex, ascending) {
+            _sortNumber(
+              (row) =>
+                  int.tryParse(
+                    (row['patient_id'] ?? '0').toString(),
+                  ) ??
+                  0,
+              columnIndex,
+              ascending,
+            );
+          },
         ),
-        DataColumn2(label: Text('Patient Name'), size: ColumnSize.L),
-        DataColumn2(label: Text('Date of birth'), size: ColumnSize.M),
-        DataColumn2(label: Text('Gender'), size: ColumnSize.S),
-        DataColumn2(label: Text('Cell Number')),
-        DataColumn2(label: Text('Home Number')),
-        DataColumn2(label: Text('Work Number')),
-        DataColumn2(label: Text('Email Address')),
-        DataColumn2(label: Text('Authorization')),
-        DataColumn2(label: Text('Case Type')),
-        DataColumn2(label: Text('Incident Type')),
-        DataColumn2(label: Text('Date of Incident')),
-        DataColumn2(label: Text('Provider')),
-        DataColumn2(label: Text('Appointment Type')),
-        DataColumn2(label: Text('Appointment Date')),
-        DataColumn2(label: Text('Appointment time')),
-        DataColumn2(label: Text('Reason of Visit')),
-        DataColumn2(label: Text('Appointment Memo')),
-        DataColumn2(label: Text('Appointment Status')),
-        DataColumn2(label: Text('Dictation Status')),
-        DataColumn2(label: Text('Superbill Status')),
-        DataColumn2(label: Text('Created By')),
-        DataColumn2(label: Text('Created On')),
-        DataColumn2(label: Text('Last Modified By')),
-        DataColumn2(label: Text('Last Modified On')),
-        DataColumn2(label: Text('Actions')),
+
+        DataColumn2(
+          label: const Text('Patient Name'),
+          size: ColumnSize.L,
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => '${row['patient_first_name'] ?? ''} ${row['patient_last_name'] ?? ''}',
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Date of birth'),
+          size: ColumnSize.M,
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['patient_dob'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Gender'),
+          size: ColumnSize.S,
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['patient_gender'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Cell Number'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['patient_cell_num'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Home Number'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['patient_home_num'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Work Number'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['patient_work_num'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Email Address'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['patient_email'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Authorization'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['patient_auth'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Case Type'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['case_type'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Incident Type'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['incident_type'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Date of Incident'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['date_of_incident'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Provider'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['provider_name'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Appointment Type'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['appointment_type'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Appointment Date'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['appointment_date'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Appointment time'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['appointment_time'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Reason of Visit'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['reason_of_visit'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Appointment Memo'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['appointment_memo'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Appointment Status'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['appointment_status'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Dictation Status'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['dictation_status'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Superbill Status'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['superbill_status'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Created By'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['created_by'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Created On'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['created_on'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Last Modified By'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['last_modified_by'] ?? '').toString().toLowerCase(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        DataColumn2(
+          label: const Text('Last Modified On'),
+          onSort: (columnIndex, ascending) {
+            _sort(
+              (row) => (row['last_modified_on'] ?? '').toString(),
+              columnIndex,
+              ascending,
+            );
+          },
+        ),
+
+        // Actions doesn't need sorting
+        const DataColumn2(
+          label: Text('Actions'),
+        ),
       ];
 }
 
@@ -177,6 +472,38 @@ class CustomDataTableSource extends DataTableSource {
     notifyListeners();
   }
 
+  void sort(
+    String Function(Map<String, dynamic> row) getField,
+    bool ascending,
+  ) {
+    _fullData.sort((a, b) {
+      final aValue = getField(a).toLowerCase();
+      final bValue = getField(b).toLowerCase();
+
+      if (ascending) {
+        return aValue.compareTo(bValue);
+      } else {
+        return bValue.compareTo(aValue);
+      }
+    });
+
+    notifyListeners();
+  }
+
+  void sortNumber(
+    num Function(Map<String, dynamic> row) getField,
+    bool ascending,
+  ) {
+    _fullData.sort((a, b) {
+      final aValue = getField(a);
+      final bValue = getField(b);
+
+      return ascending ? aValue.compareTo(bValue) : bValue.compareTo(aValue);
+    });
+
+    notifyListeners();
+  }
+
   @override
   DataRow? getRow(int index) => index >= totalRows
       ? null
@@ -188,7 +515,11 @@ class CustomDataTableSource extends DataTableSource {
             notifyListeners();
           },
           cells: [
-            DataCell(Text((index + 1).toString())), // assuming `case_number` is the field name
+            DataCell(
+              Text(
+                (_fullData[index]['patient_id'] ?? '').toString(),
+              ),
+            ), // assuming `case_number` is the field name
             DataCell(Text('${_fullData[index]['patient_first_name'] ?? ''} ${_fullData[index]['patient_last_name'] ?? ''}')),
             DataCell(Text(_fullData[index]['patient_dob'])),
             DataCell(Text(_fullData[index]['patient_gender'])),
