@@ -42,8 +42,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
   }
 
   Future<void> fetchAppointments({String? date}) async {
-    setState(() {
-    });
+    setState(() {});
 
     try {
       final response = await http.get(Uri.parse(API.patientAppointment));
@@ -64,8 +63,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
     } catch (e) {
       _showError(e.toString());
     } finally {
-      setState(() {
-      });
+      setState(() {});
     }
   }
 
@@ -269,33 +267,45 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                             final providerAppointments = getProviderAppointmentsCount();
                                             final providerName = providerAppointments.keys.elementAt(index);
                                             final appointmentCount = providerAppointments[providerName];
-                                            return ListTile(
-                                              title: Row(
-                                                children: [
-                                                  Text(
-                                                    '$providerName',
-                                                    style: const TextStyle(fontSize: 14),
-                                                  ),
-                                                  const Expanded(
-                                                    child: Divider(
-                                                      indent: 20,
-                                                      endIndent: 20,
-                                                      color: Colors.grey,
-                                                      thickness: 1,
-                                                      height: 1,
+                                            return Material(
+                                              color: Colors.transparent,
+                                              child: ListTile(
+                                                title: Row(
+                                                  children: [
+                                                    Text(
+                                                      // ignore: unnecessary_string_interpolations
+                                                      '$providerName',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                      ),
                                                     ),
-                                                  ),
-                                                  Text(
-                                                    '$appointmentCount',
-                                                    style: const TextStyle(fontSize: 14),
-                                                  ),
-                                                ],
+                                                    const Expanded(
+                                                      child: Divider(
+                                                        indent: 20,
+                                                        endIndent: 20,
+                                                        color: Colors.grey,
+                                                        thickness: 1,
+                                                        height: 1,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      '$appointmentCount',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                onTap: () {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        'Tapped on $providerName',
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
                                               ),
-                                              onTap: () {
-                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                  SnackBar(content: Text('Tapped on $providerName')),
-                                                );
-                                              },
                                             );
                                           },
                                         ),
@@ -352,31 +362,34 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                         child: Column(
                                           children: List.generate(
                                             20,
-                                            (index) => ListTile(
-                                              title: Row(
-                                                children: [
-                                                  Text(
-                                                    'Provider Item ${index + 1}',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
+                                            (index) => Material(
+                                              color: Colors.transparent,
+                                              child: ListTile(
+                                                title: Row(
+                                                  children: [
+                                                    Text(
+                                                      'Provider Item ${index + 1}',
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                      ),
                                                     ),
-                                                  ),
-                                                  Expanded(
-                                                    child: Divider(
-                                                      indent: 20,
-                                                      endIndent: 20,
-                                                      color: AppColor.textColorLight,
-                                                      thickness: 1,
-                                                      height: 1,
+                                                    Expanded(
+                                                      child: Divider(
+                                                        indent: 20,
+                                                        endIndent: 20,
+                                                        color: AppColor.textColorLight,
+                                                        thickness: 1,
+                                                        height: 1,
+                                                      ),
                                                     ),
-                                                  ),
-                                                  Text(
-                                                    'provider data',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                    ),
-                                                  )
-                                                ],
+                                                    Text(
+                                                      'provider data',
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                      ),
+                                                    )
+                                                  ],
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -434,31 +447,34 @@ class _HomeDashboardState extends State<HomeDashboard> {
                                         child: Column(
                                           children: List.generate(
                                             20,
-                                            (index) => ListTile(
-                                              title: Row(
-                                                children: [
-                                                  Text(
-                                                    'Provider Item ${index + 1}',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
+                                            (index) => Material(
+                                              color: Colors.transparent,
+                                              child: ListTile(
+                                                title: Row(
+                                                  children: [
+                                                    Text(
+                                                      'Provider Item ${index + 1}',
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                      ),
                                                     ),
-                                                  ),
-                                                  Expanded(
-                                                    child: Divider(
-                                                      indent: 20,
-                                                      endIndent: 20,
-                                                      color: AppColor.textColorLight,
-                                                      thickness: 1,
-                                                      height: 1,
+                                                    Expanded(
+                                                      child: Divider(
+                                                        indent: 20,
+                                                        endIndent: 20,
+                                                        color: AppColor.textColorLight,
+                                                        thickness: 1,
+                                                        height: 1,
+                                                      ),
                                                     ),
-                                                  ),
-                                                  Text(
-                                                    'provider data',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                    ),
-                                                  )
-                                                ],
+                                                    Text(
+                                                      'provider data',
+                                                      style: TextStyle(
+                                                        fontSize: 14,
+                                                      ),
+                                                    )
+                                                  ],
+                                                ),
                                               ),
                                             ),
                                           ),

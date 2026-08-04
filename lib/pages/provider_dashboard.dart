@@ -12,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:like_button/like_button.dart';
 import 'package:web/web.dart' as web;
+import 'package:get/get.dart';
 
 class ProviderDashboard extends StatefulWidget {
   const ProviderDashboard({super.key});
@@ -100,7 +101,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
             headingRowColor: WidgetStateColor.resolveWith((_) => Colors.blueGrey[50]!),
             isHorizontalScrollBarVisible: true,
             isVerticalScrollBarVisible: true,
-            fit: FlexFit.loose,
+            fit: FlexFit.tight,
             onRowsPerPageChanged: (value) {
               _rowsPerPage = value!;
             },
@@ -214,12 +215,17 @@ class CustomDataTableSource extends DataTableSource {
             DataCell(Text(_fullData[index]['last_modified_on'] ?? '')),
             DataCell(
               IconButton(
-                icon: Icon(Icons.open_in_new),
+                icon: const Icon(Icons.open_in_new),
                 onPressed: () {
-                  final appointmentId = _fullData[index]['patient_id'];
-                  web.window.open(
-                    '/episode_activity_statement?id=$appointmentId',
-                    '_blank',
+                  final patientId = _fullData[index]['patient_id'];
+
+                  if (patientId == null) {
+                    debugPrint('No patient ID found');
+                    return;
+                  }
+
+                  Get.toNamed(
+                    '/episode_activity_statement?patient_id=$patientId',
                   );
                 },
               ),

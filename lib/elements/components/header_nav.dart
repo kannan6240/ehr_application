@@ -6,6 +6,10 @@ import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:ehr_application/pages/login_page.dart';
+import 'package:ehr_application/users/user_preferences.dart';
+import 'package:get/get.dart';
 
 const List<String> list = <String>['HEMA', 'HEASC'];
 
@@ -262,7 +266,41 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                           backgroundImage: AssetImage('assets/images/avatar.png'),
                         ),
                         onSelected: (int result) {
-                          // Handle the selected menu item here
+                          if (result == 3) {
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext dialogContext) {
+                                return AlertDialog(
+                                  title: const Text('Log out'),
+                                  content: const Text('Are you sure you want to log out?'),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        Navigator.of(dialogContext).pop();
+                                      },
+                                      child: const Text('Cancel'),
+                                    ),
+                                    FilledButton(
+                                      onPressed: () async {
+                                        // Close confirmation dialog
+                                        Navigator.of(dialogContext).pop();
+
+                                        // Remove saved logged-in user
+                                        await RememberUserPrefs.removeUserInfo();
+
+                                        // Remove ALL previous routes and return to login
+                                        Get.offAll(
+                                          () => const LoginPage(),
+                                          transition: Transition.noTransition,
+                                        );
+                                      },
+                                      child: const Text('Log out'),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          }
                         },
                         itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
                           PopupMenuItem<int>(

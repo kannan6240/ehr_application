@@ -5,6 +5,7 @@ import 'package:iconsax_plus/iconsax_plus.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:ehr_application/api_connection/api_connection.dart';
+import 'package:get/get.dart';
 
 class EpisodeActivityStatement extends StatefulWidget {
   const EpisodeActivityStatement({super.key});
@@ -25,30 +26,69 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
   }
 
   Future<void> _fetchAppointment() async {
-    final id = Uri.base.queryParameters['id'];
+    final patientId = Get.parameters['patient_id'] ?? Uri.base.queryParameters['patient_id'];
 
-    if (id == null) {
+    debugPrint('Patient ID from URL: $patientId');
+
+    if (patientId == null || patientId.isEmpty) {
+      if (!mounted) return;
+
       setState(() {
         isLoading = false;
-        errorMessage = 'No appointment ID found in URL.';
+        errorMessage = 'No patient ID found in URL.';
       });
+
       return;
     }
 
     try {
-      final response = await http.get(Uri.parse('${API.patientAppointment}?id=$id'));
+      final url = Uri.parse(
+        '${API.patientAppointment}?patient_id=$patientId',
+      );
+
+      final response = await http.get(url);
+
+      debugPrint(
+        'Appointment API status: ${response.statusCode}',
+      );
+
+      if (!mounted) return;
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['success']) {
-          setState(() {
-            appointment = data['appointment'];
-            isLoading = false;
-          });
+
+        if (data['success'] == true) {
+          final List<dynamic> appointments = data['appointments'] ?? [];
+
+          // Find the patient matching the patient_id from URL
+          final matchingAppointments = appointments.where(
+            (item) => item['patient_id'].toString() == patientId.toString(),
+          );
+
+          if (matchingAppointments.isNotEmpty) {
+            setState(() {
+              appointment = Map<String, dynamic>.from(
+                matchingAppointments.first,
+              );
+
+              isLoading = false;
+              errorMessage = null;
+            });
+
+            debugPrint(
+              'Selected patient: ${appointment?['patient_first_name']} '
+              '${appointment?['patient_last_name']}',
+            );
+          } else {
+            setState(() {
+              isLoading = false;
+              errorMessage = 'No patient found with ID $patientId.';
+            });
+          }
         } else {
           setState(() {
             isLoading = false;
-            errorMessage = data['message'] ?? 'Appointment not found.';
+            errorMessage = data['message'] ?? 'Unable to load patient information.';
           });
         }
       } else {
@@ -58,9 +98,15 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
         });
       }
     } catch (e) {
+      debugPrint(
+        'Patient fetch error: $e',
+      );
+
+      if (!mounted) return;
+
       setState(() {
         isLoading = false;
-        errorMessage = 'Failed to load appointment: $e';
+        errorMessage = 'Failed to load patient information: $e';
       });
     }
   }
@@ -68,23 +114,41 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
   @override
   Widget build(BuildContext context) {
     if (isLoading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
     if (errorMessage != null) {
-      return Scaffold(body: Center(child: Text(errorMessage!)));
+      return Scaffold(
+        body: Center(
+          child: Text(
+            errorMessage!,
+          ),
+        ),
+      );
     }
 
     return Scaffold(
-      appBar: EASAppBar(appointment: appointment),
-      body: EASbody(appointment: appointment),
+      appBar: EASAppBar(
+        appointment: appointment,
+      ),
+      body: EASbody(
+        appointment: appointment,
+      ),
     );
   }
 }
 
 class EASAppBar extends StatefulWidget implements PreferredSizeWidget {
   final Map<String, dynamic>? appointment;
-  const EASAppBar({super.key, required this.appointment});
+
+  const EASAppBar({
+    super.key,
+    required this.appointment,
+  });
 
   @override
   EASAppBarState createState() => EASAppBarState();
@@ -93,14 +157,18 @@ class EASAppBar extends StatefulWidget implements PreferredSizeWidget {
   Size get preferredSize => Size.fromHeight(AppSize.headerHeight);
 }
 
-//HEADER
+// HEADER
 class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+
+    _tabController = TabController(
+      length: 5,
+      vsync: this,
+    );
   }
 
   @override
@@ -111,9 +179,14 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
 
   @override
   Widget build(BuildContext context) {
-    final patientName = '${widget.appointment?['patient_first_name'] ?? ''} ${widget.appointment?['patient_last_name'] ?? ''}'.trim();
+    final patientName = '${widget.appointment?['patient_first_name'] ?? ''} '
+            '${widget.appointment?['patient_last_name'] ?? ''}'
+        .trim();
+
     final gender = widget.appointment?['patient_gender'] ?? 'N/A';
+
     final dob = widget.appointment?['patient_dob'];
+
     final age = _calculateAge(dob);
 
     return Container(
@@ -121,7 +194,10 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
       height: AppSize.headerHeight,
       color: AppColor.primaryColor,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+        padding: const EdgeInsets.symmetric(
+          vertical: 0,
+          horizontal: 16,
+        ),
         child: Row(
           children: [
             Expanded(
@@ -130,23 +206,25 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
                 children: [
                   IconButton(
                     color: Colors.white,
-                    onPressed: () {},
-                    icon: Icon(
+                    onPressed: () => Get.back(),
+                    icon: const Icon(
                       IconsaxPlusLinear.arrow_left,
                     ),
                   ),
-                  CircleAvatar(
-                    backgroundImage: AssetImage('assets/images/profile-image-10.jpg'),
+                  const CircleAvatar(
+                    backgroundImage: AssetImage(
+                      'assets/images/profile-image-10.jpg',
+                    ),
                   ),
                   Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Transform.translate(
-                        offset: Offset(0, 2),
+                        offset: const Offset(0, 2),
                         child: Text(
                           patientName.isEmpty ? 'N/A' : patientName,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
@@ -156,17 +234,17 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
                         ),
                       ),
                       Transform.translate(
-                        offset: Offset(0, -2),
+                        offset: const Offset(0, -2),
                         child: Text(
                           age != null ? '$gender, $age years' : gender,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 13,
                             color: Colors.white,
                           ),
                         ),
                       ),
                     ],
-                  )
+                  ),
                 ],
               ),
             ),
@@ -177,7 +255,7 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
                 labelColor: Colors.white,
                 unselectedLabelColor: Colors.grey.shade400,
                 dividerHeight: 0,
-                tabs: [
+                tabs: const [
                   Tab(text: 'Case Details'),
                   Tab(text: 'Demographics'),
                   Tab(text: 'Surgery'),
@@ -193,14 +271,24 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
   }
 
   int? _calculateAge(String? dobString) {
-    if (dobString == null) return null;
+    if (dobString == null || dobString.isEmpty) {
+      return null;
+    }
+
     final dob = DateTime.tryParse(dobString);
-    if (dob == null) return null;
+
+    if (dob == null) {
+      return null;
+    }
+
     final now = DateTime.now();
+
     int age = now.year - dob.year;
+
     if (now.month < dob.month || (now.month == dob.month && now.day < dob.day)) {
       age--;
     }
+
     return age;
   }
 }

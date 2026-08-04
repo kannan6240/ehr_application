@@ -48,6 +48,12 @@ class _YourDrsMainState extends State<YourDrsMain> {
           fontFamily: 'Plus Jakarta Sans',
           textTheme: GoogleFonts.dmSansTextTheme(Theme.of(context).textTheme),
         ),
+        getPages: [
+          GetPage(
+            name: '/episode_activity_statement',
+            page: () => const EpisodeActivityStatement(),
+          ),
+        ],
         home: Builder(
           builder: (context) {
             final path = Uri.base.path;

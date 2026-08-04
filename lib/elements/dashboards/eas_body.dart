@@ -29,20 +29,51 @@ class _EASbodyState extends State<EASbody> {
   }
 
   Future<void> _fetchAppointment() async {
-    final id = Get.parameters['patient_id'];
-    if (id == null) {
-      setState(() => isLoading = false);
+    final patientId = Get.parameters['patient_id'];
+
+    if (patientId == null || patientId.isEmpty) {
+      debugPrint('No patient ID found in URL');
+
+      setState(() {
+        isLoading = false;
+      });
+
       return;
     }
-    final response = await http.get(Uri.parse('${API.patientAppointment}?id=$id'));
+
+    debugPrint('Patient ID: $patientId');
+
+    final response = await http.get(
+      Uri.parse(
+        '${API.patientAppointment}?patient_id=$patientId',
+      ),
+    );
+
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body);
-      if (data['success']) {
+
+      if (data['success'] == true) {
         setState(() {
           appointment = data['appointment'];
           isLoading = false;
         });
+      } else {
+        debugPrint(
+          'API Error: ${data['message']}',
+        );
+
+        setState(() {
+          isLoading = false;
+        });
       }
+    } else {
+      debugPrint(
+        'HTTP Error: ${response.statusCode}',
+      );
+
+      setState(() {
+        isLoading = false;
+      });
     }
   }
 
@@ -66,8 +97,7 @@ class _EASbodyState extends State<EASbody> {
                   AnimatedContainer(
                     duration: Duration(milliseconds: 300),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       child: Row(
                         spacing: 12,
                         children: [
@@ -86,42 +116,32 @@ class _EASbodyState extends State<EASbody> {
                                 ),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 16),
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                                 child: Row(
                                   spacing: AppSpacing.twelve,
                                   mainAxisSize: MainAxisSize.max,
                                   children: [
                                     Container(
                                       clipBehavior: Clip.antiAlias,
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.all(
-                                              Radius.circular(5))),
+                                      decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
                                       width: 3,
                                       height: 100,
-                                      child: ColoredBox(
-                                          color: AppColor.brandColor),
+                                      child: ColoredBox(color: AppColor.brandColor),
                                     ),
                                     Column(
                                       spacing: 8,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Contact Info',
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600),
+                                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                                         ),
                                         Column(
                                           spacing: 4,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               mainAxisSize: MainAxisSize.max,
                                               children: [
                                                 Row(
@@ -146,23 +166,18 @@ class _EASbodyState extends State<EASbody> {
                                                 ),
                                                 IconButton(
                                                   style: ButtonStyle(
-                                                    visualDensity:
-                                                        VisualDensity(
+                                                    visualDensity: VisualDensity(
                                                       horizontal: -4,
                                                       vertical: -4,
                                                     ),
-                                                    side:
-                                                        WidgetStatePropertyAll(
+                                                    side: WidgetStatePropertyAll(
                                                       BorderSide(
-                                                        color: AppColor
-                                                            .primaryColor
-                                                            .withAlpha(64),
+                                                        color: AppColor.primaryColor.withAlpha(64),
                                                         width: 1,
                                                       ),
                                                     ),
                                                     //padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4, vertical: 0)),
-                                                    foregroundColor:
-                                                        WidgetStatePropertyAll(
+                                                    foregroundColor: WidgetStatePropertyAll(
                                                       AppColor.primaryColor,
                                                     ),
                                                   ),
@@ -217,8 +232,7 @@ class _EASbodyState extends State<EASbody> {
                                 ),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 16),
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                                 child: Row(
                                   spacing: AppSpacing.twelve,
                                   mainAxisSize: MainAxisSize.min,
@@ -227,31 +241,24 @@ class _EASbodyState extends State<EASbody> {
                                       children: [
                                         Container(
                                           clipBehavior: Clip.antiAlias,
-                                          decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.all(
-                                                  Radius.circular(5))),
+                                          decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
                                           width: 3,
                                           height: 100,
-                                          child: ColoredBox(
-                                              color: AppColor.brandColor),
+                                          child: ColoredBox(color: AppColor.brandColor),
                                         )
                                       ],
                                     ),
                                     Column(
                                       spacing: 8,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Case Info',
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600),
+                                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                                         ),
                                         Column(
                                           spacing: 4,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               'NY Workers’ Compensation',
@@ -269,10 +276,8 @@ class _EASbodyState extends State<EASbody> {
                                                   TextSpan(
                                                     text: 'Y2401098.1',
                                                     style: TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color:
-                                                          AppColor.primaryColor,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: AppColor.primaryColor,
                                                     ),
                                                   ),
                                                 ],
@@ -288,10 +293,8 @@ class _EASbodyState extends State<EASbody> {
                                                   TextSpan(
                                                     text: '10/17/2023',
                                                     style: TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color:
-                                                          AppColor.primaryColor,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: AppColor.primaryColor,
                                                     ),
                                                   ),
                                                 ],
@@ -322,8 +325,7 @@ class _EASbodyState extends State<EASbody> {
                                 ),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 16),
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                                 child: Row(
                                   spacing: AppSpacing.twelve,
                                   mainAxisSize: MainAxisSize.min,
@@ -332,47 +334,32 @@ class _EASbodyState extends State<EASbody> {
                                       children: [
                                         Container(
                                           clipBehavior: Clip.antiAlias,
-                                          decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.all(
-                                                  Radius.circular(5))),
+                                          decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
                                           width: 3,
                                           height: 100,
-                                          child: ColoredBox(
-                                              color: AppColor.brandColor),
+                                          child: ColoredBox(color: AppColor.brandColor),
                                         )
                                       ],
                                     ),
                                     Column(
                                       spacing: 8,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Insurance Info',
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600,
-                                              overflow: TextOverflow.ellipsis),
+                                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, overflow: TextOverflow.ellipsis),
                                         ),
                                         Column(
                                           spacing: 4,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Row(
                                               spacing: 8,
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text(
                                                   'Employers Assurance',
-                                                  style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: AppColor
-                                                          .textColorDark,
-                                                      overflow: TextOverflow
-                                                          .ellipsis),
+                                                  style: TextStyle(fontSize: 14, color: AppColor.textColorDark, overflow: TextOverflow.ellipsis),
                                                 ),
                                               ],
                                             ),
@@ -389,13 +376,7 @@ class _EASbodyState extends State<EASbody> {
                                                       TextSpan(
                                                         text: '2024017494',
                                                         style: TextStyle(
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                            color: AppColor
-                                                                .primaryColor,
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis),
+                                                            fontWeight: FontWeight.w600, color: AppColor.primaryColor, overflow: TextOverflow.ellipsis),
                                                       ),
                                                     ],
                                                   ),
@@ -415,12 +396,9 @@ class _EASbodyState extends State<EASbody> {
                                                       TextSpan(
                                                         text: '23000505',
                                                         style: TextStyle(
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          color: AppColor
-                                                              .primaryColor,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
+                                                          fontWeight: FontWeight.w600,
+                                                          color: AppColor.primaryColor,
+                                                          overflow: TextOverflow.ellipsis,
                                                         ),
                                                       ),
                                                     ],
@@ -453,8 +431,7 @@ class _EASbodyState extends State<EASbody> {
                                 ),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 16),
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                                 child: Row(
                                   spacing: AppSpacing.twelve,
                                   mainAxisSize: MainAxisSize.min,
@@ -463,31 +440,24 @@ class _EASbodyState extends State<EASbody> {
                                       children: [
                                         Container(
                                           clipBehavior: Clip.antiAlias,
-                                          decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.all(
-                                                  Radius.circular(5))),
+                                          decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
                                           width: 3,
                                           height: 100,
-                                          child: ColoredBox(
-                                              color: AppColor.brandColor),
+                                          child: ColoredBox(color: AppColor.brandColor),
                                         )
                                       ],
                                     ),
                                     Column(
                                       spacing: 8,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Adjuster Info',
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600),
+                                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                                         ),
                                         Column(
                                           spacing: 4,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Row(
                                               spacing: 8,
@@ -559,8 +529,7 @@ class _EASbodyState extends State<EASbody> {
                                 ),
                               ),
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 16),
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                                 child: Row(
                                   spacing: AppSpacing.twelve,
                                   mainAxisSize: MainAxisSize.min,
@@ -569,31 +538,24 @@ class _EASbodyState extends State<EASbody> {
                                       children: [
                                         Container(
                                           clipBehavior: Clip.antiAlias,
-                                          decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.all(
-                                                  Radius.circular(5))),
+                                          decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
                                           width: 3,
                                           height: 100,
-                                          child: ColoredBox(
-                                              color: AppColor.brandColor),
+                                          child: ColoredBox(color: AppColor.brandColor),
                                         )
                                       ],
                                     ),
                                     Column(
                                       spacing: 8,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Attorney Info',
-                                          style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w600),
+                                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                                         ),
                                         Column(
                                           spacing: 4,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Row(
                                               spacing: 8,
@@ -665,28 +627,22 @@ class _EASbodyState extends State<EASbody> {
                       curve: Curves.easeOutQuad,
                       duration: Duration(milliseconds: 300),
                       color: AppColor.uiLightGrey,
-                      width: isSidebarExpanded
-                          ? AppSize.sidebarWidth(context)
-                          : 60,
+                      width: isSidebarExpanded ? AppSize.sidebarWidth(context) : 60,
                       height: AppSize.bodyHeightMinusHeader(context),
                     ),
                     Positioned(
                       left: -8,
                       top: 8,
                       child: IconButton.outlined(
-                        constraints:
-                            BoxConstraints(maxHeight: 32, maxWidth: 32),
+                        constraints: BoxConstraints(maxHeight: 32, maxWidth: 32),
                         padding: EdgeInsets.all(4),
                         style: ButtonStyle(
-                          side: WidgetStatePropertyAll(
-                              BorderSide(color: Colors.grey)),
+                          side: WidgetStatePropertyAll(BorderSide(color: Colors.grey)),
                           backgroundColor: WidgetStatePropertyAll(Colors.white),
                         ),
                         onPressed: toggleSidebar,
                         icon: Icon(
-                          isSidebarExpanded
-                              ? IconsaxPlusLinear.arrow_right_3
-                              : IconsaxPlusLinear.arrow_left_1,
+                          isSidebarExpanded ? IconsaxPlusLinear.arrow_right_3 : IconsaxPlusLinear.arrow_left_1,
                           size: 18,
                         ),
                       ),
