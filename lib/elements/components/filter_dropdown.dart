@@ -6,12 +6,18 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:popover/popover.dart';
 
 class FilterDropdownButton extends StatelessWidget {
-  final String label; // Button label
-  final Widget icon; // Icon for the button
-  final List<String> dropdownItems; // Items for the dropdown
-  final String dropdownTitle; // Dropdown title
-  final Function(String?) onItemSelected; // Callback when item selected
-  final Function(Widget) onApply; // Action to navigate on Apply
+  final String label;
+  final Widget icon;
+  final List<String> dropdownItems;
+  final String dropdownTitle;
+
+  final Function(
+    String? provider,
+    String? location,
+    String? favorite,
+  ) onApply;
+
+  final VoidCallback onClear;
 
   const FilterDropdownButton({
     super.key,
@@ -19,8 +25,8 @@ class FilterDropdownButton extends StatelessWidget {
     required this.icon,
     required this.dropdownItems,
     required this.dropdownTitle,
-    required this.onItemSelected,
     required this.onApply,
+    required this.onClear,
   });
 
   @override
@@ -34,20 +40,22 @@ class FilterDropdownButton extends StatelessWidget {
         context: context,
         bodyBuilder: (context) => FilterDropdown(
           title: dropdownTitle,
-          onChanged: onItemSelected,
           onApply: onApply,
+          onClear: onClear,
         ),
         direction: PopoverDirection.bottom,
         width: 900,
         height: 243,
         transition: PopoverTransition.scale,
-        transitionDuration: Duration(milliseconds: 150),
+        transitionDuration: const Duration(
+          milliseconds: 150,
+        ),
         backgroundColor: Colors.white,
         arrowHeight: 8,
         arrowWidth: 16,
         radius: 20,
         barrierColor: Colors.black45,
-        shadow: [
+        shadow: const [
           BoxShadow(
             color: Colors.black26,
             blurRadius: 50,
@@ -61,25 +69,30 @@ class FilterDropdownButton extends StatelessWidget {
 }
 
 class FilterDropdown extends StatefulWidget {
-  final String title; // Dropdown title
-  final String? initialValue; // Default value
-  final Function(String?) onChanged; // Callback when item is selected
-  final Function(Widget)? onApply; // Action when 'Apply' is clicked
+  final String title;
+
+  final Function(
+    String? provider,
+    String? location,
+    String? favorite,
+  ) onApply;
+
+  final VoidCallback onClear;
 
   const FilterDropdown({
     super.key,
     required this.title,
-    required this.onChanged,
-    this.initialValue,
-    this.onApply,
+    required this.onApply,
+    required this.onClear,
   });
 
   @override
-  State<FilterDropdown> createState() => _FilterDropdownState();
+  State<FilterDropdown> createState() =>
+      _FilterDropdownState();
 }
 
-class _FilterDropdownState extends State<FilterDropdown> {
-  String? _selectedItem;
+class _FilterDropdownState
+    extends State<FilterDropdown> {
   String? _selectedProviderType;
   String? _selectedLocationType;
   String? _selectedFavoriteType;
@@ -109,10 +122,27 @@ class _FilterDropdownState extends State<FilterDropdown> {
     'HEMA Astoria',
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    _selectedItem = widget.initialValue;
+  void _clearFilters() {
+    setState(() {
+      _selectedProviderType = null;
+      _selectedLocationType = null;
+      _selectedFavoriteType = null;
+      isDefaultChecked = false;
+    });
+
+    widget.onClear();
+
+    Navigator.pop(context);
+  }
+
+  void _applyFilters() {
+    widget.onApply(
+      _selectedProviderType,
+      _selectedLocationType,
+      _selectedFavoriteType,
+    );
+
+    Navigator.pop(context);
   }
 
   @override
@@ -122,11 +152,13 @@ class _FilterDropdownState extends State<FilterDropdown> {
       child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment:
+              CrossAxisAlignment.start,
           children: [
             SectionDivider(
               sectionTitle: widget.title,
             ),
+
             Row(
               children: [
                 Expanded(
@@ -134,169 +166,216 @@ class _FilterDropdownState extends State<FilterDropdown> {
                     items: providerOptions,
                     hintText: 'Provider',
                     onChanged: (value) {
-                      setState(
-                        () {
-                          _selectedProviderType = value;
-                          widget.onChanged(_selectedProviderType);
-                        },
-                      );
+                      setState(() {
+                        _selectedProviderType =
+                            value;
+                      });
                     },
                   ),
                 ),
-                SizedBox(
+
+                const SizedBox(
                   width: 20,
                 ),
+
                 Expanded(
                   child: CustomDropdownWidget(
                     items: locationOptions,
                     hintText: 'Location',
                     onChanged: (value) {
-                      setState(
-                        () {
-                          _selectedLocationType = value;
-                          widget.onChanged(_selectedLocationType);
-                          
-                        },
-                      );
+                      setState(() {
+                        _selectedLocationType =
+                            value;
+                      });
                     },
                   ),
                 ),
-                SizedBox(
-                  width: 20,
-                ),
-                /* Expanded(
-                  child: DatePickerField(
-                    labelText: 'Date Range',
-                    firstDate: DateTime(1900),
-                    lastDate: DateTime.now(),
-                  ),
-                ) */
               ],
             ),
-            SizedBox(height: 20),
+
+            const SizedBox(
+              height: 20,
+            ),
+
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment:
+                  MainAxisAlignment.spaceBetween,
+              crossAxisAlignment:
+                  CrossAxisAlignment.end,
               children: [
                 Expanded(
                   child: Column(
                     children: [
                       CustomDropdownWidget(
                         items: favoriteOptions,
-                        hintText: 'Favorite Filter',
+                        hintText:
+                            'Favorite Filter',
                         onChanged: (value) {
-                          setState(
-                            () {
-                              _selectedFavoriteType = value;
-                              widget.onChanged(_selectedFavoriteType);
-                            },
-                          );
+                          setState(() {
+                            _selectedFavoriteType =
+                                value;
+                          });
                         },
                       ),
+
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        mainAxisAlignment:
+                            MainAxisAlignment
+                                .spaceBetween,
                         children: [
                           SizedBox(
                             child: Row(
                               children: [
                                 Checkbox(
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(6)),
+                                  shape:
+                                      RoundedRectangleBorder(
+                                    borderRadius:
+                                        BorderRadius
+                                            .circular(
+                                      6,
+                                    ),
+                                  ),
                                   side: BorderSide(
-                                      color: AppColor.tertiaryColor,
-                                      width: 2,
-                                      style: BorderStyle.solid),
-                                  value: isDefaultChecked,
-                                  onChanged: (bool? value) {
+                                    color: AppColor
+                                        .tertiaryColor,
+                                    width: 2,
+                                    style:
+                                        BorderStyle
+                                            .solid,
+                                  ),
+                                  value:
+                                      isDefaultChecked,
+                                  onChanged:
+                                      (bool? value) {
                                     setState(() {
-                                      isDefaultChecked = value!;
+                                      isDefaultChecked =
+                                          value ??
+                                              false;
                                     });
                                   },
                                 ),
-                                SizedBox(
+
+                                const SizedBox(
                                   width: 4,
                                 ),
-                                Text('Default Filter')
+
+                                const Text(
+                                  'Default Filter',
+                                ),
                               ],
                             ),
                           ),
+
                           Row(
                             children: [
                               IconButton(
                                 onPressed: () {},
-                                icon: SvgPicture.asset(
+                                icon:
+                                    SvgPicture.asset(
                                   'assets/icons/save.svg',
                                   width: 18,
                                   height: 18,
-                                  colorFilter: ColorFilter.mode(
-                                      Colors.black, BlendMode.srcIn),
+                                  colorFilter:
+                                      const ColorFilter
+                                          .mode(
+                                    Colors.black,
+                                    BlendMode.srcIn,
+                                  ),
                                 ),
                               ),
-                              SizedBox(
+
+                              const SizedBox(
                                 width: 8,
                               ),
+
                               IconButton(
-                                color: Colors.redAccent,
+                                color:
+                                    Colors.redAccent,
                                 onPressed: () {},
-                                icon: SvgPicture.asset(
+                                icon:
+                                    SvgPicture.asset(
                                   'assets/icons/delete.svg',
                                   width: 18,
                                   height: 18,
-                                  colorFilter: ColorFilter.mode(
-                                      Colors.red.shade300, BlendMode.srcIn),
+                                  colorFilter:
+                                      ColorFilter.mode(
+                                    Colors
+                                        .red.shade300,
+                                    BlendMode.srcIn,
+                                  ),
                                 ),
                               ),
                             ],
-                          )
+                          ),
                         ],
                       ),
                     ],
                   ),
                 ),
-                SizedBox(
+
+                const SizedBox(
                   width: 20,
                 ),
+
                 Expanded(
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
+                    mainAxisAlignment:
+                        MainAxisAlignment.end,
                     children: [
                       GestureDetector(
-                        onTap: () => Navigator.pop(context),
+                        onTap: _clearFilters,
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          padding:
+                              const EdgeInsets
+                                  .symmetric(
+                            vertical: 10,
+                          ),
                           child: Container(
-                            // optional
-                            padding: const EdgeInsets.only(bottom: 1.0),
-                            decoration: BoxDecoration(
-                                border: Border(
-                                    bottom: BorderSide(
-                                        width: 1.0, color: Colors.black87))),
-                            child: Text('Clear'),
+                            padding:
+                                const EdgeInsets
+                                    .only(
+                              bottom: 1,
+                            ),
+                            decoration:
+                                const BoxDecoration(
+                              border: Border(
+                                bottom:
+                                    BorderSide(
+                                  width: 1,
+                                  color:
+                                      Colors.black87,
+                                ),
+                              ),
+                            ),
+                            child: const Text(
+                              'Clear',
+                            ),
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(
+
+                const SizedBox(
                   width: 20,
                 ),
+
                 Expanded(
                   child: FilledButton(
-                    style: ButtonStyle(
-                        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(
-                            horizontal: 32, vertical: 20))),
-                    onPressed: () {
-                      if (widget.onApply != null) {
-                        widget.onApply!(
-                          SizedBox(
-                            height: 30,
-                            child: Text('Selected: $_selectedItem'),
-                          ),
-                        );
-                      }
-                    },
-                    child: Text('Apply Filter'),
+                    style: const ButtonStyle(
+                      padding:
+                          WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 20,
+                        ),
+                      ),
+                    ),
+                    onPressed: _applyFilters,
+                    child: const Text(
+                      'Apply Filter',
+                    ),
                   ),
                 ),
               ],

@@ -28,6 +28,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   late CustomDataTableSource _dataSource;
   int? _sortColumnIndex;
   bool _sortAscending = true;
+  List<Map<String, dynamic>> _allAppointments = [];
 
   @override
   void initState() {
@@ -38,28 +39,54 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
 
   Future<void> _fetchData() async {
     try {
-      final response = await http.get(Uri.parse(API.patientAppointment));
-      //debugPrint('Response status: ${response.statusCode}');
-      //debugPrint('Response body: ${response.body}');
+      final response = await http.get(
+        Uri.parse(API.patientAppointment),
+      );
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        if (data['success']) {
+
+        if (data['success'] == true) {
           final List<dynamic> appointments = data['appointments'];
-          final List<Map<String, dynamic>> appointmentsList =
-              List<Map<String, dynamic>>.from(appointments.map((appointment) => Map<String, dynamic>.from(appointment)));
+
+          final List<Map<String, dynamic>> appointmentsList = List<Map<String, dynamic>>.from(
+            appointments.map(
+              (appointment) => Map<String, dynamic>.from(
+                appointment,
+              ),
+            ),
+          );
+
           setState(() {
-            _dataSource = CustomDataTableSource(appointmentsList, _updateSelectedCount, _onRowTap);
+            // Keep untouched copy
+            _allAppointments = List<Map<String, dynamic>>.from(
+              appointmentsList,
+            );
+
+            // Data currently displayed
+            _dataSource = CustomDataTableSource(
+              List<Map<String, dynamic>>.from(
+                appointmentsList,
+              ),
+              _updateSelectedCount,
+              _onRowTap,
+            );
           });
-          //debugPrint('Data fetched successfully');
         } else {
-          debugPrint('Error: ${data['message']}');
+          debugPrint(
+            'Error: ${data['message']}',
+          );
         }
       } else {
-        debugPrint('Failed to fetch data: ${response.statusCode}');
+        debugPrint(
+          'Failed to fetch data: '
+          '${response.statusCode}',
+        );
       }
     } catch (e) {
-      debugPrint('Exception caught: $e');
+      debugPrint(
+        'Exception caught: $e',
+      );
     }
   }
 
@@ -110,6 +137,79 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     });
   }
 
+  void _applyFilters(
+    String? provider,
+    String? location,
+    String? favorite,
+  ) {
+    List<Map<String, dynamic>> filtered = List<Map<String, dynamic>>.from(
+      _allAppointments,
+    );
+
+    // PROVIDER
+    if (provider != null && provider.isNotEmpty) {
+      filtered = filtered.where((row) {
+        final providerName = (row['provider_name'] ?? '').toString().trim().toLowerCase();
+
+        return providerName == provider.trim().toLowerCase();
+      }).toList();
+    }
+
+    // LOCATION
+    if (location != null && location.isNotEmpty) {
+      filtered = filtered.where((row) {
+        final rowLocation = (row['location'] ?? '').toString().trim().toLowerCase();
+
+        return rowLocation == location.trim().toLowerCase();
+      }).toList();
+    }
+
+    /*
+   * Favorite Filter is NOT applied here yet.
+   *
+   * Your Favorite Filter currently contains
+   * saved filter names/locations, rather than
+   * a direct patient_appointments database
+   * column.
+   */
+
+    setState(() {
+      _dataSource = CustomDataTableSource(
+        filtered,
+        _updateSelectedCount,
+        _onRowTap,
+      );
+
+      _selectedRowCount = 0;
+
+      // Reset sort indicator after filtering
+      _sortColumnIndex = null;
+      _sortAscending = true;
+    });
+
+    // Return to first page
+    _paginatorController.goToFirstPage();
+  }
+
+  void _clearFilters() {
+    setState(() {
+      _dataSource = CustomDataTableSource(
+        List<Map<String, dynamic>>.from(
+          _allAppointments,
+        ),
+        _updateSelectedCount,
+        _onRowTap,
+      );
+
+      _selectedRowCount = 0;
+
+      _sortColumnIndex = null;
+      _sortAscending = true;
+    });
+
+    _paginatorController.goToFirstPage();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -117,6 +217,8 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         FilterBar(
           selectedRowCount: _selectedRowCount,
           onClearSelection: _clearSelectedRows,
+          onApplyFilter: _applyFilters,
+          onClearFilter: _clearFilters,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 48),
@@ -575,7 +677,21 @@ class CustomDataTableSource extends DataTableSource {
 class FilterBar extends StatelessWidget {
   final int selectedRowCount;
   final VoidCallback onClearSelection;
-  const FilterBar({super.key, required this.selectedRowCount, required this.onClearSelection});
+  final Function(
+    String? provider,
+    String? location,
+    String? favorite,
+  ) onApplyFilter;
+
+  final VoidCallback onClearFilter;
+
+  const FilterBar({
+    super.key,
+    required this.selectedRowCount,
+    required this.onClearSelection,
+    required this.onApplyFilter,
+    required this.onClearFilter,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -604,11 +720,19 @@ class FilterBar extends StatelessWidget {
                   'Staten Island',
                   'HEMA Astoria',
                 ],
-                onItemSelected: (selectedValue) {
-                  debugPrint('Selected location: $selectedValue');
+                onApply: (
+                  provider,
+                  location,
+                  favorite,
+                ) {
+                  onApplyFilter(
+                    provider,
+                    location,
+                    favorite,
+                  );
                 },
-                onApply: (widget) {
-                  Navigator.pop(context);
+                onClear: () {
+                  onClearFilter();
                 },
               ),
               SizedBox(

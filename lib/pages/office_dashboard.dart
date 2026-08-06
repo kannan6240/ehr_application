@@ -62,19 +62,17 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                 color: AppColor.secondaryColor,
               ),
               Padding(
-                padding: const EdgeInsets.only(
-                    top: 8), //Padding for the top of the Tab Bars
+                padding: const EdgeInsets.only(top: 8), //Padding for the top of the Tab Bars
                 child: SizedBox(
                   width: MediaQuery.of(context).size.width,
-                  height: MediaQuery.of(context).size.height -
-                      AppSize.headerHeight -
-                      8, //Negative Padding to eliminate the overflow.
+                  height: MediaQuery.of(context).size.height - AppSize.headerHeight - 8, //Negative Padding to eliminate the overflow.
                   child: OfficeDBTabs(),
                 ),
               ),
               Padding(
                 padding: EdgeInsets.symmetric(
                   horizontal: 24,
+                  vertical: 4
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -84,8 +82,7 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                       label: 'Filter',
                       icon: SvgPicture.asset(
                         'assets/icons/filter-list.svg',
-                        colorFilter:
-                            ColorFilter.mode(Colors.black, BlendMode.srcIn),
+                        colorFilter: ColorFilter.mode(Colors.black, BlendMode.srcIn),
                         width: 16,
                         height: 16,
                       ),
@@ -97,11 +94,17 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                         'Staten Island',
                         'HEMA Astoria',
                       ],
-                      onItemSelected: (selectedValue) {
-                        debugPrint('Selected location: $selectedValue');
+                      onApply: (
+                        provider,
+                        location,
+                        favorite,
+                      ) {
+                        debugPrint('Provider: $provider');
+                        debugPrint('Location: $location');
+                        debugPrint('Favorite: $favorite');
                       },
-                      onApply: (widget) {
-                        Navigator.pop(context);
+                      onClear: () {
+                        debugPrint('Filter cleared');
                       },
                     ),
                     SizedBox(
@@ -109,22 +112,16 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                     ),
                     SizedBox(
                       width: 171,
-                      height: 48,
                       child: MouseRegion(
                         cursor: SystemMouseCursors.click,
                         child: CustomDropdown(
                           hintText: 'Select Provider',
-                          listItemPadding:
-                              EdgeInsets.symmetric(vertical: 5, horizontal: 12),
-                          expandedHeaderPadding:
-                              EdgeInsets.symmetric(vertical: 5, horizontal: 12),
-                          closedHeaderPadding:
-                              EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                          listItemPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                          expandedHeaderPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                          closedHeaderPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 12),
                           decoration: CustomDropdownDecoration(
-                            closedBorderRadius:
-                                BorderRadius.circular(widget.borderRadius),
-                            expandedBorderRadius:
-                                BorderRadius.circular(widget.borderRadius),
+                            closedBorderRadius: BorderRadius.circular(widget.borderRadius),
+                            expandedBorderRadius: BorderRadius.circular(widget.borderRadius),
                             expandedShadow: [
                               BoxShadow(
                                 color: Colors.black12,

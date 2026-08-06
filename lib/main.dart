@@ -11,10 +11,13 @@ import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+//import 'package:web/web.dart' as web;
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:web/web.dart' as web;
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  usePathUrlStrategy();
   runApp(YourDrsMain());
 }
 
@@ -48,77 +51,191 @@ class _YourDrsMainState extends State<YourDrsMain> {
           fontFamily: 'Plus Jakarta Sans',
           textTheme: GoogleFonts.dmSansTextTheme(Theme.of(context).textTheme),
         ),
+        initialRoute: '/',
         getPages: [
+          GetPage(
+            name: '/',
+            page: () => const AuthGate(),
+          ),
+          GetPage(
+            name: '/login',
+            page: () => LoginPage(),
+          ),
+          GetPage(
+            name: '/dashboard',
+            page: () => const AuthenticatedShell(
+              initialPage: ShellPage.home,
+            ),
+          ),
+          GetPage(
+            name: '/office-dashboard',
+            page: () => const AuthenticatedShell(
+              initialPage: ShellPage.office,
+            ),
+          ),
+          GetPage(
+            name: '/provider-dashboard',
+            page: () => const AuthenticatedShell(
+              initialPage: ShellPage.provider,
+            ),
+          ),
           GetPage(
             name: '/episode_activity_statement',
             page: () => const EpisodeActivityStatement(),
           ),
         ],
-        home: Builder(
-          builder: (context) {
-            final path = Uri.base.path;
-
-            if (path == '/episode_activity_statement') {
-              return const EpisodeActivityStatement();
-            }
-
-            return FutureBuilder(
-              future: RememberUserPrefs.readUserInfo(),
-              builder: (context, dataSnapShot) {
-                if (dataSnapShot.data == null) {
-                  return LoginPage();
-                }
-
-                return const YourDrsScaffold();
-              },
-            );
-          },
+        unknownRoute: GetPage(
+          name: '/not-found',
+          page: () => const AuthGate(),
         ),
-        routes: {
-          '/dashboard': (context) => YourDrsScaffold(),
-          '/office-dashboard': (context) => OfficeDashboard(),
-          '/provider-dashboard': (context) => ProviderDashboard(),
-          '/episode_activity_statement': (context) => EpisodeActivityStatement(),
-        },
       ),
     );
   }
 }
 
+enum ShellPage {
+  home,
+  office,
+  provider,
+}
+
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: RememberUserPrefs.readUserInfo(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+
+        if (snapshot.data == null) {
+          return LoginPage();
+        }
+
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (Get.currentRoute == '/') {
+            Get.offNamed('/dashboard');
+          }
+        });
+
+        return const Scaffold(
+          body: SizedBox.shrink(),
+        );
+      },
+    );
+  }
+}
+
+class AuthenticatedShell extends StatelessWidget {
+  final ShellPage initialPage;
+
+  const AuthenticatedShell({
+    super.key,
+    required this.initialPage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: RememberUserPrefs.readUserInfo(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+
+        if (snapshot.data == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            Get.offAllNamed('/');
+          });
+
+          return const Scaffold(
+            body: SizedBox.shrink(),
+          );
+        }
+
+        // IMPORTANT:
+        // The actual Scaffold + Header lives here.
+        return YourDrsScaffold(
+          initialPage: initialPage,
+        );
+      },
+    );
+  }
+}
+
 class YourDrsScaffold extends StatefulWidget {
-  const YourDrsScaffold({super.key});
+  final ShellPage initialPage;
+
+  const YourDrsScaffold({
+    super.key,
+    this.initialPage = ShellPage.home,
+  });
 
   @override
   State<YourDrsScaffold> createState() => _YourDrsScaffoldState();
 }
 
 class _YourDrsScaffoldState extends State<YourDrsScaffold> {
-  // GlobalKey for ScaffoldState
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
-  // Current page widget
-  Widget currentBody = YourDrsHome(); // Default page
+  late Widget currentBody;
+  late ShellPage currentPage;
 
-  // Method to update the body
-  // Method to update the body and URL
-  void updateBody(Widget newBody) {
-    setState(() {
-      currentBody = newBody;
-    });
+  @override
+  void initState() {
+    super.initState();
 
-    // Update the URL based on the new body
-    if (newBody is OfficeDashboard) {
-      web.window.history.pushState(null, 'Office Dashboard', '/office-dashboard');
-    } else if (newBody is ProviderDashboard) {
-      web.window.history.pushState(null, 'Provider Dashboard', '/provider-dashboard');
-    } else if (newBody is EpisodeActivityStatement) {
-      web.window.history.pushState(null, 'Episode Activity Statement', '/episode_activity_statement');
-    } else {
-      web.window.history.pushState(null, 'Home', '/');
+    currentPage = widget.initialPage;
+    currentBody = _bodyForPage(currentPage);
+  }
+
+  Widget _bodyForPage(ShellPage page) {
+    switch (page) {
+      case ShellPage.office:
+        return const OfficeDashboard();
+
+      case ShellPage.provider:
+        return const ProviderDashboard();
+
+      case ShellPage.home:
+        return const YourDrsHome();
     }
   }
 
-  //CurrentUser rememberCurrentUser = Get.put(CurrentUser());
+  void updateBody(Widget newBody) {
+    String path = '/dashboard';
+    ShellPage page = ShellPage.home;
+
+    if (newBody is ProviderDashboard) {
+      path = '/provider-dashboard';
+      page = ShellPage.provider;
+    } else if (newBody is OfficeDashboard) {
+      path = '/office-dashboard';
+      page = ShellPage.office;
+    }
+
+    setState(() {
+      currentPage = page;
+      currentBody = newBody;
+    });
+
+    web.window.history.pushState(
+      null,
+      '',
+      path,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -128,10 +245,13 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
         mainIndex: 0,
         subIndex: 0,
         scaffoldKey: scaffoldKey,
-        onNavigate: updateBody, // Pass the new body and URL
+        onNavigate: updateBody,
       ),
-      body: currentBody,
-      endDrawer: EndDrawer(),
+      body: Material(
+        color: Colors.transparent,
+        child: currentBody,
+      ),
+      endDrawer: const EndDrawer(),
     );
   }
 }

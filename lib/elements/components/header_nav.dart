@@ -1,6 +1,7 @@
 import 'package:ehr_application/elements/components/main_menu_button.dart';
 import 'package:ehr_application/elements/components/page_header_title.dart';
 import 'package:ehr_application/elements/ui_components/app_state.dart';
+import 'package:ehr_application/elements/components/profile_side_sheet.dart';
 import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
@@ -265,14 +266,37 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                           radius: 16,
                           backgroundImage: AssetImage('assets/images/avatar.png'),
                         ),
-                        onSelected: (int result) {
-                          if (result == 3) {
+                        onSelected: (int result) async {
+                          // PROFILE
+                          if (result == 1) {
+                            final user = await RememberUserPrefs.readUserInfo();
+
+                            if (user == null || !context.mounted) {
+                              return;
+                            }
+
+                            showProfileSideSheet(
+                              context,
+                              userName: user.user_name,
+                              userEmail: user.user_email,
+                            );
+                          }
+
+                          // SETTINGS
+                          else if (result == 2) {
+                            // We'll add Settings later.
+                          }
+
+                          // LOGOUT
+                          else if (result == 3) {
                             showDialog(
                               context: context,
                               builder: (BuildContext dialogContext) {
                                 return AlertDialog(
                                   title: const Text('Log out'),
-                                  content: const Text('Are you sure you want to log out?'),
+                                  content: const Text(
+                                    'Are you sure you want to log out?',
+                                  ),
                                   actions: [
                                     TextButton(
                                       onPressed: () {
@@ -282,16 +306,12 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                                     ),
                                     FilledButton(
                                       onPressed: () async {
-                                        // Close confirmation dialog
                                         Navigator.of(dialogContext).pop();
 
-                                        // Remove saved logged-in user
                                         await RememberUserPrefs.removeUserInfo();
 
-                                        // Remove ALL previous routes and return to login
-                                        Get.offAll(
-                                          () => const LoginPage(),
-                                          transition: Transition.noTransition,
+                                        Get.offAllNamed(
+                                          '/login',
                                         );
                                       },
                                       child: const Text('Log out'),
