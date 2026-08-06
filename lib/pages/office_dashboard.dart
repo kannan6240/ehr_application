@@ -37,6 +37,7 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
   }
 
   final List<String> providerOptions = [
+    'All'
     'Abhishek Kumar',
     'Anson Moise',
     'Thomas Scilaris',

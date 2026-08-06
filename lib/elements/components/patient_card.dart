@@ -5,13 +5,76 @@ import 'package:flutter/material.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 class PatientCard extends StatelessWidget {
+  final String patientName;
+  final String providerName;
+  final String appointmentTime;
+  final String appointmentType;
+
   const PatientCard({
     super.key,
+    this.patientName = '',
+    this.providerName = '',
+    this.appointmentTime = '',
+    this.appointmentType = '',
   });
+
+  // =========================================================
+  // FORMAT APPOINTMENT TIME
+  // Example:
+  // 08:13:00 -> 8:13 AM
+  // 14:30:00 -> 2:30 PM
+  // =========================================================
+
+  String _formatTime(String value) {
+    if (value.trim().isEmpty) {
+      return 'No time';
+    }
+
+    try {
+      final parts = value.split(':');
+
+      if (parts.length < 2) {
+        return value;
+      }
+
+      var hour = int.tryParse(parts[0]) ?? 0;
+      final minute = parts[1];
+
+      final period = hour >= 12 ? 'PM' : 'AM';
+
+      if (hour == 0) {
+        hour = 12;
+      } else if (hour > 12) {
+        hour -= 12;
+      }
+
+      return '$hour:$minute $period';
+    } catch (_) {
+      return value;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    // Safe display values
+    final displayPatientName = patientName.trim().isNotEmpty
+        ? patientName.trim()
+        : 'Unknown Patient';
+
+    final displayProviderName = providerName.trim().isNotEmpty
+        ? providerName.trim()
+        : 'No Provider';
+
+    final displayAppointmentType = appointmentType.trim().isNotEmpty
+        ? appointmentType.trim()
+        : 'N/A';
+
+    final displayAppointmentTime = _formatTime(
+      appointmentTime,
+    );
+
     return Container(
+      width: double.infinity,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         border: Border.all(
@@ -25,156 +88,224 @@ class PatientCard extends StatelessWidget {
           ),
         ),
       ),
-      //height: 142,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
+          // =================================================
+          // CARD INFORMATION
+          // =================================================
+
           Padding(
-            padding: const EdgeInsets.all(12.0),
+            padding: const EdgeInsets.all(12),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // =============================================
+                // APPOINTMENT TYPE + MENU
+                // =============================================
+
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment:
+                      MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment:
+                      CrossAxisAlignment.center,
                   children: [
-                    //FUP Chip
                     AppointmentInfoChip(
                       variant: 'TEL',
                     ),
-                    // 3 Dots Menu
+
                     IconButton(
                       iconSize: 20,
-                      constraints: BoxConstraints(
+                      constraints: const BoxConstraints(
                         maxHeight: 36,
                         maxWidth: 36,
                       ),
+                      padding: EdgeInsets.zero,
                       onPressed: () {},
-                      icon: Icon(Icons.more_vert),
+                      icon: const Icon(
+                        Icons.more_vert,
+                      ),
                     ),
                   ],
                 ),
-                //Patient Name
+
+                const SizedBox(
+                  height: 4,
+                ),
+
+                // =============================================
+                // PATIENT NAME
+                // =============================================
+
+                SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    displayPatientName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(
+                  height: 12,
+                ),
+
+                // =============================================
+                // PROVIDER + APPOINTMENT TIME
+                // =============================================
+
                 Row(
                   children: [
                     Expanded(
                       child: Text(
-                        'Mattson Kenneth',
-                        style: TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.w600),
+                        displayProviderName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                        ),
                       ),
                     ),
-                  ],
-                ),
-                SizedBox(
-                  height: 12,
-                ),
-                // Provider Name and Appointment Time
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
+
+                    const SizedBox(
+                      width: 8,
+                    ),
+
                     Text(
-                      'Jason Baynes',
-                      style: TextStyle(
+                      displayAppointmentTime,
+                      style: const TextStyle(
                         fontSize: 12,
                       ),
                     ),
-                    Text(
-                      '8:13 AM',
-                      style: TextStyle(fontSize: 12),
-                    )
                   ],
                 ),
-                SizedBox(
+
+                const SizedBox(
                   height: 8,
                 ),
               ],
             ),
           ),
+
           Divider(
             color: AppColor.uiLightGrey,
             thickness: 1,
             height: 1,
           ),
-          //Card Action Buttons
+
+          // =================================================
+          // CARD ACTION BUTTONS
+          // =================================================
+
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              // MESSAGE
               Expanded(
                 child: IconButton(
-                  style: ButtonStyle(
+                  style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.zero),
+                        borderRadius:
+                            BorderRadius.all(
+                          Radius.zero,
+                        ),
                       ),
                     ),
                   ),
                   iconSize: 20,
                   onPressed: () {},
-                  splashColor: Colors.blue,
-                  icon: Icon(IconsaxPlusLinear.sms_tracking),
+                  icon: const Icon(
+                    IconsaxPlusLinear.sms_tracking,
+                  ),
                 ),
               ),
+
               Container(
                 width: 1,
                 height: 40,
                 color: AppColor.uiLightGrey,
               ),
+
+              // WEB / PORTAL
               Expanded(
                 child: IconButton(
-                  style: ButtonStyle(
-                    //fixedSize: WidgetStatePropertyAll(Size(64, 40)),
+                  style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.zero),
+                        borderRadius:
+                            BorderRadius.all(
+                          Radius.zero,
+                        ),
                       ),
                     ),
                   ),
                   iconSize: 20,
                   onPressed: () {},
-                  icon: Icon(IconsaxPlusLinear.global),
+                  icon: const Icon(
+                    IconsaxPlusLinear.global,
+                  ),
                 ),
               ),
+
               Container(
                 width: 1,
                 height: 40,
                 color: AppColor.uiLightGrey,
               ),
+
+              // PATIENT INFO
               Expanded(
                 child: IconButton(
-                  style: ButtonStyle(
-                    fixedSize: WidgetStatePropertyAll(Size(64, 40)),
+                  style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.zero),
+                        borderRadius:
+                            BorderRadius.all(
+                          Radius.zero,
+                        ),
                       ),
                     ),
                   ),
                   iconSize: 20,
                   onPressed: () {},
-                  icon: Icon(IconsaxPlusLinear.info_circle),
+                  icon: const Icon(
+                    IconsaxPlusLinear.info_circle,
+                  ),
                 ),
               ),
+
               Container(
                 width: 1,
                 height: 40,
                 color: AppColor.uiLightGrey,
               ),
+
+              // OPEN APPOINTMENT
               Expanded(
                 child: IconButton(
-                  style: ButtonStyle(
-                    fixedSize: WidgetStatePropertyAll(Size(67, 40)),
+                  style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius: BorderRadius.all(Radius.zero),
+                        borderRadius:
+                            BorderRadius.all(
+                          Radius.zero,
+                        ),
                       ),
                     ),
                   ),
                   iconSize: 20,
                   onPressed: () {},
-                  icon: Icon(IconsaxPlusLinear.arrow_right),
+                  icon: const Icon(
+                    IconsaxPlusLinear.arrow_right,
+                  ),
                 ),
               ),
             ],
-          )
+          ),
         ],
       ),
     );
