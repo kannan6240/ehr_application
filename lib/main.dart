@@ -8,6 +8,7 @@ import 'package:ehr_application/pages/office_dashboard.dart';
 import 'package:ehr_application/pages/provider_dashboard.dart';
 import 'package:ehr_application/users/user_preferences.dart';
 import 'package:ehr_application/variables/constants.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -52,6 +53,13 @@ class _YourDrsMainState extends State<YourDrsMain> {
           textTheme: GoogleFonts.dmSansTextTheme(Theme.of(context).textTheme),
         ),
         initialRoute: '/',
+        scrollBehavior: const MaterialScrollBehavior().copyWith(
+          dragDevices: {
+            PointerDeviceKind.touch,
+            PointerDeviceKind.mouse,
+            PointerDeviceKind.trackpad,
+          },
+        ),
         getPages: [
           GetPage(
             name: '/',
