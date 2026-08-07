@@ -11,10 +11,10 @@ class OfficeDBTabs extends StatefulWidget {
   const OfficeDBTabs({super.key});
 
   @override
-  State<OfficeDBTabs> createState() => _OfficeDBTabsState();
+  State<OfficeDBTabs> createState() => OfficeDBTabsState();
 }
 
-class _OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderStateMixin {
+class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderStateMixin {
   late final TabController _controller;
   late TextTheme textTheme;
 
@@ -31,6 +31,7 @@ class _OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSt
 
   late final ScrollController _horizontalScrollController;
   List<KanbanAppointment> appointments = [];
+  List<KanbanAppointment> filteredAppointments = [];
 
   bool isLoadingAppointments = true;
   String? appointmentError;
@@ -153,6 +154,8 @@ class _OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSt
 
       setState(() {
         appointments = loadedAppointments;
+        //filteredAppointments = List.from(loadedAppointments);
+        filterByDate(DateTime.now());
         isLoadingAppointments = false;
         appointmentError = null;
       });
@@ -178,8 +181,26 @@ class _OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSt
     }
   }
 
+  void filterByDate(DateTime date) {
+    final selectedDate = "${date.year.toString().padLeft(4, '0')}-"
+        "${date.month.toString().padLeft(2, '0')}-"
+        "${date.day.toString().padLeft(2, '0')}";
+
+    setState(() {
+      filteredAppointments = appointments.where((appointment) {
+        return appointment.appointmentDate == selectedDate;
+      }).toList();
+    });
+  }
+
+  void clearDateFilter() {
+    setState(() {
+      filteredAppointments = List.from(appointments);
+    });
+  }
+
   Widget _buildKanbanColumn(String status) {
-    final statusAppointments = appointments
+    final statusAppointments = filteredAppointments
         .where(
           (appointment) => appointment.status == status,
         )

@@ -20,6 +20,8 @@ class OfficeDashboard extends StatefulWidget {
 }
 
 class _OfficeDashboardState extends State<OfficeDashboard> {
+  final GlobalKey<OfficeDBTabsState> officeTabsKey =
+    GlobalKey<OfficeDBTabsState>();
   // ignore: unused_field
   String? _selectedProvider;
   final bool _isHovered = false;
@@ -37,7 +39,7 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
   }
 
   final List<String> providerOptions = [
-    'All'
+    'All',
     'Abhishek Kumar',
     'Anson Moise',
     'Thomas Scilaris',
@@ -67,14 +69,13 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                 child: SizedBox(
                   width: MediaQuery.of(context).size.width,
                   height: MediaQuery.of(context).size.height - AppSize.headerHeight - 8, //Negative Padding to eliminate the overflow.
-                  child: OfficeDBTabs(),
+                  child: OfficeDBTabs(
+                    key: officeTabsKey,
+                  ),
                 ),
               ),
               Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 4
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 4),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -181,7 +182,13 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                     DatePickerButton(
                       initialDate: DateTime.now(),
                       onDateChanged: (newDate) {
-                        //print("Selected date: $newDate");
+                        debugPrint(
+                          "Selected Date: $newDate",
+                        );
+
+                        officeTabsKey.currentState?.filterByDate(
+                          newDate,
+                        );
                       },
                     ),
                   ],

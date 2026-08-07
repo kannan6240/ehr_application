@@ -111,7 +111,7 @@ class PatientCard extends StatelessWidget {
                       CrossAxisAlignment.center,
                   children: [
                     AppointmentInfoChip(
-                      variant: 'TEL',
+                      variant: displayAppointmentType,
                     ),
 
                     IconButton(

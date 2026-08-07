@@ -197,7 +197,6 @@ class YourDrsScaffold extends StatefulWidget {
 class _YourDrsScaffoldState extends State<YourDrsScaffold> {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 
-  late Widget currentBody;
   late ShellPage currentPage;
 
   @override
@@ -205,7 +204,6 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
     super.initState();
 
     currentPage = widget.initialPage;
-    currentBody = _bodyForPage(currentPage);
   }
 
   Widget _bodyForPage(ShellPage page) {
@@ -235,7 +233,6 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
 
     setState(() {
       currentPage = page;
-      currentBody = newBody;
     });
 
     web.window.history.pushState(
@@ -257,7 +254,7 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
       ),
       body: Material(
         color: Colors.transparent,
-        child: currentBody,
+        child: _bodyForPage(currentPage),
       ),
       endDrawer: const EndDrawer(),
     );

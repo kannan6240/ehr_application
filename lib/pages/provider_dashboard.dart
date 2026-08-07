@@ -29,6 +29,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   int? _sortColumnIndex;
   bool _sortAscending = true;
   List<Map<String, dynamic>> _allAppointments = [];
+  bool isLoading = true;
 
   @override
   void initState() {
@@ -38,6 +39,10 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   }
 
   Future<void> _fetchData() async {
+    setState(() {
+      isLoading = true;
+    });
+
     try {
       final response = await http.get(
         Uri.parse(API.patientAppointment),
@@ -57,6 +62,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
             ),
           );
 
+          // Success Block
           setState(() {
             // Keep untouched copy
             _allAppointments = List<Map<String, dynamic>>.from(
@@ -71,6 +77,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
               _updateSelectedCount,
               _onRowTap,
             );
+            isLoading = false;
           });
         } else {
           debugPrint(
@@ -78,12 +85,20 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
           );
         }
       } else {
+        setState(() {
+          isLoading = false;
+        });
+
         debugPrint(
           'Failed to fetch data: '
           '${response.statusCode}',
         );
       }
     } catch (e) {
+      setState(() {
+        isLoading = false;
+      });
+
       debugPrint(
         'Exception caught: $e',
       );
@@ -262,6 +277,33 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
             ),
           ),
         ),
+        if (isLoading)
+          Positioned.fill(
+            top: 48,
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.85),
+              child: const Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: CircularProgressIndicator(),
+                    ),
+                    SizedBox(height: 20),
+                    Text(
+                      "Loading appointments...",
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

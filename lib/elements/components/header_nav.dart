@@ -7,8 +7,6 @@ import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ehr_application/pages/login_page.dart';
 import 'package:ehr_application/users/user_preferences.dart';
 import 'package:get/get.dart';
 
