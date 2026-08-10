@@ -8,4 +8,5 @@ class API{
   static const signUp = "$hostConnect/user/signup.php";
   static const login = "$hostConnect/user/login.php";
   static const patientAppointment = "$hostConnect/patients/patient_apt_create.php";
+  static const appointmentsApi = "$hostConnect/appointments/appointments_api.php";
 }
