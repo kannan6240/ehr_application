@@ -30,6 +30,7 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
   bool isDetailsChecked = false;
 
   bool isFavorite = false;
+  DateTime selectedDate = DateTime.now();
 
   // ignore: unused_element
   void _toggleFavorite() {
@@ -186,7 +187,7 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
                           "Selected Date: $newDate",
                         );
 
-                        officeTabsKey.currentState?.filterByDate(
+                        officeTabsKey.currentState?.loadAppointments(
                           newDate,
                         );
                       },

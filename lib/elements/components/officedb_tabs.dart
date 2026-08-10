@@ -31,10 +31,10 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
 
   late final ScrollController _horizontalScrollController;
   List<KanbanAppointment> appointments = [];
-  List<KanbanAppointment> filteredAppointments = [];
 
   bool isLoadingAppointments = true;
   String? appointmentError;
+
 
   @override
   void initState() {
@@ -47,19 +47,26 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
 
     _horizontalScrollController = ScrollController();
 
-    _fetchAppointments();
+    loadAppointments(
+      DateTime.now(),
+    );
   }
 
-  Future<void> _fetchAppointments() async {
+  Future<void> loadAppointments(
+    DateTime selectedDate,
+  ) async {
+  final formattedDate = "${selectedDate.year.toString().padLeft(4, '0')}-"
+      "${selectedDate.month.toString().padLeft(2, '0')}-"
+      "${selectedDate.day.toString().padLeft(2, '0')}";
     try {
       debugPrint('==============================');
       debugPrint('FETCHING APPOINTMENTS');
-      debugPrint('URL: ${API.patientAppointment}');
+      debugPrint('URL: ${API.appointmentsApi}?date=$formattedDate');
       debugPrint('==============================');
 
-      final response = await http.get(
-        Uri.parse(API.patientAppointment),
-      );
+      final response = await http.get(Uri.parse(
+        "${API.appointmentsApi}?date=$formattedDate",
+      ));
 
       debugPrint('STATUS CODE: ${response.statusCode}');
       debugPrint('RAW RESPONSE:');
@@ -155,7 +162,7 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
       setState(() {
         appointments = loadedAppointments;
         //filteredAppointments = List.from(loadedAppointments);
-        filterByDate(DateTime.now());
+        //filterByDate(DateTime.now());
         isLoadingAppointments = false;
         appointmentError = null;
       });
@@ -181,26 +188,8 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
     }
   }
 
-  void filterByDate(DateTime date) {
-    final selectedDate = "${date.year.toString().padLeft(4, '0')}-"
-        "${date.month.toString().padLeft(2, '0')}-"
-        "${date.day.toString().padLeft(2, '0')}";
-
-    setState(() {
-      filteredAppointments = appointments.where((appointment) {
-        return appointment.appointmentDate == selectedDate;
-      }).toList();
-    });
-  }
-
-  void clearDateFilter() {
-    setState(() {
-      filteredAppointments = List.from(appointments);
-    });
-  }
-
   Widget _buildKanbanColumn(String status) {
-    final statusAppointments = filteredAppointments
+    final statusAppointments = appointments
         .where(
           (appointment) => appointment.status == status,
         )
