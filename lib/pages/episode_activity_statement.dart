@@ -1,3 +1,5 @@
+import 'package:ehr_application/elements/components/eas_tabs.dart';
+import 'package:ehr_application/elements/components/officedb_tabs.dart';
 import 'package:ehr_application/elements/dashboards/eas_body.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
@@ -132,12 +134,27 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
     }
 
     return Scaffold(
-      appBar: EASAppBar(
-        appointment: appointment,
+      body: Stack(
+        children: [
+          SizedBox(
+            width: double.infinity,
+            height: AppSize.headerHeight,
+            child: EASAppBar(
+              appointment: appointment,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top:10.0),
+            child: SizedBox(
+              width: double.infinity,
+              child: EasTabs(),
+            ),
+          ),
+        ],
       ),
-      body: EASbody(
+      /* body: EASbody(
         appointment: appointment,
-      ),
+      ), */
     );
   }
 }
@@ -191,78 +208,66 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
 
     return Container(
       width: double.infinity,
-      height: AppSize.headerHeight,
-      color: AppColor.primaryColor,
+      height: double.infinity,
+      color: const Color.fromRGBO(27, 63, 105, 1),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           vertical: 0,
           horizontal: 16,
         ),
-        child: Row(
+        child: Stack(
           children: [
-            Expanded(
-              child: Row(
-                spacing: AppSpacing.eight,
-                children: [
-                  IconButton(
-                    color: Colors.white,
-                    onPressed: () => Get.back(),
-                    icon: const Icon(
-                      IconsaxPlusLinear.arrow_left,
-                    ),
-                  ),
-                  const CircleAvatar(
-                    backgroundImage: AssetImage(
-                      'assets/images/profile-image-10.jpg',
-                    ),
-                  ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    spacing: AppSpacing.eight,
                     children: [
-                      Transform.translate(
-                        offset: const Offset(0, 2),
-                        child: Text(
-                          patientName.isEmpty ? 'N/A' : patientName,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                            letterSpacing: 1,
-                            wordSpacing: 2,
-                          ),
+                      IconButton(
+                        color: Colors.white,
+                        onPressed: () => Get.back(),
+                        icon: const Icon(
+                          IconsaxPlusLinear.arrow_left,
                         ),
                       ),
-                      Transform.translate(
-                        offset: const Offset(0, -2),
-                        child: Text(
-                          age != null ? '$gender, $age years' : gender,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Colors.white,
-                          ),
+                      const CircleAvatar(
+                        backgroundImage: AssetImage(
+                          'assets/images/profile-image-10.jpg',
                         ),
+                      ),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Transform.translate(
+                            offset: const Offset(0, 2),
+                            child: Text(
+                              patientName.isEmpty ? 'N/A' : patientName,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                                letterSpacing: 1,
+                                wordSpacing: 2,
+                              ),
+                            ),
+                          ),
+                          Transform.translate(
+                            offset: const Offset(0, -2),
+                            child: Text(
+                              age != null ? '$gender, $age years' : gender,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: TabBar(
-                controller: _tabController,
-                indicatorColor: Colors.white,
-                labelColor: Colors.white,
-                unselectedLabelColor: Colors.grey.shade400,
-                dividerHeight: 0,
-                tabs: const [
-                  Tab(text: 'Case Details'),
-                  Tab(text: 'Demographics'),
-                  Tab(text: 'Surgery'),
-                  Tab(text: 'Documents'),
-                  Tab(text: 'Case Notes'),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
