@@ -351,6 +351,7 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
           child: Opacity(
             opacity: 0.9,
             child: PatientCard(
+              patientId: appointment.patientId,
               patientName: appointment.patientName,
               providerName: appointment.providerName,
               appointmentTime: appointment.appointmentTime,
@@ -367,6 +368,7 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
       childWhenDragging: Opacity(
         opacity: 0.25,
         child: PatientCard(
+          patientId: appointment.patientId,
           patientName: appointment.patientName,
           providerName: appointment.providerName,
           appointmentTime: appointment.appointmentTime,
@@ -379,6 +381,7 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
       // =========================================
 
       child: PatientCard(
+        patientId: appointment.patientId,
         patientName: appointment.patientName,
         providerName: appointment.providerName,
         appointmentTime: appointment.appointmentTime,

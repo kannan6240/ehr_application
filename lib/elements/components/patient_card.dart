@@ -2,9 +2,12 @@ import 'package:ehr_application/elements/ui_components/appointment_info_chip.dar
 import 'package:ehr_application/variables/constants.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 class PatientCard extends StatelessWidget {
+  final int? patientId;
   final String patientName;
   final String providerName;
   final String appointmentTime;
@@ -12,6 +15,7 @@ class PatientCard extends StatelessWidget {
 
   const PatientCard({
     super.key,
+    this.patientId,
     this.patientName = '',
     this.providerName = '',
     this.appointmentTime = '',
@@ -57,17 +61,11 @@ class PatientCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Safe display values
-    final displayPatientName = patientName.trim().isNotEmpty
-        ? patientName.trim()
-        : 'Unknown Patient';
+    final displayPatientName = patientName.trim().isNotEmpty ? patientName.trim() : 'Unknown Patient';
 
-    final displayProviderName = providerName.trim().isNotEmpty
-        ? providerName.trim()
-        : 'No Provider';
+    final displayProviderName = providerName.trim().isNotEmpty ? providerName.trim() : 'No Provider';
 
-    final displayAppointmentType = appointmentType.trim().isNotEmpty
-        ? appointmentType.trim()
-        : 'N/A';
+    final displayAppointmentType = appointmentType.trim().isNotEmpty ? appointmentType.trim() : 'N/A';
 
     final displayAppointmentTime = _formatTime(
       appointmentTime,
@@ -105,15 +103,12 @@ class PatientCard extends StatelessWidget {
                 // =============================================
 
                 Row(
-                  mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment:
-                      CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     AppointmentInfoChip(
                       variant: displayAppointmentType,
                     ),
-
                     IconButton(
                       iconSize: 20,
                       constraints: const BoxConstraints(
@@ -170,11 +165,9 @@ class PatientCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     const SizedBox(
                       width: 8,
                     ),
-
                     Text(
                       displayAppointmentTime,
                       style: const TextStyle(
@@ -209,8 +202,7 @@ class PatientCard extends StatelessWidget {
                   style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.all(
+                        borderRadius: BorderRadius.all(
                           Radius.zero,
                         ),
                       ),
@@ -236,8 +228,7 @@ class PatientCard extends StatelessWidget {
                   style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.all(
+                        borderRadius: BorderRadius.all(
                           Radius.zero,
                         ),
                       ),
@@ -263,8 +254,7 @@ class PatientCard extends StatelessWidget {
                   style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.all(
+                        borderRadius: BorderRadius.all(
                           Radius.zero,
                         ),
                       ),
@@ -290,15 +280,27 @@ class PatientCard extends StatelessWidget {
                   style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
-                        borderRadius:
-                            BorderRadius.all(
+                        borderRadius: BorderRadius.all(
                           Radius.zero,
                         ),
                       ),
                     ),
                   ),
                   iconSize: 20,
-                  onPressed: () {},
+                  onPressed: () {
+                    if (patientId == null) {
+                      debugPrint('No patient ID available for this appointment.');
+                      return;
+                    }
+
+                    Get.toNamed(
+                      '/episode_activity_statement',
+                      parameters: {
+                        'patient_id': patientId.toString(),
+                        'from': '/office-dashboard',
+                      },
+                    );
+                  },
                   icon: const Icon(
                     IconsaxPlusLinear.arrow_right,
                   ),

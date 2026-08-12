@@ -462,7 +462,7 @@ class _EASbodyState extends State<EASbody> {
                 curve: Curves.easeOutQuad,
                 duration: const Duration(milliseconds: 300),
                 decoration: BoxDecoration(
-                color: AppColor.uiLightGrey,
+                  color: AppColor.uiLightGrey,
                   border: Border(
                     left: BorderSide(
                       color: Colors.grey.shade400,
@@ -473,6 +473,35 @@ class _EASbodyState extends State<EASbody> {
                 width: isSidebarExpanded ? AppSize.sidebarWidth(context) : 60,
                 height: AppSize.bodyHeightMinusHeader(context),
                 margin: const EdgeInsets.only(left: 12),
+                child: Column(
+                  children: [
+                    AnimatedPadding(
+                      duration: Duration(milliseconds: 300),
+                      curve: Curves.easeOutQuad,
+                      padding: isSidebarExpanded ? EdgeInsets.only(top: 20.0) : EdgeInsets.only(top: 72.0),
+                      child: AnimatedRotation(
+                        turns: isSidebarExpanded ? 0 : 0.25,
+                        duration: const Duration(milliseconds: 300),
+                        alignment: Alignment.center,
+                        curve: Curves.easeOutQuad,
+                        child: SizedBox(
+                          width: 120,
+                          child: const Text(
+                            'Appointments',
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.visible,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Positioned(
                 left: -4,

@@ -696,7 +696,11 @@ class CustomDataTableSource extends DataTableSource {
                   }
 
                   Get.toNamed(
-                    '/episode_activity_statement?patient_id=$patientId',
+                    '/episode_activity_statement',
+                    parameters: {
+                      'patient_id': patientId.toString(),
+                      'from': '/provider-dashboard',
+                    },
                   );
                 },
               ),

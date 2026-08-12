@@ -1,6 +1,4 @@
 import 'package:ehr_application/elements/components/eas_tabs.dart';
-import 'package:ehr_application/elements/components/officedb_tabs.dart';
-import 'package:ehr_application/elements/dashboards/eas_body.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -136,18 +134,14 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
     return Scaffold(
       body: Stack(
         children: [
-          SizedBox(
-            width: double.infinity,
+          Positioned(
+            child: EasTabs(),
+          ),
+          Positioned(
+            width: 500,
             height: AppSize.headerHeight,
             child: EASAppBar(
               appointment: appointment,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top:10.0),
-            child: SizedBox(
-              width: double.infinity,
-              child: EasTabs(),
             ),
           ),
         ],
@@ -225,7 +219,11 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
                     children: [
                       IconButton(
                         color: Colors.white,
-                        onPressed: () => Get.back(),
+                        onPressed: () {
+                          final previousPage = Get.parameters['from'] ?? '/provider-dashboard';
+
+                          Get.offNamed(previousPage);
+                        },
                         icon: const Icon(
                           IconsaxPlusLinear.arrow_left,
                         ),
