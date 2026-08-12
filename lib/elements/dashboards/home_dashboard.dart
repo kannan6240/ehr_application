@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ehr_application/api_connection/api_connection.dart';
+import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:ehr_application/elements/ui_components/section_divider.dart';
@@ -95,7 +96,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           // Show a loading indicator while waiting for the data
-          return Center(child: CircularProgressIndicator());
+          return AppLoading();
         } else if (snapshot.hasError) {
           // Handle any errors here
           return Center(child: Text("Error loading user data"));

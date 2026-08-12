@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:awesome_side_sheet/Enums/sheet_position.dart';
 import 'package:awesome_side_sheet/side_sheet.dart';
 import 'package:ehr_application/api_connection/api_connection.dart';
+import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/elements/ui_components/section_divider.dart';
 import 'package:ehr_application/elements/ui_components/custom_datepicker_field.dart';
 import 'package:ehr_application/elements/ui_components/custom_dropdown.dart';
@@ -200,7 +201,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   // Show a loader while waiting
-                  return Center(child: CircularProgressIndicator());
+                  return AppLoading();
                 }
                 // Load the main content after the delay
                 return _buildSideSheetContent();

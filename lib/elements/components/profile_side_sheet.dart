@@ -1,3 +1,4 @@
+import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
@@ -320,9 +321,7 @@ class _ProfileSideSheetState extends State<ProfileSideSheet> {
                                       width: 20,
                                       height: 20,
                                       child:
-                                          CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
+                                          AppLoading(),
                                     )
                                   : const Text(
                                       'Save Changes',

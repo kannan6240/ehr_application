@@ -1,4 +1,5 @@
 import 'package:ehr_application/elements/components/header_nav.dart';
+import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/elements/ui_components/end_drawer.dart';
 import 'package:ehr_application/pages/episode_activity_statement.dart';
@@ -117,9 +118,7 @@ class AuthGate extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
+            body: AppLoading(),
           );
         }
 
@@ -156,9 +155,7 @@ class AuthenticatedShell extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
+            body: AppLoading(),
           );
         }
 

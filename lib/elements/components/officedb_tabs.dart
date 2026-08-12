@@ -1,4 +1,5 @@
 import 'package:ehr_application/elements/components/patient_card.dart';
+import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
 import 'package:flutter/material.dart';
@@ -480,9 +481,7 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
             vertical: 0,
           ),
           child: isLoadingAppointments
-              ? const Center(
-                  child: CircularProgressIndicator(),
-                )
+              ? AppLoading()
               : appointmentError != null
                   ? Center(
                       child: Padding(

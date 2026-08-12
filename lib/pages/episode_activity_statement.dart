@@ -1,4 +1,5 @@
 import 'package:ehr_application/elements/components/eas_tabs.dart';
+import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -116,7 +117,7 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
     if (isLoading) {
       return const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(),
+          child: AppLoading(),
         ),
       );
     }

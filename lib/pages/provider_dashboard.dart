@@ -4,6 +4,7 @@ import 'package:data_table_2/data_table_2.dart';
 import 'package:ehr_application/api_connection/api_connection.dart';
 import 'package:ehr_application/elements/components/filter_dropdown.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
+import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
@@ -283,9 +284,10 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      width: 36,
-                      height: 36,
-                      child: CircularProgressIndicator(),
+                      width: 400,
+                      height: 400,
+                      child: AppLoading(
+                      ),
                     ),
                     SizedBox(height: 20),
                     Text(
