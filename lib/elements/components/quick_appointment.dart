@@ -52,10 +52,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
   String? _selectedProvider;
   String? _selectedReasonOfVisit;
 
-  String _cellIsdCode = '+1 (USA)';
-  String _homeIsdCode = '+1 (USA)';
-  String _workIsdCode = '+1 (USA)';
-
   @override
   void dispose() {
     _patientFirstNameController.dispose();
@@ -93,18 +89,62 @@ class _QuickAppointmentState extends State<QuickAppointment> {
     _selectedAppointmentType = null;
     _selectedProvider = null;
     _selectedReasonOfVisit = null;
-    _cellIsdCode = '+1 (USA)';
-    _homeIsdCode = '+1 (USA)';
-    _workIsdCode = '+1 (USA)';
 
     _formResetCounter.value++;
   }
 
-  String _formatPhoneWithIsd(String isdLabel, String number) {
-    final trimmed = number.trim();
+  String _formatPhoneDigits(String number) {
+    final digits = number.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 10) {
+      return digits.substring(digits.length - 10);
+    }
+    return digits;
+  }
+
+  String _to24HourTime(String displayTime) {
+    final trimmed = displayTime.trim().toUpperCase();
     if (trimmed.isEmpty) return '';
-    final code = isdLabel.split(' ').first;
-    return '$code $trimmed';
+
+    final match = RegExp(r'^(\d{1,2}):(\d{2})\s*(AM|PM)$').firstMatch(trimmed);
+    if (match == null) return displayTime;
+
+    var hour = int.parse(match.group(1)!);
+    final minute = match.group(2)!;
+    final period = match.group(3)!;
+
+    if (period == 'PM' && hour < 12) {
+      hour += 12;
+    } else if (period == 'AM' && hour == 12) {
+      hour = 0;
+    }
+
+    return '${hour.toString().padLeft(2, '0')}:$minute:00';
+  }
+
+  Map<String, dynamic>? _tryDecodeResponseJson(String body) {
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(trimmed);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      final start = trimmed.indexOf('{');
+      final end = trimmed.lastIndexOf('}');
+      if (start != -1 && end > start) {
+        try {
+          final decoded = jsonDecode(trimmed.substring(start, end + 1));
+          if (decoded is Map) return Map<String, dynamic>.from(decoded);
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  String _stripHtmlTags(String raw) {
+    return raw
+        .replaceAll(RegExp(r'<[^>]*>'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
   }
 
   Future<void> _searchExistingPatient() async {
@@ -187,6 +227,28 @@ class _QuickAppointmentState extends State<QuickAppointment> {
       return false;
     }
 
+    if (_dateOfIncidentController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a Date of Incident.')),
+      );
+      return false;
+    }
+
+    if (_appointmentDateController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a Date of Appointment.')),
+      );
+      return false;
+    }
+
+    if (_selectedAppointmentTime == null ||
+        _selectedAppointmentTime!.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please choose an appointment time.')),
+      );
+      return false;
+    }
+
     _isSubmittingNotifier.value = true;
 
     try {
@@ -198,11 +260,11 @@ class _QuickAppointmentState extends State<QuickAppointment> {
           'patient_dob': _dobController.text.trim(),
           'patient_gender': _selectedGender,
           'patient_cell_num':
-              _formatPhoneWithIsd(_cellIsdCode, _patientCellNumController.text),
+              _formatPhoneDigits(_patientCellNumController.text),
           'patient_home_num':
-              _formatPhoneWithIsd(_homeIsdCode, _patientHomeNumController.text),
+              _formatPhoneDigits(_patientHomeNumController.text),
           'patient_work_num':
-              _formatPhoneWithIsd(_workIsdCode, _patientWorkNumController.text),
+              _formatPhoneDigits(_patientWorkNumController.text),
           'patient_email': _patientEmailController.text.trim(),
           'patient_auth': _selectedAuth,
           'case_type': _selectedCaseType ?? '',
@@ -212,7 +274,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
           'provider_name': _selectedProvider ?? '',
           'appointment_date': _appointmentDateController.text.trim(),
           'reason_of_visit': _selectedReasonOfVisit ?? '',
-          'appointment_time': _selectedAppointmentTime ?? '',
+          'appointment_time': _to24HourTime(_selectedAppointmentTime ?? ''),
           'appointment_memo': _appointmentMemoController.text.trim(),
         },
       );
@@ -220,8 +282,21 @@ class _QuickAppointmentState extends State<QuickAppointment> {
       if (!mounted) return false;
 
       if (response.statusCode == 200) {
-        final result = jsonDecode(response.body);
-        if (result is Map && result['success'] == true) {
+        final result = _tryDecodeResponseJson(response.body);
+        if (result == null) {
+          final readableError = _stripHtmlTags(response.body);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                readableError.isEmpty
+                    ? 'Server returned an invalid response.'
+                    : 'Server error: $readableError',
+              ),
+            ),
+          );
+          return false;
+        }
+        if (result['success'] == true) {
           final patientName =
               '${_patientFirstNameController.text.trim()} ${_patientLastNameController.text.trim()}';
           final appointmentDate = _appointmentDateController.text.trim();
@@ -273,7 +348,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
           _clearForm();
           return true;
         } else {
-          final msg = (result is Map ? result['message'] : null)?.toString() ??
+          final msg = result['message']?.toString() ??
               'Failed to create appointment.';
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(msg)),
@@ -298,31 +373,26 @@ class _QuickAppointmentState extends State<QuickAppointment> {
 
   final List<String> caseTypeOptions = [
     'Workers Compensation',
-    'Liability',
-    'Auto Accident',
-    'Group Health',
-    'Surgery',
-    'Other',
+    'Personal Injury',
+    'Private Insurance',
+    'Medicare',
+    'Self Pay',
   ];
 
   final List<String> incidentTypeOptions = [
-    'Accident - Work and Motor Vehicle Related',
-    'Accident - Work Related',
-    'Accident - Motor Vehicle Related',
-    'Personal Injury',
+    'Work Injury',
+    'Motor Vehicle Accident',
     'Slip and Fall',
-    'Assault',
+    'Sports Injury',
     'Other',
   ];
 
   final List<String> appointmentTypeOptions = [
-    'Follow Up Visit',
-    'Wellness Exam',
-    'Initial Evaluation',
-    'Surgery',
-    'System Generated',
-    'Physical Therapy Visit',
-    'In Office Procedure',
+    'NP',
+    'FUP',
+    'IE',
+    'TEL',
+    'WC',
   ];
 
   final List<String> providerOptions = [
@@ -725,9 +795,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       key: ValueKey("cell_$resetCount"),
                       controller: _patientCellNumController,
                       hintText: 'Cell Number',
-                      onChanged: (code) {
-                        if (code != null) _cellIsdCode = code;
-                      },
                     ),
                   ),
                   const SizedBox(width: 20),
@@ -736,9 +803,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       key: ValueKey("home_$resetCount"),
                       controller: _patientHomeNumController,
                       hintText: 'Home Number',
-                      onChanged: (code) {
-                        if (code != null) _homeIsdCode = code;
-                      },
                     ),
                   ),
                   const SizedBox(width: 20),
@@ -747,9 +811,6 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       key: ValueKey("work_$resetCount"),
                       controller: _patientWorkNumController,
                       hintText: 'Work Number',
-                      onChanged: (code) {
-                        if (code != null) _workIsdCode = code;
-                      },
                     ),
                   ),
                 ],
@@ -797,7 +858,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       onSelected: (selected) {
                         _selectedAuth = selected;
                       },
-                      options: const ['Email', 'Phone', 'Text'],
+                      options: const ['Email', 'Phone', 'Work'],
                       initialChoice: 'Phone',
                       title: 'Authorization to Contact Patient on',
                     ),
@@ -835,6 +896,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   Expanded(
                     child: DatePickerField(
                       key: ValueKey("incidentDate_$resetCount"),
+                      requiredField: true,
                       labelText: 'Date of Incident',
                       firstDate: DateTime(1900),
                       lastDate: DateTime.now(),
@@ -874,6 +936,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                   Expanded(
                     child: DatePickerField(
                       key: ValueKey("aptDate_$resetCount"),
+                      requiredField: true,
                       controller: _appointmentDateController,
                       labelText: 'Date of Appointment',
                       firstDate: DateTime(1900),
