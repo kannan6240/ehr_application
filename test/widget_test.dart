@@ -1,5 +1,8 @@
 import 'package:ehr_application/elements/ui_components/appointment_info_chip.dart';
 import 'package:ehr_application/elements/ui_components/checkbox.dart';
+import 'package:ehr_application/elements/ui_components/choice_chips.dart';
+import 'package:ehr_application/elements/ui_components/custom_datepicker_field.dart';
+import 'package:ehr_application/elements/ui_components/custom_dropdown.dart';
 import 'package:ehr_application/users/user_model.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -70,5 +73,55 @@ void main() {
     await tester.tap(find.text('Remember me'));
     await tester.pump();
     expect(checked, isTrue);
+  });
+
+  testWidgets('Required DatePickerField, CustomDropdownWidget, and ChoiceChips show "<Field> is required"',
+      (WidgetTester tester) async {
+    final formKey = GlobalKey<FormState>();
+    final dateController = TextEditingController();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Form(
+            key: formKey,
+            child: Column(
+              children: [
+                DatePickerField(
+                  labelText: 'Date of Incident',
+                  firstDate: DateTime(1900),
+                  lastDate: DateTime(2030),
+                  controller: dateController,
+                  requiredField: true,
+                ),
+                CustomDropdownWidget(
+                  items: const ['A', 'B'],
+                  hintText: 'Case Type',
+                  requiredField: true,
+                  onChanged: (_) {},
+                ),
+                ChoiceChips(
+                  options: const ['10:00 AM', '11:00 AM'],
+                  initialChoice: '',
+                  title: 'Choose the appointment time',
+                  errorLabel: 'Appointment Time',
+                  requiredField: true,
+                  onSelected: (_) {},
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(formKey.currentState!.validate(), isFalse);
+    await tester.pump();
+
+    expect(find.text('Date of Incident is required'), findsOneWidget);
+    expect(find.text('Case Type is required'), findsOneWidget);
+    expect(find.text('Appointment Time is required'), findsOneWidget);
+
+    dateController.dispose();
   });
 }

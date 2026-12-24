@@ -8,6 +8,7 @@ class InternationalCodeDropdown extends StatefulWidget {
   final String hintText;
   final String? initialValue;
   final void Function(String?)? onChanged;
+  final ValueChanged<String>? onNumberChanged;
   final double borderRadius;
   final TextEditingController controller;
 
@@ -16,6 +17,7 @@ class InternationalCodeDropdown extends StatefulWidget {
     required this.hintText,
     this.initialValue,
     this.onChanged,
+    this.onNumberChanged,
     this.borderRadius = 12.0,
     required this.controller,
   });
@@ -136,6 +138,7 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
         Expanded(
           child: TextFormField(
             controller: widget.controller,
+            onChanged: widget.onNumberChanged,
             keyboardType: TextInputType.phone,
             //maxLength: 15,
             autocorrect: false,

@@ -217,34 +217,8 @@ class _QuickAppointmentState extends State<QuickAppointment> {
 
     final isFormValid = _formKey.currentState?.validate() ?? false;
     if (!isFormValid) {
-      return false;
-    }
-
-    if (_dobController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a Date of Birth.')),
-      );
-      return false;
-    }
-
-    if (_dateOfIncidentController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a Date of Incident.')),
-      );
-      return false;
-    }
-
-    if (_appointmentDateController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a Date of Appointment.')),
-      );
-      return false;
-    }
-
-    if (_selectedAppointmentTime == null ||
-        _selectedAppointmentTime!.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please choose an appointment time.')),
+        const SnackBar(content: Text('Please fill in all required fields.')),
       );
       return false;
     }
@@ -608,7 +582,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                               controller: _patientFirstNameController,
                               validator: (val) =>
                                   (val == null || val.trim().isEmpty)
-                                      ? 'Required'
+                                      ? 'First Name is required'
                                       : null,
                               decoration: InputDecoration(
                                 alignLabelWithHint: true,
@@ -664,7 +638,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                               controller: _patientLastNameController,
                               validator: (val) =>
                                   (val == null || val.trim().isEmpty)
-                                      ? 'Required'
+                                      ? 'Last Name is required'
                                       : null,
                               decoration: InputDecoration(
                                 alignLabelWithHint: true,
@@ -801,32 +775,76 @@ class _QuickAppointmentState extends State<QuickAppointment> {
               const SizedBox(height: 60),
               // Patient Contact Details
               const SectionDivider(sectionTitle: 'Patient Contact Details'),
-              Row(
-                children: [
-                  Expanded(
-                    child: InternationalCodeDropdown(
-                      key: ValueKey("cell_$resetCount"),
-                      controller: _patientCellNumController,
-                      hintText: 'Cell Number',
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: InternationalCodeDropdown(
-                      key: ValueKey("home_$resetCount"),
-                      controller: _patientHomeNumController,
-                      hintText: 'Home Number',
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Expanded(
-                    child: InternationalCodeDropdown(
-                      key: ValueKey("work_$resetCount"),
-                      controller: _patientWorkNumController,
-                      hintText: 'Work Number',
-                    ),
-                  ),
-                ],
+              FormField<String>(
+                key: ValueKey("phones_$resetCount"),
+                initialValue: '',
+                validator: (_) {
+                  final hasPhone =
+                      _formatPhoneDigits(_patientCellNumController.text)
+                              .isNotEmpty ||
+                          _formatPhoneDigits(_patientHomeNumController.text)
+                              .isNotEmpty ||
+                          _formatPhoneDigits(_patientWorkNumController.text)
+                              .isNotEmpty;
+                  if (!hasPhone) {
+                    return 'Phone number (at least 1 of Cell, Home, or Work) is required';
+                  }
+                  return null;
+                },
+                builder: (phoneField) {
+                  void syncPhones(String _) {
+                    phoneField.didChange(
+                      '${_patientCellNumController.text}|${_patientHomeNumController.text}|${_patientWorkNumController.text}',
+                    );
+                  }
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: InternationalCodeDropdown(
+                              key: ValueKey("cell_$resetCount"),
+                              controller: _patientCellNumController,
+                              onNumberChanged: syncPhones,
+                              hintText: 'Cell Number',
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: InternationalCodeDropdown(
+                              key: ValueKey("home_$resetCount"),
+                              controller: _patientHomeNumController,
+                              onNumberChanged: syncPhones,
+                              hintText: 'Home Number',
+                            ),
+                          ),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: InternationalCodeDropdown(
+                              key: ValueKey("work_$resetCount"),
+                              controller: _patientWorkNumController,
+                              onNumberChanged: syncPhones,
+                              hintText: 'Work Number',
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (phoneField.hasError && phoneField.errorText != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 16, top: 8),
+                          child: Text(
+                            phoneField.errorText!,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.error,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: 20),
               Row(
@@ -837,6 +855,17 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                     child: TextFormField(
                       controller: _patientEmailController,
                       keyboardType: TextInputType.emailAddress,
+                      validator: (val) {
+                        final email = val?.trim() ?? '';
+                        if (email.isEmpty) {
+                          return 'Email ID is required';
+                        }
+                        if (!RegExp(r'^[\w\.\+\-]+@[\w\-]+\.[a-zA-Z]{2,}$')
+                            .hasMatch(email)) {
+                          return 'Please enter a valid Email ID';
+                        }
+                        return null;
+                      },
                       decoration: InputDecoration(
                         alignLabelWithHint: true,
                         contentPadding: const EdgeInsets.only(left: 16),
@@ -852,15 +881,37 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                             color: AppColor.brandColor,
                           ),
                         ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(formBorderRadius),
+                          borderSide: const BorderSide(color: Colors.red),
+                        ),
+                        focusedErrorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(formBorderRadius),
+                          borderSide: const BorderSide(color: Colors.red),
+                        ),
                         fillColor: Colors.grey.shade100,
                         filled: true,
-                        labelText: 'Email ID',
+                        label: RichText(
+                          text: const TextSpan(
+                            text: 'Email ID',
+                            style: TextStyle(
+                              fontFamily: 'DMSans',
+                              color: AppColor.textColorDark,
+                              fontSize: 14,
+                            ),
+                            children: [
+                              TextSpan(
+                                text: ' *',
+                                style: TextStyle(color: Colors.red),
+                              ),
+                            ],
+                          ),
+                        ),
                         hintText: 'name@email.com',
                         hintStyle: const TextStyle(
                           color: AppColor.textColorLight,
                           fontSize: 14,
                         ),
-                        labelStyle: const TextStyle(fontSize: 14),
                       ),
                     ),
                   ),
@@ -883,12 +934,14 @@ class _QuickAppointmentState extends State<QuickAppointment> {
               const SectionDivider(sectionTitle: 'Case Details'),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: CustomDropdownWidget(
                       key: ValueKey("caseType_$resetCount"),
                       items: caseTypeOptions,
                       hintText: 'Case Type',
+                      requiredField: true,
                       onChanged: (value) {
                         _selectedCaseType = value;
                       },
@@ -900,6 +953,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       key: ValueKey("incidentType_$resetCount"),
                       items: incidentTypeOptions,
                       hintText: 'Incident Type',
+                      requiredField: true,
                       onChanged: (value) {
                         _selectedIncidentType = value;
                       },
@@ -923,12 +977,14 @@ class _QuickAppointmentState extends State<QuickAppointment> {
               const SectionDivider(sectionTitle: 'Book Appointment'),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: CustomDropdownWidget(
                       key: ValueKey("aptType_$resetCount"),
                       items: appointmentTypeOptions,
                       hintText: 'Appointment Type',
+                      requiredField: true,
                       onChanged: (value) {
                         _selectedAppointmentType = value;
                       },
@@ -940,6 +996,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       key: ValueKey("provider_$resetCount"),
                       items: providerOptions,
                       hintText: 'Provider',
+                      requiredField: true,
                       onChanged: (value) {
                         _selectedProvider = value;
                       },
@@ -962,6 +1019,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       key: ValueKey("reason_$resetCount"),
                       items: reasonVisitOptions,
                       hintText: 'Reason of Visit',
+                      requiredField: true,
                       onChanged: (value) {
                         _selectedReasonOfVisit = value;
                       },
@@ -977,6 +1035,8 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                     child: ChoiceChips(
                       key: ValueKey("AppointmentTime_$resetCount"),
                       initialChoice: '',
+                      requiredField: true,
+                      errorLabel: 'Appointment Time',
                       onSelected: (selected) {
                         _selectedAppointmentTime = selected;
                       },

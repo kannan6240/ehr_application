@@ -55,8 +55,9 @@ class DatePickerFieldState extends State<DatePickerField> {
       controller: widget.controller,
       readOnly: false,
       validator: widget.requiredField
-          ? (value) =>
-              (value == null || value.trim().isEmpty) ? 'Required' : null
+          ? (value) => (value == null || value.trim().isEmpty)
+              ? '${widget.labelText} is required'
+              : null
           : null,
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
