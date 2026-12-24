@@ -1,3 +1,5 @@
+import 'package:ehr_application/api_connection/api_connection.dart';
+import 'package:ehr_application/api_connection/appointment_events.dart';
 import 'package:ehr_application/elements/components/patient_card.dart';
 import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/variables/constants.dart';
@@ -7,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:tab_container/tab_container.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:ehr_application/api_connection/api_connection.dart';
 
 class OfficeDBTabs extends StatefulWidget {
   const OfficeDBTabs({super.key});
@@ -38,15 +39,24 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
   String? _locationFilter;
   bool _showProvider = true;
   bool _showDetails = true;
+  DateTime _currentDate = DateTime.now();
+  bool _suppressNextExternalRefresh = false;
 
   @override
   void initState() {
     super.initState();
     _horizontalScrollController = ScrollController();
+    AppointmentEvents.refreshTrigger.addListener(_onAppointmentsChanged);
 
-    loadAppointments(
-      DateTime.now(),
-    );
+    loadAppointments(_currentDate);
+  }
+
+  void _onAppointmentsChanged() {
+    if (_suppressNextExternalRefresh) {
+      _suppressNextExternalRefresh = false;
+      return;
+    }
+    loadAppointments(_currentDate);
   }
 
   void applyFilters({
@@ -101,6 +111,8 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
   Future<void> loadAppointments(
     DateTime selectedDate,
   ) async {
+    _currentDate = selectedDate;
+
     if (mounted) {
       setState(() {
         isLoadingAppointments = true;
@@ -112,14 +124,14 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
         "${selectedDate.month.toString().padLeft(2, '0')}-"
         "${selectedDate.day.toString().padLeft(2, '0')}";
     try {
+      final cacheBuster = DateTime.now().millisecondsSinceEpoch;
+      final url = "${API.patientAppointment}?_t=$cacheBuster";
       debugPrint('==============================');
-      debugPrint('FETCHING APPOINTMENTS');
-      debugPrint('URL: ${API.appointmentsApi}?date=$formattedDate');
+      debugPrint('FETCHING APPOINTMENTS FOR $formattedDate');
+      debugPrint('URL: $url');
       debugPrint('==============================');
 
-      final response = await http.get(Uri.parse(
-        "${API.appointmentsApi}?date=$formattedDate",
-      ));
+      final response = await http.get(Uri.parse(url));
 
       debugPrint('STATUS CODE: ${response.statusCode}');
 
@@ -183,7 +195,8 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
             Map<String, dynamic>.from(item),
           );
 
-          if (appointment.appointmentId > 0) {
+          if (appointment.appointmentId > 0 &&
+              appointment.appointmentDate == formattedDate) {
             loadedAppointments.add(
               appointment,
             );
@@ -216,6 +229,49 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
     }
   }
 
+  Future<void> _moveAppointmentToStatus(
+    KanbanAppointment appointment,
+    String newStatus,
+  ) async {
+    if (appointment.status == newStatus) {
+      return;
+    }
+
+    final oldStatus = appointment.status;
+
+    setState(() {
+      appointment.status = newStatus;
+    });
+
+    debugPrint(
+      'Appointment ${appointment.appointmentId}: '
+      '$oldStatus -> $newStatus',
+    );
+
+    final errorMessage = await _updateAppointmentStatus(
+      appointment.appointmentId,
+      newStatus,
+    );
+
+    if (errorMessage != null) {
+      if (!mounted) return;
+
+      setState(() {
+        appointment.status = oldStatus;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+        ),
+      );
+      return;
+    }
+
+    _suppressNextExternalRefresh = true;
+    AppointmentEvents.notifyChanged();
+  }
+
   Widget _buildKanbanColumn(String status) {
     final statusAppointments = _filteredAppointments
         .where(
@@ -228,45 +284,7 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
         return details.data.status != status;
       },
       onAcceptWithDetails: (details) async {
-        final appointment = details.data;
-
-        if (appointment.status == status) {
-          return;
-        }
-
-        final oldStatus = appointment.status;
-
-        // Move instantly in UI
-        setState(() {
-          appointment.status = status;
-        });
-
-        debugPrint(
-          'Appointment ${appointment.appointmentId}: '
-          '$oldStatus -> $status',
-        );
-
-        final success = await _updateAppointmentStatus(
-          appointment.appointmentId,
-          status,
-        );
-
-        if (!success) {
-          if (!mounted) return;
-
-          // API failed, put it back
-          setState(() {
-            appointment.status = oldStatus;
-          });
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Could not update appointment status.',
-              ),
-            ),
-          );
-        }
+        await _moveAppointmentToStatus(details.data, status);
       },
       builder: (
         context,
@@ -375,6 +393,10 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
       appointmentType: appointment.appointmentType,
       appointmentDate: appointment.appointmentDate,
       caseType: appointment.caseType,
+      currentStatus: appointment.status,
+      availableStatuses: statuses,
+      onMoveToStatus: (newStatus) =>
+          _moveAppointmentToStatus(appointment, newStatus),
       showProvider: _showProvider,
       showDetails: _showDetails,
     );
@@ -401,11 +423,31 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
 
   @override
   void dispose() {
+    AppointmentEvents.refreshTrigger.removeListener(_onAppointmentsChanged);
     _horizontalScrollController.dispose();
     super.dispose();
   }
 
-  Future<bool> _updateAppointmentStatus(
+  Map<String, dynamic>? _tryDecodeJson(String body) {
+    final trimmed = body.trim();
+    if (trimmed.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(trimmed);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      final start = trimmed.indexOf('{');
+      final end = trimmed.lastIndexOf('}');
+      if (start != -1 && end > start) {
+        try {
+          final decoded = jsonDecode(trimmed.substring(start, end + 1));
+          if (decoded is Map) return Map<String, dynamic>.from(decoded);
+        } catch (_) {}
+      }
+    }
+    return null;
+  }
+
+  Future<String?> _updateAppointmentStatus(
     int appointmentId,
     String newStatus,
   ) async {
@@ -420,22 +462,30 @@ class OfficeDBTabsState extends State<OfficeDBTabs> {
       );
 
       debugPrint(
-        'UPDATE STATUS: ${response.body}',
+        'UPDATE STATUS (${response.statusCode}): ${response.body}',
       );
 
       if (response.statusCode != 200) {
-        return false;
+        return 'Failed to update status (HTTP ${response.statusCode}).';
       }
 
-      final data = jsonDecode(response.body);
+      final data = _tryDecodeJson(response.body);
+      if (data == null) {
+        return 'Invalid server response when updating status.';
+      }
 
-      return data['success'] == true;
+      if (data['success'] == true) {
+        return null;
+      }
+
+      return data['message']?.toString() ??
+          'Could not update appointment status.';
     } catch (e) {
       debugPrint(
         'Status update error: $e',
       );
 
-      return false;
+      return 'Could not update appointment status: $e';
     }
   }
 

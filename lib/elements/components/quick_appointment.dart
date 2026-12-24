@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:awesome_side_sheet/Enums/sheet_position.dart';
 import 'package:awesome_side_sheet/side_sheet.dart';
 import 'package:ehr_application/api_connection/api_connection.dart';
+import 'package:ehr_application/api_connection/appointment_events.dart';
 import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/elements/ui_components/section_divider.dart';
 import 'package:ehr_application/elements/ui_components/custom_datepicker_field.dart';
@@ -42,6 +43,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
 
   final ValueNotifier<bool> _isSubmittingNotifier = ValueNotifier<bool>(false);
   final ValueNotifier<int> _formResetCounter = ValueNotifier<int>(0);
+  final ValueNotifier<({String message, bool isError})?> _panelBannerNotifier = ValueNotifier<({String message, bool isError})?>(null);
 
   String _selectedGender = 'Unknown';
   String _selectedAuth = 'Phone';
@@ -66,10 +68,20 @@ class _QuickAppointmentState extends State<QuickAppointment> {
     _appointmentMemoController.dispose();
     _isSubmittingNotifier.dispose();
     _formResetCounter.dispose();
+    _panelBannerNotifier.dispose();
     super.dispose();
   }
 
+  void _showPanelMessage(String message, {bool isError = true}) {
+    _panelBannerNotifier.value = (message: message, isError: isError);
+  }
+
+  void _clearPanelMessage() {
+    _panelBannerNotifier.value = null;
+  }
+
   void _clearForm() {
+    _clearPanelMessage();
     _patientFirstNameController.clear();
     _patientLastNameController.clear();
     _dobController.clear();
@@ -141,22 +153,16 @@ class _QuickAppointmentState extends State<QuickAppointment> {
   }
 
   String _stripHtmlTags(String raw) {
-    return raw
-        .replaceAll(RegExp(r'<[^>]*>'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
+    return raw.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   }
 
   Future<void> _searchExistingPatient() async {
+    _clearPanelMessage();
     final first = _patientFirstNameController.text.trim().toLowerCase();
     final last = _patientLastNameController.text.trim().toLowerCase();
 
     if (first.isEmpty && last.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Enter first or last name to search existing patients.'),
-        ),
-      );
+      _showPanelMessage('Enter first or last name to search existing patients.');
       return;
     }
 
@@ -164,9 +170,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
       final response = await http.get(Uri.parse(API.patientAppointment));
       if (!mounted) return;
       if (response.statusCode != 200) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Search failed (${response.statusCode}).')),
-        );
+        _showPanelMessage('Search failed (${response.statusCode}).');
         return;
       }
 
@@ -177,14 +181,11 @@ class _QuickAppointmentState extends State<QuickAppointment> {
       final match = list.cast<Map>().where((item) {
         final f = (item['patient_first_name'] ?? '').toString().trim().toLowerCase();
         final l = (item['patient_last_name'] ?? '').toString().trim().toLowerCase();
-        return (first.isEmpty || f.contains(first)) &&
-            (last.isEmpty || l.contains(last));
+        return (first.isEmpty || f.contains(first)) && (last.isEmpty || l.contains(last));
       }).toList();
 
       if (match.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No matching patient record found.')),
-        );
+        _showPanelMessage('No matching patient record found.');
         return;
       }
 
@@ -197,29 +198,23 @@ class _QuickAppointmentState extends State<QuickAppointment> {
       _patientWorkNumController.text = (p['patient_work_num'] ?? '').toString();
       _patientEmailController.text = (p['patient_email'] ?? '').toString();
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Loaded patient ${_patientFirstNameController.text} ${_patientLastNameController.text}.',
-          ),
-        ),
+      _showPanelMessage(
+        'Loaded patient ${_patientFirstNameController.text} ${_patientLastNameController.text}.',
+        isError: false,
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Search error: $e')),
-      );
+      _showPanelMessage('Search error: $e');
     }
   }
 
   Future<bool> _submitAppointment() async {
     if (_isSubmittingNotifier.value) return false;
+    _clearPanelMessage();
 
     final isFormValid = _formKey.currentState?.validate() ?? false;
     if (!isFormValid) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in all required fields.')),
-      );
+      _showPanelMessage('Please fill in all required fields.');
       return false;
     }
 
@@ -233,12 +228,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
           'patient_last_name': _patientLastNameController.text.trim(),
           'patient_dob': _dobController.text.trim(),
           'patient_gender': _selectedGender,
-          'patient_cell_num':
-              _formatPhoneDigits(_patientCellNumController.text),
-          'patient_home_num':
-              _formatPhoneDigits(_patientHomeNumController.text),
-          'patient_work_num':
-              _formatPhoneDigits(_patientWorkNumController.text),
+          'patient_cell_num': _formatPhoneDigits(_patientCellNumController.text),
+          'patient_home_num': _formatPhoneDigits(_patientHomeNumController.text),
+          'patient_work_num': _formatPhoneDigits(_patientWorkNumController.text),
           'patient_email': _patientEmailController.text.trim(),
           'patient_auth': _selectedAuth,
           'case_type': _selectedCaseType ?? '',
@@ -262,30 +254,13 @@ class _QuickAppointmentState extends State<QuickAppointment> {
         final result = _tryDecodeResponseJson(response.body);
         if (result == null) {
           final readableError = _stripHtmlTags(response.body);
-          await showDialog<void>(
-            context: context,
-            builder: (dialogContext) => AlertDialog(
-              title: const Text('Server Error'),
-              content: SingleChildScrollView(
-                child: SelectableText(
-                  readableError.isEmpty
-                      ? 'Server returned an empty or invalid response.'
-                      : readableError,
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: const Text('Close'),
-                ),
-              ],
-            ),
+          _showPanelMessage(
+            readableError.isEmpty ? 'Server returned an empty or invalid response.' : 'Server error: $readableError',
           );
           return false;
         }
         if (result['success'] == true) {
-          final patientName =
-              '${_patientFirstNameController.text.trim()} ${_patientLastNameController.text.trim()}';
+          final patientName = '${_patientFirstNameController.text.trim()} ${_patientLastNameController.text.trim()}';
           final appointmentDate = _appointmentDateController.text.trim();
           final appointmentTime = _selectedAppointmentTime ?? '';
           toastification.show(
@@ -322,8 +297,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
             ),
             alignment: Alignment.topRight,
             autoCloseDuration: const Duration(seconds: 4),
+            animationDuration: const Duration(milliseconds: 650),
             animationBuilder: (context, animation, alignment, child) {
-              return ScaleTransition(scale: animation, child: child);
+              return FadeTransition(opacity: animation, child: child);
             },
             borderRadius: SmoothBorderRadius.all(
               SmoothRadius(cornerRadius: 20, cornerSmoothing: .6),
@@ -333,24 +309,18 @@ class _QuickAppointmentState extends State<QuickAppointment> {
             applyBlurEffect: true,
           );
           _clearForm();
+          AppointmentEvents.notifyChanged();
           return true;
         } else {
-          final msg = result['message']?.toString() ??
-              'Failed to create appointment.';
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(msg)),
-          );
+          final msg = result['message']?.toString() ?? 'Failed to create appointment.';
+          _showPanelMessage(msg);
         }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ${response.reasonPhrase}')),
-        );
+        _showPanelMessage('Server error (${response.statusCode}): ${response.reasonPhrase}');
       }
     } catch (error) {
       if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An error occurred: $error')),
-      );
+      _showPanelMessage('An error occurred: $error');
     } finally {
       _isSubmittingNotifier.value = false;
     }
@@ -400,14 +370,14 @@ class _QuickAppointmentState extends State<QuickAppointment> {
 
   @override
   Widget build(BuildContext context) {
-    final sheetWidth =
-        (MediaQuery.of(context).size.width * .7).clamp(360.0, 1100.0);
+    final sheetWidth = (MediaQuery.of(context).size.width * .7).clamp(360.0, 1100.0);
 
     return IconButton(
       style: primaryTheme.iconButtonTheme.style,
       padding: const EdgeInsets.all(8),
       constraints: const BoxConstraints(maxWidth: 48, maxHeight: 48),
       onPressed: () {
+        _clearPanelMessage();
         aweSideSheet(
           transitionDuration: const Duration(milliseconds: 300),
           context: context,
@@ -426,11 +396,18 @@ class _QuickAppointmentState extends State<QuickAppointment> {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const AppLoading();
               }
-              return ValueListenableBuilder<int>(
-                valueListenable: _formResetCounter,
-                builder: (context, resetCount, _) {
-                  return _buildSideSheetContent(resetCount);
-                },
+              return Column(
+                children: [
+                  _buildPanelBanner(),
+                  Expanded(
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: _formResetCounter,
+                      builder: (context, resetCount, _) {
+                        return _buildSideSheetContent(resetCount);
+                      },
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -555,6 +532,75 @@ class _QuickAppointmentState extends State<QuickAppointment> {
     );
   }
 
+  Widget _buildPanelBanner() {
+    return ValueListenableBuilder<({String message, bool isError})?>(
+      valueListenable: _panelBannerNotifier,
+      builder: (context, banner, _) {
+        if (banner == null) {
+          return const SizedBox.shrink();
+        }
+
+        final isError = banner.isError;
+        final bgColor = isError ? Colors.red.shade50 : Colors.green.shade50;
+        final borderColor = isError ? Colors.red.shade300 : Colors.green.shade300;
+        final accentColor = isError ? Colors.red.shade700 : Colors.green.shade700;
+
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(24, 16, 32, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(
+            color: bgColor,
+            border: Border.all(color: borderColor),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  isError ? Icons.error_outline_rounded : Icons.check_circle_outline_rounded,
+                  color: accentColor,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 120),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      banner.message,
+                      style: TextStyle(
+                        color: accentColor,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: 28,
+                  minHeight: 28,
+                ),
+                iconSize: 18,
+                color: accentColor,
+                tooltip: 'Dismiss',
+                onPressed: _clearPanelMessage,
+                icon: const Icon(Icons.close),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildSideSheetContent(int resetCount) {
     const double formBorderRadius = 12;
 
@@ -580,35 +626,28 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                             child: TextFormField(
                               autofocus: true,
                               controller: _patientFirstNameController,
-                              validator: (val) =>
-                                  (val == null || val.trim().isEmpty)
-                                      ? 'First Name is required'
-                                      : null,
+                              validator: (val) => (val == null || val.trim().isEmpty) ? 'First Name is required' : null,
                               decoration: InputDecoration(
                                 alignLabelWithHint: true,
                                 contentPadding: const EdgeInsets.only(left: 16),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(formBorderRadius),
+                                  borderRadius: BorderRadius.circular(formBorderRadius),
                                   borderSide: const BorderSide(
                                     color: AppColor.formFieldColor,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(formBorderRadius),
+                                  borderRadius: BorderRadius.circular(formBorderRadius),
                                   borderSide: const BorderSide(
                                     color: AppColor.brandColor,
                                   ),
                                 ),
                                 errorBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(formBorderRadius),
+                                  borderRadius: BorderRadius.circular(formBorderRadius),
                                   borderSide: const BorderSide(color: Colors.red),
                                 ),
                                 focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(formBorderRadius),
+                                  borderRadius: BorderRadius.circular(formBorderRadius),
                                   borderSide: const BorderSide(color: Colors.red),
                                 ),
                                 fillColor: Colors.grey.shade100,
@@ -636,35 +675,28 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                           Expanded(
                             child: TextFormField(
                               controller: _patientLastNameController,
-                              validator: (val) =>
-                                  (val == null || val.trim().isEmpty)
-                                      ? 'Last Name is required'
-                                      : null,
+                              validator: (val) => (val == null || val.trim().isEmpty) ? 'Last Name is required' : null,
                               decoration: InputDecoration(
                                 alignLabelWithHint: true,
                                 contentPadding: const EdgeInsets.only(left: 16),
                                 enabledBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(formBorderRadius),
+                                  borderRadius: BorderRadius.circular(formBorderRadius),
                                   borderSide: const BorderSide(
                                     color: AppColor.formFieldColor,
                                   ),
                                 ),
                                 focusedBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(formBorderRadius),
+                                  borderRadius: BorderRadius.circular(formBorderRadius),
                                   borderSide: const BorderSide(
                                     color: AppColor.brandColor,
                                   ),
                                 ),
                                 errorBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(formBorderRadius),
+                                  borderRadius: BorderRadius.circular(formBorderRadius),
                                   borderSide: const BorderSide(color: Colors.red),
                                 ),
                                 focusedErrorBorder: OutlineInputBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(formBorderRadius),
+                                  borderRadius: BorderRadius.circular(formBorderRadius),
                                   borderSide: const BorderSide(color: Colors.red),
                                 ),
                                 fillColor: Colors.grey.shade100,
@@ -779,13 +811,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                 key: ValueKey("phones_$resetCount"),
                 initialValue: '',
                 validator: (_) {
-                  final hasPhone =
-                      _formatPhoneDigits(_patientCellNumController.text)
-                              .isNotEmpty ||
-                          _formatPhoneDigits(_patientHomeNumController.text)
-                              .isNotEmpty ||
-                          _formatPhoneDigits(_patientWorkNumController.text)
-                              .isNotEmpty;
+                  final hasPhone = _formatPhoneDigits(_patientCellNumController.text).isNotEmpty ||
+                      _formatPhoneDigits(_patientHomeNumController.text).isNotEmpty ||
+                      _formatPhoneDigits(_patientWorkNumController.text).isNotEmpty;
                   if (!hasPhone) {
                     return 'Phone number (at least 1 of Cell, Home, or Work) is required';
                   }
@@ -860,8 +888,7 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                         if (email.isEmpty) {
                           return 'Email ID is required';
                         }
-                        if (!RegExp(r'^[\w\.\+\-]+@[\w\-]+\.[a-zA-Z]{2,}$')
-                            .hasMatch(email)) {
+                        if (!RegExp(r'^[\w\.\+\-]+@[\w\-]+\.[a-zA-Z]{2,}$').hasMatch(email)) {
                           return 'Please enter a valid Email ID';
                         }
                         return null;

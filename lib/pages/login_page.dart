@@ -70,11 +70,9 @@ class _LoginPageState extends State<LoginPage> {
       description: Text(description),
       alignment: Alignment.topRight,
       autoCloseDuration: const Duration(seconds: 4),
+      animationDuration: const Duration(milliseconds: 650),
       animationBuilder: (context, animation, alignment, child) {
-        return ScaleTransition(
-          scale: animation,
-          child: child,
-        );
+        return FadeTransition(opacity: animation, child: child);
       },
       boxShadow: highModeShadow,
       showProgressBar: true,
@@ -121,13 +119,9 @@ class _LoginPageState extends State<LoginPage> {
                 Navigator.of(dialogContext).pop();
                 if (!mounted) return;
                 _showToast(
-                  type: email.isNotEmpty
-                      ? ToastificationType.info
-                      : ToastificationType.warning,
+                  type: email.isNotEmpty ? ToastificationType.info : ToastificationType.warning,
                   title: 'Password Reset',
-                  description: email.isNotEmpty
-                      ? 'Please contact your administrator to reset access for $email.'
-                      : 'Please enter a valid email address.',
+                  description: email.isNotEmpty ? 'Please contact your administrator to reset access for $email.' : 'Please enter a valid email address.',
                 );
               },
               child: const Text('Submit'),
@@ -161,8 +155,7 @@ class _LoginPageState extends State<LoginPage> {
         }
         final resBodyOfLogin = Map<String, dynamic>.from(decoded);
 
-        if (resBodyOfLogin['success'] == true &&
-            resBodyOfLogin['userData'] is Map) {
+        if (resBodyOfLogin['success'] == true && resBodyOfLogin['userData'] is Map) {
           final userInfo = User.fromJson(
             Map<String, dynamic>.from(resBodyOfLogin["userData"] as Map),
           );
@@ -335,8 +328,7 @@ class _LoginPageState extends State<LoginPage> {
                                   },
                                   decoration: InputDecoration(
                                     alignLabelWithHint: true,
-                                    contentPadding:
-                                        const EdgeInsets.only(left: 16),
+                                    contentPadding: const EdgeInsets.only(left: 16),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(
                                         formBorderRadius,
@@ -395,17 +387,13 @@ class _LoginPageState extends State<LoginPage> {
                                         suffixIcon: value.text.isNotEmpty
                                             ? IconButton(
                                                 icon: Icon(
-                                                  _isObscure
-                                                      ? IconsaxPlusLinear.eye
-                                                      : IconsaxPlusLinear
-                                                          .eye_slash,
+                                                  _isObscure ? IconsaxPlusLinear.eye : IconsaxPlusLinear.eye_slash,
                                                 ),
                                                 onPressed: _togglePasswordView,
                                               )
                                             : null,
                                         alignLabelWithHint: true,
-                                        contentPadding:
-                                            const EdgeInsets.only(left: 16),
+                                        contentPadding: const EdgeInsets.only(left: 16),
                                         enabledBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             formBorderRadius,
@@ -430,8 +418,7 @@ class _LoginPageState extends State<LoginPage> {
                                             color: Colors.red,
                                           ),
                                         ),
-                                        focusedErrorBorder:
-                                            OutlineInputBorder(
+                                        focusedErrorBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             formBorderRadius,
                                           ),
@@ -450,8 +437,7 @@ class _LoginPageState extends State<LoginPage> {
                                   },
                                 ),
                                 Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     YourDRSCheckboxWithText(
                                       labelText: 'Remember me',
@@ -472,8 +458,7 @@ class _LoginPageState extends State<LoginPage> {
                                   width: double.infinity,
                                   child: FilledButton(
                                     style: ButtonStyle(
-                                      backgroundColor:
-                                          WidgetStateProperty.resolveWith(
+                                      backgroundColor: WidgetStateProperty.resolveWith(
                                         (states) {
                                           if (states.contains(
                                             WidgetState.hovered,

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:data_table_2/data_table_2.dart';
 import 'package:ehr_application/api_connection/api_connection.dart';
+import 'package:ehr_application/api_connection/appointment_events.dart';
 import 'package:ehr_application/elements/components/filter_dropdown.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:ehr_application/elements/ui_components/app_loading.dart';
@@ -36,7 +37,18 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   void initState() {
     super.initState();
     _dataSource = CustomDataTableSource([], _updateSelectedCount);
+    AppointmentEvents.refreshTrigger.addListener(_onAppointmentsChanged);
     _fetchData(); // Call the method to fetch data
+  }
+
+  void _onAppointmentsChanged() {
+    _fetchData();
+  }
+
+  @override
+  void dispose() {
+    AppointmentEvents.refreshTrigger.removeListener(_onAppointmentsChanged);
+    super.dispose();
   }
 
   Future<void> _fetchData() async {
@@ -46,8 +58,9 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     });
 
     try {
+      final cacheBuster = DateTime.now().millisecondsSinceEpoch;
       final response = await http.get(
-        Uri.parse(API.patientAppointment),
+        Uri.parse('${API.patientAppointment}?_t=$cacheBuster'),
       );
 
       if (!mounted) return;

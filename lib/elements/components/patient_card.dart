@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:ehr_application/elements/ui_components/appointment_info_chip.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
@@ -15,6 +17,9 @@ class PatientCard extends StatelessWidget {
   final String appointmentType;
   final String? appointmentDate;
   final String? caseType;
+  final String? currentStatus;
+  final List<String> availableStatuses;
+  final ValueChanged<String>? onMoveToStatus;
   final bool showProvider;
   final bool showDetails;
 
@@ -27,6 +32,9 @@ class PatientCard extends StatelessWidget {
     this.appointmentType = '',
     this.appointmentDate,
     this.caseType,
+    this.currentStatus,
+    this.availableStatuses = const [],
+    this.onMoveToStatus,
     this.showProvider = true,
     this.showDetails = true,
   });
@@ -140,6 +148,14 @@ class PatientCard extends StatelessWidget {
       appointmentTime,
     );
 
+    final moveTargets = availableStatuses
+        .where(
+          (s) =>
+              s.trim().toLowerCase() !=
+              (currentStatus ?? '').trim().toLowerCase(),
+        )
+        .toList();
+
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -181,37 +197,18 @@ class PatientCard extends StatelessWidget {
                       )
                     else
                       const SizedBox.shrink(),
-                    PopupMenuButton<String>(
-                      iconSize: 20,
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        maxHeight: 36,
-                        maxWidth: 36,
+                    _FrostedCardMenuButton(
+                      moveTargets:
+                          onMoveToStatus != null ? moveTargets : const [],
+                      onViewDetails: () => _showInfoDialog(
+                        context,
+                        displayPatientName: displayPatientName,
+                        displayProviderName: displayProviderName,
+                        displayAppointmentTime: displayAppointmentTime,
+                        displayAppointmentType: displayAppointmentType,
                       ),
-                      icon: const Icon(Icons.more_vert),
-                      onSelected: (value) {
-                        if (value == 'open') {
-                          _openEpisodeActivityStatement();
-                        } else if (value == 'info') {
-                          _showInfoDialog(
-                            context,
-                            displayPatientName: displayPatientName,
-                            displayProviderName: displayProviderName,
-                            displayAppointmentTime: displayAppointmentTime,
-                            displayAppointmentType: displayAppointmentType,
-                          );
-                        }
-                      },
-                      itemBuilder: (context) => const [
-                        PopupMenuItem(
-                          value: 'info',
-                          child: Text('View Details'),
-                        ),
-                        PopupMenuItem(
-                          value: 'open',
-                          child: Text('Open EAS'),
-                        ),
-                      ],
+                      onOpenEas: _openEpisodeActivityStatement,
+                      onMoveToStatus: onMoveToStatus,
                     ),
                   ],
                 ),
@@ -419,6 +416,365 @@ class PatientCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FrostedCardMenuButton extends StatelessWidget {
+  final List<String> moveTargets;
+  final VoidCallback onViewDetails;
+  final VoidCallback onOpenEas;
+  final ValueChanged<String>? onMoveToStatus;
+
+  const _FrostedCardMenuButton({
+    required this.moveTargets,
+    required this.onViewDetails,
+    required this.onOpenEas,
+    required this.onMoveToStatus,
+  });
+
+  void _openMenu(BuildContext context) {
+    final renderBox = context.findRenderObject() as RenderBox?;
+    if (renderBox == null || !renderBox.attached) return;
+
+    final topLeft = renderBox.localToGlobal(Offset.zero);
+    final buttonRect = topLeft & renderBox.size;
+
+    Navigator.of(context, rootNavigator: true).push(
+      _FrostedCardMenuRoute(
+        buttonRect: buttonRect,
+        moveTargets: moveTargets,
+        onViewDetails: onViewDetails,
+        onOpenEas: onOpenEas,
+        onMoveToStatus: onMoveToStatus,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color.fromRGBO(219, 219, 219, 0.14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: () => _openMenu(context),
+        child: const SizedBox(
+          width: 36,
+          height: 36,
+          child: Icon(
+            Icons.more_vert,
+            size: 20,
+            color: AppColor.menuIconColor,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FrostedCardMenuRoute extends PopupRoute<void> {
+  final Rect buttonRect;
+  final List<String> moveTargets;
+  final VoidCallback onViewDetails;
+  final VoidCallback onOpenEas;
+  final ValueChanged<String>? onMoveToStatus;
+
+  _FrostedCardMenuRoute({
+    required this.buttonRect,
+    required this.moveTargets,
+    required this.onViewDetails,
+    required this.onOpenEas,
+    required this.onMoveToStatus,
+  });
+
+  @override
+  Color? get barrierColor => Colors.transparent;
+
+  @override
+  bool get barrierDismissible => true;
+
+  @override
+  String? get barrierLabel => 'Dismiss menu';
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 140);
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+      child: _FrostedCardMenuOverlay(
+        buttonRect: buttonRect,
+        moveTargets: moveTargets,
+        onViewDetails: onViewDetails,
+        onOpenEas: onOpenEas,
+        onMoveToStatus: onMoveToStatus,
+        onClose: () => Navigator.of(context).pop(),
+      ),
+    );
+  }
+}
+
+class _FrostedCardMenuOverlay extends StatefulWidget {
+  final Rect buttonRect;
+  final List<String> moveTargets;
+  final VoidCallback onViewDetails;
+  final VoidCallback onOpenEas;
+  final ValueChanged<String>? onMoveToStatus;
+  final VoidCallback onClose;
+
+  const _FrostedCardMenuOverlay({
+    required this.buttonRect,
+    required this.moveTargets,
+    required this.onViewDetails,
+    required this.onOpenEas,
+    required this.onMoveToStatus,
+    required this.onClose,
+  });
+
+  @override
+  State<_FrostedCardMenuOverlay> createState() =>
+      _FrostedCardMenuOverlayState();
+}
+
+class _FrostedCardMenuOverlayState extends State<_FrostedCardMenuOverlay> {
+  bool _showMoveSubmenu = false;
+
+  Widget _buildFrostedPanel({
+    required double width,
+    required List<Widget> children,
+  }) {
+    return Container(
+      width: width,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.14),
+            blurRadius: 24,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          child: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color.fromARGB(172, 243, 243, 243),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: const Color.fromARGB(217, 254, 254, 254),
+                width: 1.2,
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: children,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screen = MediaQuery.of(context).size;
+    const double menuWidth = 230;
+    const double submenuWidth = 230;
+    const double margin = 12;
+
+    final int mainCount = widget.moveTargets.isNotEmpty ? 3 : 2;
+    final double estimatedMainHeight = mainCount * 42 + 18;
+    final double estimatedSubHeight = widget.moveTargets.length * 42 + 18;
+
+    double mainLeft = widget.buttonRect.right - menuWidth;
+    if (mainLeft < margin) mainLeft = widget.buttonRect.left;
+    if (mainLeft + menuWidth > screen.width - margin) {
+      mainLeft = screen.width - menuWidth - margin;
+    }
+
+    double mainTop = widget.buttonRect.bottom + 4;
+    if (mainTop + estimatedMainHeight > screen.height - margin) {
+      mainTop = (widget.buttonRect.top - estimatedMainHeight - 4)
+          .clamp(margin, screen.height - estimatedMainHeight - margin);
+    }
+
+    double subLeft = mainLeft + menuWidth + 8;
+    if (subLeft + submenuWidth > screen.width - margin) {
+      subLeft = (mainLeft - submenuWidth - 8).clamp(margin, screen.width - submenuWidth - margin);
+    }
+
+    double subTop = mainTop + (mainCount - 1) * 40;
+    if (subTop + estimatedSubHeight > screen.height - margin) {
+      subTop = (screen.height - estimatedSubHeight - margin)
+          .clamp(margin, screen.height - estimatedSubHeight - margin);
+    }
+
+    return Material(
+      type: MaterialType.transparency,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: widget.onClose,
+            ),
+          ),
+          Positioned(
+            left: mainLeft,
+            top: mainTop,
+            child: _buildFrostedPanel(
+              width: menuWidth,
+              children: [
+                _FrostedMenuItem(
+                  icon: IconsaxPlusLinear.info_circle,
+                  label: 'View Details',
+                  onHoverChanged: (hovering) {
+                    if (hovering && _showMoveSubmenu) {
+                      setState(() => _showMoveSubmenu = false);
+                    }
+                  },
+                  onTap: () {
+                    widget.onClose();
+                    widget.onViewDetails();
+                  },
+                ),
+                _FrostedMenuItem(
+                  icon: Icons.open_in_new,
+                  label: 'Open EAS',
+                  onHoverChanged: (hovering) {
+                    if (hovering && _showMoveSubmenu) {
+                      setState(() => _showMoveSubmenu = false);
+                    }
+                  },
+                  onTap: () {
+                    widget.onClose();
+                    widget.onOpenEas();
+                  },
+                ),
+                if (widget.moveTargets.isNotEmpty)
+                  _FrostedMenuItem(
+                    icon: IconsaxPlusLinear.arrow_swap_horizontal,
+                    label: 'Move to',
+                    trailingIcon: Icons.chevron_right,
+                    isActive: _showMoveSubmenu,
+                    onHoverChanged: (hovering) {
+                      if (hovering && !_showMoveSubmenu) {
+                        setState(() => _showMoveSubmenu = true);
+                      }
+                    },
+                    onTap: () {
+                      setState(() => _showMoveSubmenu = !_showMoveSubmenu);
+                    },
+                  ),
+              ],
+            ),
+          ),
+          if (_showMoveSubmenu && widget.moveTargets.isNotEmpty)
+            Positioned(
+              left: subLeft,
+              top: subTop,
+              child: _buildFrostedPanel(
+                width: submenuWidth,
+                children: widget.moveTargets
+                    .map(
+                      (status) => _FrostedMenuItem(
+                        label: status,
+                        onTap: () {
+                          widget.onClose();
+                          widget.onMoveToStatus?.call(status);
+                        },
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FrostedMenuItem extends StatefulWidget {
+  final IconData? icon;
+  final IconData? trailingIcon;
+  final String label;
+  final bool isActive;
+  final ValueChanged<bool>? onHoverChanged;
+  final VoidCallback onTap;
+
+  const _FrostedMenuItem({
+    this.icon,
+    this.trailingIcon,
+    required this.label,
+    this.isActive = false,
+    this.onHoverChanged,
+    required this.onTap,
+  });
+
+  @override
+  State<_FrostedMenuItem> createState() => _FrostedMenuItemState();
+}
+
+class _FrostedMenuItemState extends State<_FrostedMenuItem> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final highlighted = _isHovered || widget.isActive;
+    final fgColor = highlighted ? Colors.white : AppColor.textColorDark;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) {
+        if (!_isHovered) setState(() => _isHovered = true);
+        widget.onHoverChanged?.call(true);
+      },
+      onExit: (_) {
+        if (_isHovered) setState(() => _isHovered = false);
+        widget.onHoverChanged?.call(false);
+      },
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 100),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: highlighted ? AppColor.primaryColor : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            children: [
+              if (widget.icon != null) ...[
+                Icon(widget.icon, size: 16, color: fgColor),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: Text(
+                  widget.label,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: fgColor,
+                  ),
+                ),
+              ),
+              if (widget.trailingIcon != null)
+                Icon(widget.trailingIcon, size: 18, color: fgColor),
+            ],
+          ),
+        ),
       ),
     );
   }

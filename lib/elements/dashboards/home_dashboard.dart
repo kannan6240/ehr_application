@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:ehr_application/api_connection/api_connection.dart';
+import 'package:ehr_application/api_connection/appointment_events.dart';
 import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
@@ -43,11 +44,19 @@ class _HomeDashboardState extends State<HomeDashboard> {
     super.initState();
     tz.initializeTimeZones();
     _userInfoFuture = _currentUser.getUserInfo();
+    AppointmentEvents.refreshTrigger.addListener(_onAppointmentsChanged);
     fetchAppointments();
+  }
+
+  void _onAppointmentsChanged() {
+    fetchAppointments(
+      date: _selectedDate?.toIso8601String().split('T')[0],
+    );
   }
 
   @override
   void dispose() {
+    AppointmentEvents.refreshTrigger.removeListener(_onAppointmentsChanged);
     _scrollController1.dispose();
     _scrollController2.dispose();
     _scrollController3.dispose();
@@ -56,7 +65,10 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   Future<void> fetchAppointments({String? date}) async {
     try {
-      final response = await http.get(Uri.parse(API.patientAppointment));
+      final cacheBuster = DateTime.now().millisecondsSinceEpoch;
+      final response = await http.get(
+        Uri.parse('${API.patientAppointment}?_t=$cacheBuster'),
+      );
       if (!mounted) return;
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
