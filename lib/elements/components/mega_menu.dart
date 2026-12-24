@@ -1,4 +1,5 @@
 import 'package:ehr_application/elements/ui_components/app_state.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:ehr_application/variables/constants.dart';
@@ -28,10 +29,11 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColor.secondaryColor,
-      body: Container(
-        padding: EdgeInsets.all(10),
+    return Material(
+      color: AppColor.secondaryColor,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -131,23 +133,24 @@ class MegaMenuScreenState extends State<MegaMenuScreen> {
                               ),
                             ),
                             onPressed: () {
-                              Navigator.pop(context);
-
-                              // Dynamically get the selected item based on the index
                               final selectedItem =
                                   subMenuItems[_selectedMainMenuIndex][index];
-                              AppState.of(context)!
-                                  .updateTitle(selectedItem['title']);
-                              if (selectedItem.containsKey('page') &&
-                                  selectedItem['page'] != null) {
-                                widget.onNavigate(selectedItem[
-                                    'page']); // Navigate to the selected page
+                              final title =
+                                  (selectedItem['title'] ?? '').toString();
+                              final pageBuilder = selectedItem['pageBuilder']
+                                  as Widget Function()?;
+
+                              AppState.of(context)?.updateTitle(title);
+                              Navigator.pop(context);
+
+                              if (pageBuilder != null) {
+                                widget.onNavigate(pageBuilder());
                               } else {
-                                // Handle cases where 'page' is not defined
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                        '${selectedItem['title']} page is not implemented yet.'),
+                                      '$title page is not implemented yet.',
+                                    ),
                                   ),
                                 );
                               }

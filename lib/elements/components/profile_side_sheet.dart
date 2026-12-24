@@ -1,5 +1,8 @@
-import 'package:ehr_application/elements/ui_components/app_loading.dart';
+import 'package:ehr_application/users/current_user.dart';
+import 'package:ehr_application/users/user_preferences.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 
 class ProfileSideSheet extends StatefulWidget {
@@ -48,11 +51,13 @@ class _ProfileSideSheetState extends State<ProfileSideSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final sheetWidth = MediaQuery.of(context).size.width.clamp(300.0, 480.0);
+
     return Material(
       color: Colors.white,
       child: SafeArea(
         child: SizedBox(
-          width: 480,
+          width: sheetWidth,
           height: double.infinity,
           child: Column(
             children: [
@@ -259,7 +264,22 @@ class _ProfileSideSheetState extends State<ProfileSideSheet> {
 
                       OutlinedButton.icon(
                         onPressed: () {
-                          // Add change password later
+                          showDialog<void>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('Change Password'),
+                              content: const Text(
+                                'Please contact your clinic administrator to update your account password.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () =>
+                                      Navigator.of(dialogContext).pop(),
+                                  child: const Text('Close'),
+                                ),
+                              ],
+                            ),
+                          );
                         },
                         icon: const Icon(
                           IconsaxPlusLinear.lock,
@@ -320,8 +340,10 @@ class _ProfileSideSheetState extends State<ProfileSideSheet> {
                                   ? const SizedBox(
                                       width: 20,
                                       height: 20,
-                                      child:
-                                          AppLoading(),
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
                                     )
                                   : const Text(
                                       'Save Changes',
@@ -387,34 +409,50 @@ class _ProfileSideSheetState extends State<ProfileSideSheet> {
   }
 
   void _changeProfilePhoto() {
-    // We'll connect image_picker here.
-    debugPrint('Change profile photo');
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Profile photo upload is not configured yet.'),
+      ),
+    );
   }
 
   Future<void> _saveProfile() async {
+    final trimmedName = _nameController.text.trim();
+    final trimmedEmail = _emailController.text.trim();
+
+    if (trimmedName.isEmpty || !trimmedEmail.contains('@')) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter a valid name and email address.'),
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _isSaving = true;
     });
 
-    debugPrint(
-      'Name: ${_nameController.text}',
+    await RememberUserPrefs.updateStoredUserProfile(
+      userName: trimmedName,
+      userEmail: trimmedEmail,
     );
 
-    debugPrint(
-      'Email: ${_emailController.text}',
-    );
-
-    // API update will go here.
-
-    await Future.delayed(
-      const Duration(milliseconds: 500),
-    );
+    if (Get.isRegistered<CurrentUser>()) {
+      await Get.find<CurrentUser>().getUserInfo();
+    }
 
     if (!mounted) return;
 
     setState(() {
       _isSaving = false;
     });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Profile changes saved.'),
+      ),
+    );
 
     Navigator.pop(context);
   }

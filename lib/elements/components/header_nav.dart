@@ -4,6 +4,7 @@ import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/elements/components/profile_side_sheet.dart';
 import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -25,7 +26,7 @@ class _LocationDropdownState extends State<LocationDropdown> {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<int>(
-      tooltip: 'Select Provider',
+      tooltip: 'Select Location',
       menuPadding: EdgeInsets.symmetric(vertical: 0),
       offset: Offset(40, 28),
       elevation: 8,
@@ -71,8 +72,8 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     required this.scaffoldKey,
     required this.onNavigate,
-    required this.mainIndex,
-    required this.subIndex,
+    this.mainIndex = 0,
+    this.subIndex = 0,
   });
 
   final GlobalKey<ScaffoldState> scaffoldKey;
@@ -148,7 +149,7 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                   ),
-                  PageHeaderTitle(),
+                  const Flexible(child: PageHeaderTitle()),
                 ],
               ),
             ),
@@ -161,12 +162,21 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                     width: MediaQuery.of(context).size.width * .3,
                     height: 36,
                     child: TextSelectionTheme(
-                      data: TextSelectionThemeData(
+                      data: const TextSelectionThemeData(
                         cursorColor: Colors.white,
                         selectionColor: Color(0x66315278),
                         selectionHandleColor: Colors.white,
                       ),
                       child: SearchBar(
+                        onSubmitted: (query) {
+                          final q = query.trim();
+                          if (q.isEmpty) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Searching for "$q"...'),
+                            ),
+                          );
+                        },
                         leading: SvgPicture.asset(
                           'assets/icons/search.svg',
                           width: 14,
@@ -231,7 +241,11 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                         color: Colors.white,
                         tooltip: 'Tags',
                         onPressed: () {
-                          //Tag On-Pressed
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('No patient tags selected.'),
+                            ),
+                          );
                         },
                       ),
                       SizedBox(
@@ -282,7 +296,23 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
 
                           // SETTINGS
                           else if (result == 2) {
-                            // We'll add Settings later.
+                            if (!context.mounted) return;
+                            showDialog<void>(
+                              context: context,
+                              builder: (dialogContext) => AlertDialog(
+                                title: const Text('Settings'),
+                                content: const Text(
+                                  'Workspace preferences and notifications are managed by your clinic administrator.',
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.of(dialogContext).pop(),
+                                    child: const Text('Close'),
+                                  ),
+                                ],
+                              ),
+                            );
                           }
 
                           // LOGOUT
@@ -307,6 +337,9 @@ class YourDrsHeader extends StatelessWidget implements PreferredSizeWidget {
                                         Navigator.of(dialogContext).pop();
 
                                         await RememberUserPrefs.removeUserInfo();
+                                        if (context.mounted) {
+                                          AppState.of(context)?.updateTitle('');
+                                        }
 
                                         Get.offAllNamed(
                                           '/login',

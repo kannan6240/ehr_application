@@ -1,6 +1,7 @@
 import 'package:ehr_application/elements/ui_components/custom_dropdown.dart';
 import 'package:ehr_application/elements/ui_components/section_divider.dart';
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:popover/popover.dart';
@@ -38,30 +39,36 @@ class FilterDropdownButton extends StatelessWidget {
       ),
       onPressed: () => showPopover(
         context: context,
-        bodyBuilder: (context) => FilterDropdown(
-          title: dropdownTitle,
-          onApply: onApply,
-          onClear: onClear,
+        bodyBuilder: (context) => Material(
+          type: MaterialType.transparency,
+          child: FilterDropdown(
+            title: dropdownTitle,
+            locationItems: dropdownItems,
+            onApply: onApply,
+            onClear: onClear,
+          ),
         ),
         direction: PopoverDirection.bottom,
         width: 900,
-        height: 243,
-        transition: PopoverTransition.scale,
-        transitionDuration: const Duration(
-          milliseconds: 150,
-        ),
-        backgroundColor: Colors.white,
-        arrowHeight: 8,
-        arrowWidth: 16,
-        radius: 20,
-        barrierColor: Colors.black45,
-        shadow: const [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 50,
-            offset: Offset(0, 30),
+        height: 280,
+        style: const PopoverStyle(
+          transition: PopoverTransition.scale,
+          transitionDuration: Duration(
+            milliseconds: 150,
           ),
-        ],
+          backgroundColor: Colors.white,
+          arrowHeight: 8,
+          arrowWidth: 16,
+          radius: 20,
+          barrierColor: Colors.black45,
+          shadow: [
+            BoxShadow(
+              color: Colors.black26,
+              blurRadius: 50,
+              offset: Offset(0, 30),
+            ),
+          ],
+        ),
       ),
       icon: icon,
     );
@@ -70,6 +77,7 @@ class FilterDropdownButton extends StatelessWidget {
 
 class FilterDropdown extends StatefulWidget {
   final String title;
+  final List<String> locationItems;
 
   final Function(
     String? provider,
@@ -82,6 +90,7 @@ class FilterDropdown extends StatefulWidget {
   const FilterDropdown({
     super.key,
     required this.title,
+    this.locationItems = const [],
     required this.onApply,
     required this.onClear,
   });
@@ -109,13 +118,15 @@ class _FilterDropdownState
     'Vipul Patel',
   ];
 
-  final List<String> locationOptions = [
-    'HEASC @ 54 Dean',
-    'Bronx Cabatu',
-    'West New York',
-    'Staten Island',
-    'HEMA Astoria',
-  ];
+  late final List<String> locationOptions = widget.locationItems.isNotEmpty
+      ? widget.locationItems
+      : [
+          'HEASC @ 54 Dean',
+          'Bronx Cabatu',
+          'West New York',
+          'Staten Island',
+          'HEMA Astoria',
+        ];
 
   final List<String> favoriteOptions = [
     'HEASC @ 54 Dean',
@@ -147,8 +158,7 @@ class _FilterDropdownState
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 250,
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.all(20.0),
         child: Column(
@@ -269,7 +279,26 @@ class _FilterDropdownState
                           Row(
                             children: [
                               IconButton(
-                                onPressed: () {},
+                                tooltip: 'Save Favorite Filter',
+                                onPressed: () {
+                                  final candidate =
+                                      _selectedLocationType ?? _selectedProviderType;
+                                  if (candidate != null &&
+                                      candidate.isNotEmpty &&
+                                      !favoriteOptions.contains(candidate)) {
+                                    setState(() {
+                                      favoriteOptions.add(candidate);
+                                      _selectedFavoriteType = candidate;
+                                    });
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Saved "$candidate" to favorite filters.',
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
                                 icon:
                                     SvgPicture.asset(
                                   'assets/icons/save.svg',
@@ -289,9 +318,26 @@ class _FilterDropdownState
                               ),
 
                               IconButton(
+                                tooltip: 'Delete Favorite Filter',
                                 color:
                                     Colors.redAccent,
-                                onPressed: () {},
+                                onPressed: () {
+                                  if (_selectedFavoriteType != null &&
+                                      favoriteOptions.contains(_selectedFavoriteType)) {
+                                    final removed = _selectedFavoriteType!;
+                                    setState(() {
+                                      favoriteOptions.remove(removed);
+                                      _selectedFavoriteType = null;
+                                    });
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Removed "$removed" from favorite filters.',
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                },
                                 icon:
                                     SvgPicture.asset(
                                   'assets/icons/delete.svg',

@@ -12,6 +12,7 @@ import 'package:ehr_application/elements/ui_components/profile_pic_upload.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:ehr_application/elements/ui_components/choice_chips.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -26,6 +27,8 @@ class QuickAppointment extends StatefulWidget {
 }
 
 class _QuickAppointmentState extends State<QuickAppointment> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
   final TextEditingController _patientFirstNameController = TextEditingController();
   final TextEditingController _patientLastNameController = TextEditingController();
   final TextEditingController _dobController = TextEditingController();
@@ -37,6 +40,9 @@ class _QuickAppointmentState extends State<QuickAppointment> {
   final TextEditingController _appointmentDateController = TextEditingController();
   final TextEditingController _appointmentMemoController = TextEditingController();
 
+  final ValueNotifier<bool> _isSubmittingNotifier = ValueNotifier<bool>(false);
+  final ValueNotifier<int> _formResetCounter = ValueNotifier<int>(0);
+
   String _selectedGender = 'Unknown';
   String _selectedAuth = 'Phone';
   String? _selectedAppointmentTime;
@@ -46,7 +52,143 @@ class _QuickAppointmentState extends State<QuickAppointment> {
   String? _selectedProvider;
   String? _selectedReasonOfVisit;
 
-  Future<void> _submitAppointment() async {
+  String _cellIsdCode = '+1 (USA)';
+  String _homeIsdCode = '+1 (USA)';
+  String _workIsdCode = '+1 (USA)';
+
+  @override
+  void dispose() {
+    _patientFirstNameController.dispose();
+    _patientLastNameController.dispose();
+    _dobController.dispose();
+    _patientCellNumController.dispose();
+    _patientHomeNumController.dispose();
+    _patientWorkNumController.dispose();
+    _patientEmailController.dispose();
+    _dateOfIncidentController.dispose();
+    _appointmentDateController.dispose();
+    _appointmentMemoController.dispose();
+    _isSubmittingNotifier.dispose();
+    _formResetCounter.dispose();
+    super.dispose();
+  }
+
+  void _clearForm() {
+    _patientFirstNameController.clear();
+    _patientLastNameController.clear();
+    _dobController.clear();
+    _patientCellNumController.clear();
+    _patientHomeNumController.clear();
+    _patientWorkNumController.clear();
+    _patientEmailController.clear();
+    _dateOfIncidentController.clear();
+    _appointmentDateController.clear();
+    _appointmentMemoController.clear();
+
+    _selectedGender = 'Unknown';
+    _selectedAuth = 'Phone';
+    _selectedAppointmentTime = null;
+    _selectedCaseType = null;
+    _selectedIncidentType = null;
+    _selectedAppointmentType = null;
+    _selectedProvider = null;
+    _selectedReasonOfVisit = null;
+    _cellIsdCode = '+1 (USA)';
+    _homeIsdCode = '+1 (USA)';
+    _workIsdCode = '+1 (USA)';
+
+    _formResetCounter.value++;
+  }
+
+  String _formatPhoneWithIsd(String isdLabel, String number) {
+    final trimmed = number.trim();
+    if (trimmed.isEmpty) return '';
+    final code = isdLabel.split(' ').first;
+    return '$code $trimmed';
+  }
+
+  Future<void> _searchExistingPatient() async {
+    final first = _patientFirstNameController.text.trim().toLowerCase();
+    final last = _patientLastNameController.text.trim().toLowerCase();
+
+    if (first.isEmpty && last.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Enter first or last name to search existing patients.'),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final response = await http.get(Uri.parse(API.patientAppointment));
+      if (!mounted) return;
+      if (response.statusCode != 200) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Search failed (${response.statusCode}).')),
+        );
+        return;
+      }
+
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map || decoded['appointments'] is! List) return;
+
+      final List<dynamic> list = decoded['appointments'] as List<dynamic>;
+      final match = list.cast<Map>().where((item) {
+        final f = (item['patient_first_name'] ?? '').toString().trim().toLowerCase();
+        final l = (item['patient_last_name'] ?? '').toString().trim().toLowerCase();
+        return (first.isEmpty || f.contains(first)) &&
+            (last.isEmpty || l.contains(last));
+      }).toList();
+
+      if (match.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No matching patient record found.')),
+        );
+        return;
+      }
+
+      final p = match.first;
+      _patientFirstNameController.text = (p['patient_first_name'] ?? '').toString();
+      _patientLastNameController.text = (p['patient_last_name'] ?? '').toString();
+      _dobController.text = (p['patient_dob'] ?? '').toString();
+      _patientCellNumController.text = (p['patient_cell_num'] ?? '').toString();
+      _patientHomeNumController.text = (p['patient_home_num'] ?? '').toString();
+      _patientWorkNumController.text = (p['patient_work_num'] ?? '').toString();
+      _patientEmailController.text = (p['patient_email'] ?? '').toString();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Loaded patient ${_patientFirstNameController.text} ${_patientLastNameController.text}.',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Search error: $e')),
+      );
+    }
+  }
+
+  Future<bool> _submitAppointment() async {
+    if (_isSubmittingNotifier.value) return false;
+
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    if (!isFormValid) {
+      return false;
+    }
+
+    if (_dobController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a Date of Birth.')),
+      );
+      return false;
+    }
+
+    _isSubmittingNotifier.value = true;
+
     try {
       final response = await http.post(
         Uri.parse(API.patientAppointment),
@@ -55,9 +197,12 @@ class _QuickAppointmentState extends State<QuickAppointment> {
           'patient_last_name': _patientLastNameController.text.trim(),
           'patient_dob': _dobController.text.trim(),
           'patient_gender': _selectedGender,
-          'patient_cell_num': _patientCellNumController.text.trim(),
-          'patient_home_num': _patientHomeNumController.text.trim(),
-          'patient_work_num': _patientWorkNumController.text.trim(),
+          'patient_cell_num':
+              _formatPhoneWithIsd(_cellIsdCode, _patientCellNumController.text),
+          'patient_home_num':
+              _formatPhoneWithIsd(_homeIsdCode, _patientHomeNumController.text),
+          'patient_work_num':
+              _formatPhoneWithIsd(_workIsdCode, _patientWorkNumController.text),
           'patient_email': _patientEmailController.text.trim(),
           'patient_auth': _selectedAuth,
           'case_type': _selectedCaseType ?? '',
@@ -72,29 +217,43 @@ class _QuickAppointmentState extends State<QuickAppointment> {
         },
       );
 
+      if (!mounted) return false;
+
       if (response.statusCode == 200) {
         final result = jsonDecode(response.body);
-        if (result['success']) {
-          final patientName = '${_patientFirstNameController.text.trim()} ${_patientLastNameController.text.trim()}';
+        if (result is Map && result['success'] == true) {
+          final patientName =
+              '${_patientFirstNameController.text.trim()} ${_patientLastNameController.text.trim()}';
           final appointmentDate = _appointmentDateController.text.trim();
-          final appointmentTime = _selectedAppointmentTime;
+          final appointmentTime = _selectedAppointmentTime ?? '';
           toastification.show(
-            // ignore: use_build_context_synchronously
             context: context,
             type: ToastificationType.success,
             style: ToastificationStyle.flatColored,
-            title: Text("Appointment Created"),
+            title: const Text("Appointment Created"),
             description: RichText(
               text: TextSpan(
-                // ignore: use_build_context_synchronously
                 style: DefaultTextStyle.of(context).style,
                 children: [
                   const TextSpan(text: "Appointment for "),
-                  TextSpan(text: patientName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const TextSpan(text: " scheduled on "),
-                  TextSpan(text: appointmentDate, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const TextSpan(text: " at "),
-                  TextSpan(text: appointmentTime, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  TextSpan(
+                    text: patientName,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  if (appointmentDate.isNotEmpty) ...[
+                    const TextSpan(text: " scheduled on "),
+                    TextSpan(
+                      text: appointmentDate,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                  if (appointmentTime.isNotEmpty) ...[
+                    const TextSpan(text: " at "),
+                    TextSpan(
+                      text: appointmentTime,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ],
                   const TextSpan(text: "."),
                 ],
               ),
@@ -104,29 +263,37 @@ class _QuickAppointmentState extends State<QuickAppointment> {
             animationBuilder: (context, animation, alignment, child) {
               return ScaleTransition(scale: animation, child: child);
             },
-            borderRadius: SmoothBorderRadius.all(SmoothRadius(cornerRadius: 20, cornerSmoothing: .6)),
+            borderRadius: SmoothBorderRadius.all(
+              SmoothRadius(cornerRadius: 20, cornerSmoothing: .6),
+            ),
             closeOnClick: true,
             pauseOnHover: true,
             applyBlurEffect: true,
           );
+          _clearForm();
+          return true;
         } else {
-          // ignore: use_build_context_synchronously
+          final msg = (result is Map ? result['message'] : null)?.toString() ??
+              'Failed to create appointment.';
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to create appointment.')),
+            SnackBar(content: Text(msg)),
           );
         }
       } else {
-        // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: ${response.reasonPhrase}')),
         );
       }
     } catch (error) {
-      // ignore: use_build_context_synchronously
+      if (!mounted) return false;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('An error occurred: $error')),
       );
+    } finally {
+      _isSubmittingNotifier.value = false;
     }
+
+    return false;
   }
 
   final List<String> caseTypeOptions = [
@@ -176,313 +343,418 @@ class _QuickAppointmentState extends State<QuickAppointment> {
 
   @override
   Widget build(BuildContext context) {
-    final sheetWidth = MediaQuery.of(context).size.width * .7;
+    final sheetWidth =
+        (MediaQuery.of(context).size.width * .7).clamp(360.0, 1100.0);
 
     return IconButton(
-        style: primaryTheme.iconButtonTheme.style,
-        padding: EdgeInsets.all(8),
-        constraints: BoxConstraints(maxWidth: 48, maxHeight: 48),
-        onPressed: () {
-          aweSideSheet(
-            transitionDuration: Duration(milliseconds: 300),
-            context: context,
-            sheetPosition: SheetPosition.right,
-            safeAreaTop: true,
-            showCloseButton: true,
-            showBackButton: false,
-            showHeaderDivider: true,
-            sheetWidth: sheetWidth, //Width of the Sheet, defined in the variable above.
-            confirmButtonBgColor: Colors.green,
-            confirmButtonTextColor: Colors.white,
-            borderRadius: 20,
-            body: FutureBuilder(
-              // Simulate a short delay to load the content
-              future: Future.delayed(Duration(milliseconds: 300)),
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  // Show a loader while waiting
-                  return AppLoading();
-                }
-                // Load the main content after the delay
-                return _buildSideSheetContent();
-              },
+      style: primaryTheme.iconButtonTheme.style,
+      padding: const EdgeInsets.all(8),
+      constraints: const BoxConstraints(maxWidth: 48, maxHeight: 48),
+      onPressed: () {
+        aweSideSheet(
+          transitionDuration: const Duration(milliseconds: 300),
+          context: context,
+          sheetPosition: SheetPosition.right,
+          safeAreaTop: true,
+          showCloseButton: true,
+          showBackButton: false,
+          showHeaderDivider: true,
+          sheetWidth: sheetWidth,
+          confirmButtonBgColor: Colors.green,
+          confirmButtonTextColor: Colors.white,
+          borderRadius: 20,
+          body: FutureBuilder(
+            future: Future.delayed(const Duration(milliseconds: 300)),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const AppLoading();
+              }
+              return ValueListenableBuilder<int>(
+                valueListenable: _formResetCounter,
+                builder: (context, resetCount, _) {
+                  return _buildSideSheetContent(resetCount);
+                },
+              );
+            },
+          ),
+          header: ClipRRect(
+            borderRadius: const BorderRadius.only(topLeft: Radius.circular(24)),
+            child: Container(
+              height: AppSize.headerHeight,
+              color: AppColor.secondaryColor,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/icons/calendar-plus.svg',
+                          colorFilter: const ColorFilter.mode(
+                            AppColor.textColorDark,
+                            BlendMode.srcIn,
+                          ),
+                          width: 18,
+                          height: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          'Quick Appointment',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                    IconButton(
+                      onPressed: () => Navigator.pop(context),
+                      icon: const Icon(Icons.close),
+                    ),
+                  ],
+                ),
+              ),
             ),
+          ),
+          footer: ClipRRect(
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(24),
+            ),
+            child: Container(
+              height: AppSize.headerHeight,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                border: Border(
+                  top: BorderSide(color: Colors.grey.shade300),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    GestureDetector(
+                      onTap: _clearForm,
+                      child: Container(
+                        padding: const EdgeInsets.only(bottom: 1.0),
+                        decoration: const BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(
+                              width: 1.0,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                        child: const Text('Clear'),
+                      ),
+                    ),
+                    const SizedBox(width: 32),
+                    ValueListenableBuilder<bool>(
+                      valueListenable: _isSubmittingNotifier,
+                      builder: (sheetContext, isSubmitting, _) {
+                        return FilledButton(
+                          style: const ButtonStyle(
+                            backgroundColor: WidgetStatePropertyAll(
+                              AppColor.primaryColor,
+                            ),
+                            padding: WidgetStatePropertyAll(
+                              EdgeInsets.symmetric(
+                                horizontal: 48,
+                                vertical: 20,
+                              ),
+                            ),
+                          ),
+                          onPressed: isSubmitting
+                              ? null
+                              : () async {
+                                  final ok = await _submitAppointment();
+                                  if (ok && sheetContext.mounted) {
+                                    Navigator.pop(sheetContext);
+                                  }
+                                },
+                          child: isSubmitting
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Text('Save'),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      iconSize: 20,
+      icon: const Icon(IconsaxPlusLinear.calendar_add),
+    );
+  }
 
-            //Header of the sheet
-            header: ClipRRect(
-              borderRadius: BorderRadius.only(topLeft: Radius.circular(24)),
-              child: Container(
-                height: AppSize.headerHeight,
-                color: AppColor.secondaryColor,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 24,
-                  ),
-                  child: Row(
+  Widget _buildSideSheetContent(int resetCount) {
+    const double formBorderRadius = 12;
+
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 24, 32, 24),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              const SectionDivider(
+                sectionTitle: 'Patient Details',
+              ),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final isNarrow = constraints.maxWidth < 720;
+                  final fieldsSection = Column(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
                         children: [
-                          SvgPicture.asset(
-                            'assets/icons/calendar-plus.svg',
-                            colorFilter: ColorFilter.mode(AppColor.textColorDark, BlendMode.srcIn),
-                            width: 18,
-                            height: 18,
+                          Expanded(
+                            child: TextFormField(
+                              autofocus: true,
+                              controller: _patientFirstNameController,
+                              validator: (val) =>
+                                  (val == null || val.trim().isEmpty)
+                                      ? 'Required'
+                                      : null,
+                              decoration: InputDecoration(
+                                alignLabelWithHint: true,
+                                contentPadding: const EdgeInsets.only(left: 16),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide: const BorderSide(
+                                    color: AppColor.formFieldColor,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide: const BorderSide(
+                                    color: AppColor.brandColor,
+                                  ),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide: const BorderSide(color: Colors.red),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide: const BorderSide(color: Colors.red),
+                                ),
+                                fillColor: Colors.grey.shade100,
+                                filled: true,
+                                label: RichText(
+                                  text: const TextSpan(
+                                    text: 'First Name',
+                                    style: TextStyle(
+                                      fontFamily: 'DMSans',
+                                      color: AppColor.textColorDark,
+                                      fontSize: 14,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text: ' *',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          SizedBox(
-                            width: 8,
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: TextFormField(
+                              controller: _patientLastNameController,
+                              validator: (val) =>
+                                  (val == null || val.trim().isEmpty)
+                                      ? 'Required'
+                                      : null,
+                              decoration: InputDecoration(
+                                alignLabelWithHint: true,
+                                contentPadding: const EdgeInsets.only(left: 16),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide: const BorderSide(
+                                    color: AppColor.formFieldColor,
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide: const BorderSide(
+                                    color: AppColor.brandColor,
+                                  ),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide: const BorderSide(color: Colors.red),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius:
+                                      BorderRadius.circular(formBorderRadius),
+                                  borderSide: const BorderSide(color: Colors.red),
+                                ),
+                                fillColor: Colors.grey.shade100,
+                                filled: true,
+                                label: RichText(
+                                  text: const TextSpan(
+                                    style: TextStyle(
+                                      fontFamily: 'DMSans',
+                                      color: AppColor.textColorDark,
+                                      fontSize: 14,
+                                    ),
+                                    text: 'Last Name',
+                                    children: [
+                                      TextSpan(
+                                        text: ' *',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          Text(
-                            'Quick Appointment',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                          const SizedBox(width: 20),
+                          Expanded(
+                            child: DatePickerField(
+                              key: ValueKey("dob_$resetCount"),
+                              requiredField: true,
+                              labelText: 'Date of Birth',
+                              firstDate: DateTime(1900),
+                              lastDate: DateTime.now(),
+                              controller: _dobController,
+                            ),
                           ),
                         ],
                       ),
-                      IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.close))
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            //Footer of the sheet
-            footer: ClipRRect(
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(24),
-              ),
-              child: Container(
-                height: AppSize.headerHeight,
-                decoration: BoxDecoration(color: Colors.grey.shade200, border: Border(top: BorderSide(color: Colors.grey.shade300))),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pop(context);
-                        },
-                        child: Container(
-                          // optional
-                          padding: const EdgeInsets.only(bottom: 1.0),
-                          decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 1.0, color: Colors.black87))),
-                          child: Text('Clear'),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 32,
-                      ),
-                      FilledButton(
-                        style: ButtonStyle(
-                            backgroundColor: WidgetStateProperty.resolveWith((states) {
-                              if (states.contains(WidgetState.hovered)) {
-                                return AppColor.primaryColor;
-                              }
-                              return AppColor.primaryColor;
-                            }),
-                            padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 48, vertical: 20))),
-                        onPressed: () {
-                          _submitAppointment();
-                          Navigator.pop(context);
-                        },
-                        child: Text('Save'),
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          );
-        },
-        iconSize: 20,
-        icon: Icon(IconsaxPlusLinear.calendar_add));
-  }
-
-  Widget _buildSideSheetContent() {
-    final double formBorderRadius = 12;
-
-    return SingleChildScrollView(
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(24, 24, 32, 24),
-        child: Form(
-          child: Column(
-            children: [
-              SectionDivider(
-                sectionTitle: 'Patient Details',
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  HoverProfileImage(),
-                  SizedBox(width: 32),
-                  SizedBox(
-                    height: 90,
-                    child: VerticalDivider(
-                      width: 1,
-                      thickness: 1,
-                      color: AppColor.uiLightGrey,
-                    ),
-                  ),
-                  SizedBox(width: 32),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              //First Name
-                              child: TextFormField(
-                                autofocus: true,
-                                controller: _patientFirstNameController,
-                                decoration: InputDecoration(
-                                  alignLabelWithHint: true,
-                                  contentPadding: EdgeInsets.only(left: 16),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(formBorderRadius),
-                                    borderSide: BorderSide(
-                                      color: AppColor.formFieldColor,
-                                    ),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      formBorderRadius,
-                                    ),
-                                    borderSide: BorderSide(
-                                      color: AppColor.brandColor,
-                                    ),
-                                  ),
-                                  fillColor: Colors.grey.shade100,
-                                  filled: true,
-                                  label: RichText(
-                                    text: TextSpan(
-                                      text: 'First Name',
-                                      style: TextStyle(
-                                        fontFamily: 'DMSans'
-                                      ),
-                                      children: [TextSpan(text: ' *', style: TextStyle(color: Colors.red))],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 20),
-                            Expanded(
-                              //Last Name
-                              child: TextFormField(
-                                controller: _patientLastNameController,
-                                decoration: InputDecoration(
-                                  alignLabelWithHint: true,
-                                  contentPadding: EdgeInsets.only(left: 16),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(formBorderRadius),
-                                    borderSide: BorderSide(color: AppColor.formFieldColor),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(formBorderRadius), borderSide: BorderSide(color: AppColor.brandColor)),
-                                  fillColor: Colors.grey.shade100,
-                                  filled: true,
-                                  label: RichText(
-                                    text: TextSpan(
-                                      style: TextStyle(
-                                        fontFamily: 'DMSans'
-                                      ),
-                                      text: 'Last Name',
-                                      children: [TextSpan(text: ' *', style: TextStyle(color: Colors.red))],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 20),
-                            Expanded(
-                              child: DatePickerField(
-                                key: ValueKey("dob"),
-                                requiredField: true,
-                                labelText: 'Date of Birth',
-                                firstDate: DateTime(1900),
-                                lastDate: DateTime.now(),
-                                controller: _dobController,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(
-                          height: 16,
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            ChoiceChips(
-                              key: ValueKey("gender"),
-                              options: ['Male', 'Female', 'Unknown'],
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Flexible(
+                            child: ChoiceChips(
+                              key: ValueKey("gender_$resetCount"),
+                              options: const ['Male', 'Female', 'Unknown'],
                               initialChoice: 'Unknown',
                               title: 'Choose a Gender',
                               onSelected: (selected) {
-                                setState(() {
-                                  _selectedGender = selected;
-                                });
+                                _selectedGender = selected;
                               },
                             ),
-                            SizedBox(width: 20),
-                            FilledButton(
-                              style: ButtonStyle(
-                                  backgroundColor: WidgetStateProperty.resolveWith((states) {
-                                    if (states.contains(WidgetState.hovered)) {
-                                      return AppColor.brandSecondaryColor;
-                                    }
-                                    return AppColor.primaryColor;
-                                  }),
-                                  padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 48, vertical: 20))),
-                              onPressed: () {},
-                              child: Text('Search'),
-                            )
-                          ],
-                        ),
+                          ),
+                          const SizedBox(width: 20),
+                          FilledButton(
+                            style: ButtonStyle(
+                              backgroundColor: WidgetStateProperty.resolveWith(
+                                (states) {
+                                  if (states.contains(WidgetState.hovered)) {
+                                    return AppColor.brandSecondaryColor;
+                                  }
+                                  return AppColor.primaryColor;
+                                },
+                              ),
+                              padding: const WidgetStatePropertyAll(
+                                EdgeInsets.symmetric(
+                                  horizontal: 48,
+                                  vertical: 20,
+                                ),
+                              ),
+                            ),
+                            onPressed: _searchExistingPatient,
+                            child: const Text('Search'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+
+                  if (isNarrow) {
+                    return Column(
+                      children: [
+                        const HoverProfileImage(),
+                        const SizedBox(height: 24),
+                        fieldsSection,
                       ],
-                    ),
-                  ),
-                ],
+                    );
+                  }
+
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const HoverProfileImage(),
+                      const SizedBox(width: 32),
+                      const SizedBox(
+                        height: 90,
+                        child: VerticalDivider(
+                          width: 1,
+                          thickness: 1,
+                          color: AppColor.uiLightGrey,
+                        ),
+                      ),
+                      const SizedBox(width: 32),
+                      Expanded(child: fieldsSection),
+                    ],
+                  );
+                },
               ),
-              SizedBox(
-                height: 60,
-              ),
-              //Patient Contact Details
-              SectionDivider(sectionTitle: 'Patient Contact Details'),
+              const SizedBox(height: 60),
+              // Patient Contact Details
+              const SectionDivider(sectionTitle: 'Patient Contact Details'),
               Row(
                 children: [
-                  //Cell Number
                   Expanded(
                     child: InternationalCodeDropdown(
+                      key: ValueKey("cell_$resetCount"),
                       controller: _patientCellNumController,
                       hintText: 'Cell Number',
+                      onChanged: (code) {
+                        if (code != null) _cellIsdCode = code;
+                      },
                     ),
                   ),
-                  SizedBox(
-                    width: 20,
-                  ),
-                  //Home Number
+                  const SizedBox(width: 20),
                   Expanded(
                     child: InternationalCodeDropdown(
+                      key: ValueKey("home_$resetCount"),
                       controller: _patientHomeNumController,
                       hintText: 'Home Number',
+                      onChanged: (code) {
+                        if (code != null) _homeIsdCode = code;
+                      },
                     ),
                   ),
-                  SizedBox(
-                    width: 20,
-                  ),
-                  //Work Number
+                  const SizedBox(width: 20),
                   Expanded(
                     child: InternationalCodeDropdown(
+                      key: ValueKey("work_$resetCount"),
                       controller: _patientWorkNumController,
                       hintText: 'Work Number',
+                      onChanged: (code) {
+                        if (code != null) _workIsdCode = code;
+                      },
                     ),
                   ),
                 ],
               ),
-              SizedBox(
-                height: 20,
-              ),
+              const SizedBox(height: 20),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -493,206 +765,184 @@ class _QuickAppointmentState extends State<QuickAppointment> {
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
                         alignLabelWithHint: true,
-                        contentPadding: EdgeInsets.only(left: 16),
+                        contentPadding: const EdgeInsets.only(left: 16),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(formBorderRadius),
-                          borderSide: BorderSide(color: AppColor.formFieldColor),
+                          borderSide: const BorderSide(
+                            color: AppColor.formFieldColor,
+                          ),
                         ),
-                        focusedBorder:
-                            OutlineInputBorder(borderRadius: BorderRadius.circular(formBorderRadius), borderSide: BorderSide(color: AppColor.brandColor)),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(formBorderRadius),
+                          borderSide: const BorderSide(
+                            color: AppColor.brandColor,
+                          ),
+                        ),
                         fillColor: Colors.grey.shade100,
                         filled: true,
                         labelText: 'Email ID',
                         hintText: 'name@email.com',
-                        hintStyle: TextStyle(
+                        hintStyle: const TextStyle(
                           color: AppColor.textColorLight,
                           fontSize: 14,
                         ),
-                        labelStyle: TextStyle(
-                          fontSize: 14,
-                        ),
+                        labelStyle: const TextStyle(fontSize: 14),
                       ),
                     ),
                   ),
-                  SizedBox(width: 20),
+                  const SizedBox(width: 20),
                   Expanded(
                     child: ChoiceChips(
-                      key: ValueKey("Authorization"),
+                      key: ValueKey("Authorization_$resetCount"),
                       onSelected: (selected) {
-                        setState(() {
-                          _selectedAuth = selected;
-                        });
+                        _selectedAuth = selected;
                       },
-                      options: ['Email', 'Phone', 'Text'],
+                      options: const ['Email', 'Phone', 'Text'],
                       initialChoice: 'Phone',
                       title: 'Authorization to Contact Patient on',
                     ),
                   ),
                 ],
               ),
-              SizedBox(
-                height: 60,
-              ),
-
+              const SizedBox(height: 60),
               // Case Details
-              SectionDivider(sectionTitle: 'Case Details'),
+              const SectionDivider(sectionTitle: 'Case Details'),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: CustomDropdownWidget(
+                      key: ValueKey("caseType_$resetCount"),
                       items: caseTypeOptions,
                       hintText: 'Case Type',
                       onChanged: (value) {
-                        setState(
-                          () {
-                            _selectedCaseType = value;
-                          },
-                        );
+                        _selectedCaseType = value;
                       },
                     ),
                   ),
-                  SizedBox(
-                    width: 20,
-                  ),
+                  const SizedBox(width: 20),
                   Expanded(
                     child: CustomDropdownWidget(
+                      key: ValueKey("incidentType_$resetCount"),
                       items: incidentTypeOptions,
                       hintText: 'Incident Type',
                       onChanged: (value) {
-                        setState(
-                          () {
-                            _selectedIncidentType = value;
-                          },
-                        );
+                        _selectedIncidentType = value;
                       },
                     ),
                   ),
-                  SizedBox(
-                    width: 20,
-                  ),
+                  const SizedBox(width: 20),
                   Expanded(
                     child: DatePickerField(
+                      key: ValueKey("incidentDate_$resetCount"),
                       labelText: 'Date of Incident',
                       firstDate: DateTime(1900),
                       lastDate: DateTime.now(),
                       controller: _dateOfIncidentController,
                     ),
-                  )
+                  ),
                 ],
               ),
-              SizedBox(
-                height: 60,
-              ),
-              // Case Details
-              SectionDivider(sectionTitle: 'Book Appointment'),
+              const SizedBox(height: 60),
+              // Book Appointment
+              const SectionDivider(sectionTitle: 'Book Appointment'),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: CustomDropdownWidget(
+                      key: ValueKey("aptType_$resetCount"),
                       items: appointmentTypeOptions,
                       hintText: 'Appointment Type',
                       onChanged: (value) {
-                        setState(
-                          () {
-                            _selectedAppointmentType = value;
-                          },
-                        );
+                        _selectedAppointmentType = value;
                       },
                     ),
                   ),
-                  SizedBox(
-                    width: 20,
-                  ),
+                  const SizedBox(width: 20),
                   Expanded(
                     child: CustomDropdownWidget(
+                      key: ValueKey("provider_$resetCount"),
                       items: providerOptions,
                       hintText: 'Provider',
                       onChanged: (value) {
-                        setState(
-                          () {
-                            _selectedProvider = value;
-                          },
-                        );
+                        _selectedProvider = value;
                       },
                     ),
                   ),
-                  SizedBox(
-                    width: 20,
-                  ),
+                  const SizedBox(width: 20),
                   Expanded(
                     child: DatePickerField(
+                      key: ValueKey("aptDate_$resetCount"),
                       controller: _appointmentDateController,
                       labelText: 'Date of Appointment',
                       firstDate: DateTime(1900),
                       lastDate: DateTime(DateTime.now().year + 1),
                     ),
                   ),
-                  SizedBox(
-                    width: 20,
-                  ),
+                  const SizedBox(width: 20),
                   Expanded(
-                    //flex: 1,
                     child: CustomDropdownWidget(
+                      key: ValueKey("reason_$resetCount"),
                       items: reasonVisitOptions,
                       hintText: 'Reason of Visit',
                       onChanged: (value) {
-                        setState(
-                          () {
-                            _selectedReasonOfVisit = value;
-                          },
-                        );
+                        _selectedReasonOfVisit = value;
                       },
                     ),
                   ),
                 ],
               ),
-              SizedBox(
-                height: 20,
-              ),
-              //Apointment Slots
+              const SizedBox(height: 20),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: ChoiceChips(
-                        key: ValueKey("AppointmentTime"),
-                        initialChoice: '',
-                        onSelected: (selected) {
-                          setState(() {
-                            _selectedAppointmentTime = selected;
-                          });
-                        },
-                        options: ['10:00 AM', '11:00 AM', '12:00 AM', '1:00 PM', '2:00 PM', '3:00 PM', '4:00 PM', '5:00 PM', '6:00 PM', '7:00 PM', '8:00 PM'],
-                        title: 'Choose the appointment time'),
+                      key: ValueKey("AppointmentTime_$resetCount"),
+                      initialChoice: '',
+                      onSelected: (selected) {
+                        _selectedAppointmentTime = selected;
+                      },
+                      options: const [
+                        '10:00 AM',
+                        '11:00 AM',
+                        '12:00 PM',
+                        '1:00 PM',
+                        '2:00 PM',
+                        '3:00 PM',
+                        '4:00 PM',
+                        '5:00 PM',
+                        '6:00 PM',
+                        '7:00 PM',
+                        '8:00 PM',
+                      ],
+                      title: 'Choose the appointment time',
+                    ),
                   ),
                 ],
               ),
-              SizedBox(
-                height: 60,
-              ),
+              const SizedBox(height: 60),
               TextFormField(
                 controller: _appointmentMemoController,
                 keyboardType: TextInputType.multiline,
                 maxLines: 3,
                 decoration: InputDecoration(
                   alignLabelWithHint: true,
-                  contentPadding: EdgeInsets.only(left: 16, top: 24),
+                  contentPadding: const EdgeInsets.only(left: 16, top: 24),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(formBorderRadius),
-                    borderSide: BorderSide(color: AppColor.formFieldColor),
+                    borderSide: const BorderSide(color: AppColor.formFieldColor),
                   ),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(formBorderRadius), borderSide: BorderSide(color: AppColor.brandColor)),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(formBorderRadius),
+                    borderSide: const BorderSide(color: AppColor.brandColor),
+                  ),
                   fillColor: Colors.grey.shade100,
                   filled: true,
                   labelText: 'Appointment Memo',
-                  hintStyle: TextStyle(
-                    fontSize: 14,
-                  ),
-                  labelStyle: TextStyle(
-                    fontSize: 14,
-                  ),
+                  hintStyle: const TextStyle(fontSize: 14),
+                  labelStyle: const TextStyle(fontSize: 14),
                 ),
               ),
             ],

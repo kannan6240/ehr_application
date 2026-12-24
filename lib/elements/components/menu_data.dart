@@ -1,6 +1,7 @@
 import 'package:ehr_application/pages/office_dashboard.dart';
 import 'package:ehr_application/pages/provider_dashboard.dart';
 import 'package:ehr_application/pages/virtual_office.dart';
+import 'package:flutter/widgets.dart';
 
 
 final List<List<Map<String, dynamic>>> subMenuItems = [
@@ -9,17 +10,17 @@ final List<List<Map<String, dynamic>>> subMenuItems = [
     {
       'icon': 'assets/icons/menu-icons/office-dashboard.svg',
       'title': 'Office Dashboard',
-      'page': OfficeDashboard(),
+      'pageBuilder': () => const OfficeDashboard(),
     },
     {
       'icon': 'assets/icons/menu-icons/virtual-office.svg',
       'title': 'Virtual Office',
-      'page': VirtualOffice(),
+      'pageBuilder': () => const VirtualOffice(),
     },
     {
       'icon': 'assets/icons/menu-icons/provider-dashboard.svg',
       'title': 'Provider Dashboard',
-      'page': ProviderDashboard(),
+      'pageBuilder': () => const ProviderDashboard(),
     },
     {
       'icon': 'assets/icons/menu-icons/case-management-dashboard.svg',
@@ -92,7 +93,7 @@ final List<List<Map<String, dynamic>>> subMenuItems = [
       'title': 'Manage Payors'
     },
     {
-      'icon': 'assets/icons/menu-icons/asc-performance-report.svg',
+      'icon': 'assets/icons/menu-icons/manage-partner-organizations.svg',
       'title': 'Manage Partner Organization'
     },
     {
@@ -116,11 +117,6 @@ final List<List<Map<String, dynamic>>> subMenuItems = [
       'title': 'E-Prescription'
     },
   ],
-  [
-    {
-      'title': '',
-    }
-  ]
 ];
 
 String getTitle(int mainIndex, int subIndex) {
