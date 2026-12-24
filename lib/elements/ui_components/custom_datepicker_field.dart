@@ -1,4 +1,5 @@
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -24,25 +25,23 @@ class DatePickerField extends StatefulWidget {
 }
 
 class DatePickerFieldState extends State<DatePickerField> {
-  late TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.text = ''; // Make the field initially empty
-  }
-
-   TextEditingController get controller => _controller; // Add this getter
-
   Future<void> _pickDate(BuildContext context) async {
-    DateTime? pickedDate = await showDatePicker(
+    DateTime initialDate =
+        DateTime.tryParse(widget.controller.text.trim()) ?? DateTime.now();
+    if (initialDate.isBefore(widget.firstDate)) {
+      initialDate = widget.firstDate;
+    } else if (initialDate.isAfter(widget.lastDate)) {
+      initialDate = widget.lastDate;
+    }
+
+    final DateTime? pickedDate = await showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: initialDate,
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
     );
 
-    if (pickedDate != null) {
+    if (pickedDate != null && mounted) {
       setState(() {
         widget.controller.text = DateFormat('yyyy-MM-dd').format(pickedDate);
       });
@@ -51,103 +50,116 @@ class DatePickerFieldState extends State<DatePickerField> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-        onTap: () {
-          _pickDate(context);
-        },
-        child: TextFormField(
-          keyboardType:TextInputType.datetime,
-          controller: widget.controller,
-          readOnly: false, // Allow typing
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(10),
-            _DateInputFormatter(),
-          ],
-          decoration: InputDecoration(
-            suffixIcon: IconButton(
-              onPressed: () {
-                _pickDate(context);
-              },
-              icon: const Icon(Icons.calendar_month),
+    return TextFormField(
+      keyboardType: TextInputType.datetime,
+      controller: widget.controller,
+      readOnly: false,
+      validator: widget.requiredField
+          ? (value) =>
+              (value == null || value.trim().isEmpty) ? 'Required' : null
+          : null,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        LengthLimitingTextInputFormatter(10),
+        _DateInputFormatter(
+          minYear: widget.firstDate.year,
+          maxYear: widget.lastDate.year,
+        ),
+      ],
+      decoration: InputDecoration(
+        suffixIcon: IconButton(
+          onPressed: () => _pickDate(context),
+          icon: const Icon(Icons.calendar_month),
+        ),
+        alignLabelWithHint: true,
+        contentPadding: const EdgeInsets.only(left: 16),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColor.formFieldColor),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: AppColor.brandColor),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.red),
+        ),
+        fillColor: Colors.grey.shade100,
+        filled: true,
+        label: RichText(
+          text: TextSpan(
+            text: widget.labelText,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 14,
+              fontFamily: 'DMSans',
             ),
-            alignLabelWithHint: true,
-            contentPadding: const EdgeInsets.only(left: 16),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: AppColor.formFieldColor),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.blue),
-            ),
-            fillColor: Colors.grey.shade100,
-            filled: true,
-            label: RichText(
-              text: TextSpan(
-                text: widget.labelText,
-                style: const TextStyle(color: Colors.black, fontSize: 14, fontFamily: 'DMSans'),
-                children: widget.requiredField
-                    ? const [
-                        TextSpan(
-                            text: ' *', style: TextStyle(color: Colors.red)),
-                      ]
-                    : [],
-              ),
-            ),
+            children: widget.requiredField
+                ? const [
+                    TextSpan(text: ' *', style: TextStyle(color: Colors.red)),
+                  ]
+                : [],
           ),
         ),
-      
+      ),
     );
   }
 }
 
 class _DateInputFormatter extends TextInputFormatter {
+  final int minYear;
+  final int maxYear;
+
+  _DateInputFormatter({
+    required this.minYear,
+    required this.maxYear,
+  });
+
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue, TextEditingValue newValue) {
-    // Extract only digits
-    String newText = newValue.text.replaceAll(RegExp(r'\D'), '');
-
-    // Add dashes based on the length of the input
-    if (newText.length > 2 && newText.length <= 4) {
-      newText = '${newText.substring(0, 2)}-${newText.substring(2)}';
-    } else if (newText.length > 4) {
-      newText =
-          '${newText.substring(0, 2)}-${newText.substring(2, 4)}-${newText.substring(4)}';
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String digits = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
     }
 
-    // Clamp the day (dd)
-    if (newText.length >= 2) {
-      String day = newText.substring(0, 2);
-      int clampedDay = int.parse(day).clamp(1, 30);
-      newText = clampedDay.toString().padLeft(2, '0') + newText.substring(2);
+    if (digits.length >= 4) {
+      final year = int.parse(digits.substring(0, 4)).clamp(minYear, maxYear);
+      digits = year.toString().padLeft(4, '0') + digits.substring(4);
     }
 
-    // Clamp the month (MM)
-    if (newText.length >= 5) {
-      String month = newText.substring(3, 5);
-      int clampedMonth = int.parse(month).clamp(1, 12);
-      newText = newText.substring(0, 3) +
-          clampedMonth.toString().padLeft(2, '0') +
-          newText.substring(5);
+    if (digits.length >= 6) {
+      final month = int.parse(digits.substring(4, 6)).clamp(1, 12);
+      digits = digits.substring(0, 4) +
+          month.toString().padLeft(2, '0') +
+          digits.substring(6);
     }
 
-    // Clamp the year (yyyy) only when it's fully entered
-    if (newText.length == 10) {
-      String year = newText.substring(6);
-      int clampedYear = int.parse(year).clamp(1900, DateTime.now().year);
-      newText = newText.substring(0, 6) + clampedYear.toString();
+    if (digits.length == 8) {
+      final day = int.parse(digits.substring(6, 8)).clamp(1, 31);
+      digits = digits.substring(0, 6) + day.toString().padLeft(2, '0');
     }
 
-    // Limit the text length to 10 characters (dd-MM-yyyy)
-    if (newText.length > 10) {
-      newText = newText.substring(0, 10);
+    String formatted;
+    if (digits.length <= 4) {
+      formatted = digits;
+    } else if (digits.length <= 6) {
+      formatted = '${digits.substring(0, 4)}-${digits.substring(4)}';
+    } else {
+      formatted =
+          '${digits.substring(0, 4)}-${digits.substring(4, 6)}-${digits.substring(6)}';
     }
 
     return TextEditingValue(
-      text: newText,
-      selection: TextSelection.collapsed(offset: newText.length),
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 }

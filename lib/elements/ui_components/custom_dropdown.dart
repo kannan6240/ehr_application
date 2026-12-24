@@ -1,5 +1,6 @@
 import 'package:animated_custom_dropdown/custom_dropdown.dart';
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class CustomDropdownWidget extends StatefulWidget {
@@ -32,18 +33,24 @@ class _CustomDropdownWidgetState extends State<CustomDropdownWidget> {
     _selectedItem = widget.initialValue;
   }
 
-  final controller = SingleSelectController<String>(null);
-
   @override
   Widget build(BuildContext context) {
     return MouseRegion(
       cursor: SystemMouseCursors.click,
-      onHover: (_) => setState(() {
-        _isHovered = true;
-      }),
-      onExit: (_) => setState(() {
-        _isHovered = false;
-      }),
+      onEnter: (_) {
+        if (!_isHovered) {
+          setState(() {
+            _isHovered = true;
+          });
+        }
+      },
+      onExit: (_) {
+        if (_isHovered) {
+          setState(() {
+            _isHovered = false;
+          });
+        }
+      },
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.centerLeft,
@@ -111,7 +118,7 @@ class _CustomDropdownWidgetState extends State<CustomDropdownWidget> {
                   gradient: LinearGradient(
                     colors: [
                       Colors.transparent,
-                      Colors.grey.shade100
+                      _isHovered ? Colors.grey.shade200 : Colors.grey.shade100,
                     ], // Top color
                     stops: [0.5, 0.5], // Abrupt stop to make a sharp transition
                     begin: Alignment.topCenter, // Start from the top center

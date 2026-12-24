@@ -1,29 +1,45 @@
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class YourDRSCheckboxWithText extends StatefulWidget {
   final String labelText;
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
 
-  const YourDRSCheckboxWithText({super.key, required this.labelText});
+  const YourDRSCheckboxWithText({
+    super.key,
+    required this.labelText,
+    this.value,
+    this.onChanged,
+  });
 
   @override
   YourDRSCheckboxWithTextState createState() => YourDRSCheckboxWithTextState();
 }
 
 class YourDRSCheckboxWithTextState extends State<YourDRSCheckboxWithText> {
-  bool isChecked = false;
+  bool _internalChecked = false;
+
+  bool get _effectiveValue => widget.value ?? _internalChecked;
+
+  void _handleChanged(bool nextValue) {
+    if (widget.value == null) {
+      setState(() {
+        _internalChecked = nextValue;
+      });
+    }
+    widget.onChanged?.call(nextValue);
+  }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        setState(() {
-          isChecked = !isChecked;
-        });
-      },
+      onTap: () => _handleChanged(!_effectiveValue),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Checkbox(
               fillColor: WidgetStateProperty.resolveWith(
@@ -41,11 +57,11 @@ class YourDRSCheckboxWithTextState extends State<YourDRSCheckboxWithText> {
                 width: 2,
                 style: BorderStyle.solid,
               ),
-              value: isChecked,
+              value: _effectiveValue,
               onChanged: (bool? value) {
-                setState(() {
-                  isChecked = value!;
-                });
+                if (value != null) {
+                  _handleChanged(value);
+                }
               },
             ),
             Text(widget.labelText),
@@ -57,15 +73,23 @@ class YourDRSCheckboxWithTextState extends State<YourDRSCheckboxWithText> {
 }
 
 class YourDRSCheckboxOnly extends StatefulWidget {
+  final bool? value;
+  final ValueChanged<bool>? onChanged;
 
-  const YourDRSCheckboxOnly({super.key});
+  const YourDRSCheckboxOnly({
+    super.key,
+    this.value,
+    this.onChanged,
+  });
 
   @override
   YourDRSCheckboxOnlyState createState() => YourDRSCheckboxOnlyState();
 }
 
 class YourDRSCheckboxOnlyState extends State<YourDRSCheckboxOnly> {
-  bool isChecked = false;
+  bool _internalChecked = false;
+
+  bool get _effectiveValue => widget.value ?? _internalChecked;
 
   @override
   Widget build(BuildContext context) {
@@ -80,16 +104,20 @@ class YourDRSCheckboxOnlyState extends State<YourDRSCheckboxOnly> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(6),
       ),
-      side: BorderSide(
+      side: const BorderSide(
         color: Colors.grey,
         width: 2,
         style: BorderStyle.solid,
       ),
-      value: isChecked,
+      value: _effectiveValue,
       onChanged: (bool? value) {
-        setState(() {
-          isChecked = value!;
-        });
+        if (value == null) return;
+        if (widget.value == null) {
+          setState(() {
+            _internalChecked = value;
+          });
+        }
+        widget.onChanged?.call(value);
       },
     );
   }

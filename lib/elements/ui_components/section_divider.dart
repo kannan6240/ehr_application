@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class SectionDivider extends StatelessWidget {
@@ -11,8 +12,8 @@ class SectionDivider extends StatelessWidget {
         Row(
           children: [
             Text(
-              '$sectionTitle',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              sectionTitle ?? '',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
             Expanded(
                 child: Divider(

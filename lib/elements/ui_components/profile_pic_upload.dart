@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class HoverProfileImage extends StatefulWidget {
@@ -19,14 +20,18 @@ class HoverProfileImageState extends State<HoverProfileImage> {
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         onEnter: (_) {
-          setState(() {
-            isHovered = true;
-          });
+          if (!isHovered) {
+            setState(() {
+              isHovered = true;
+            });
+          }
         },
         onExit: (_) {
-          setState(() {
-            isHovered = false;
-          });
+          if (isHovered) {
+            setState(() {
+              isHovered = false;
+            });
+          }
         },
         child: Stack(
           alignment: Alignment.center,

@@ -1,5 +1,6 @@
 import 'package:ehr_application/elements/ui_components/checkbox.dart';
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_multi_formatter/formatters/masked_input_formatter.dart';
 
@@ -38,7 +39,7 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
   @override
   void initState() {
     super.initState();
-    _selectedItem = widget.initialValue;
+    _selectedItem = widget.initialValue ?? _countryCodes.first;
   }
 
   @override
@@ -79,7 +80,7 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
                   filled: true,
                 ),
                 // Initial Value
-                initialValue: '+1 (USA)',
+                initialValue: _selectedItem,
                 // Down Arrow Icon
                 icon: const Icon(Icons.keyboard_arrow_down),
                 // Array list of items
@@ -93,8 +94,9 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
                 // change button value to selected value
                 onChanged: (String? newValue) {
                   setState(() {
-                    _selectedItem = newValue!;
+                    _selectedItem = newValue;
                   });
+                  widget.onChanged?.call(newValue);
                 },
               ),
 
@@ -139,13 +141,10 @@ class _InternationalCodeDropdownState extends State<InternationalCodeDropdown> {
             autocorrect: false,
             inputFormatters: [MaskedInputFormatter('(###) ###-####')],
             decoration: InputDecoration(
-              suffix: SizedBox(
-                width: 32,
-                height: 10,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 16.0),
-                  child: YourDRSCheckboxOnly(),
-                ),
+              suffixIcon: const SizedBox(
+                width: 40,
+                height: 36,
+                child: YourDRSCheckboxOnly(),
               ),
               labelText: widget.hintText,
               labelStyle: TextStyle(

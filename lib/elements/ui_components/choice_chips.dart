@@ -1,4 +1,5 @@
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class ChoiceChips extends StatefulWidget {
@@ -26,6 +27,14 @@ class _ChoiceChipsState extends State<ChoiceChips> {
   void initState() {
     super.initState();
     selectedChoice = widget.initialChoice;
+  }
+
+  @override
+  void didUpdateWidget(covariant ChoiceChips oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialChoice != widget.initialChoice) {
+      selectedChoice = widget.initialChoice;
+    }
   }
 
   @override
@@ -61,5 +70,5 @@ class _ChoiceChipsState extends State<ChoiceChips> {
       ],
     );
   }
-  String get selectedGender => selectedChoice;
+  String get selectedValue => selectedChoice;
 }

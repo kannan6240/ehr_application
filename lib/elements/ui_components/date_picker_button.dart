@@ -1,4 +1,5 @@
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
@@ -24,6 +25,14 @@ class DatePickerButtonState extends State<DatePickerButton> {
   void initState() {
     super.initState();
     _selectedDate = widget.initialDate;
+  }
+
+  @override
+  void didUpdateWidget(covariant DatePickerButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialDate != widget.initialDate) {
+      _selectedDate = widget.initialDate;
+    }
   }
 
   String _formatDate(DateTime date) {

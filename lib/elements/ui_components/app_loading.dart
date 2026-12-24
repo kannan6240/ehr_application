@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class AppLoading extends StatefulWidget {
@@ -31,7 +32,9 @@ class AppLoadingState extends State<AppLoading>
       value: 1.0,
     );
 
-    _startSequence();
+    if (widget.onFinished != null) {
+      _startSequence();
+    }
   }
 
   Future<void> _startSequence() async {
@@ -57,8 +60,6 @@ class AppLoadingState extends State<AppLoading>
     return FadeTransition(
       opacity: _fadeController,
       child: Container(
-        width: double.infinity,
-        height: double.infinity,
         color: Colors.white,
         child: Center(
           child: Image.asset(
