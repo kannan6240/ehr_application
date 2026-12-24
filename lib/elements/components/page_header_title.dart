@@ -1,4 +1,5 @@
 import 'package:ehr_application/elements/ui_components/app_state.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
 class PageHeaderTitle extends StatelessWidget {

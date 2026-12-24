@@ -1,4 +1,5 @@
 import 'package:figma_squircle_updated/figma_squircle.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -58,7 +59,7 @@ class AppSpacing {
 }
 
 ThemeData primaryTheme = ThemeData(
-  fontFamily: 'DM Sans',
+  fontFamily: 'DMSans',
   textTheme: GoogleFonts.dmSansTextTheme(),
   checkboxTheme: CheckboxThemeData(
     checkColor: WidgetStateColor.resolveWith((states) => Colors.white),

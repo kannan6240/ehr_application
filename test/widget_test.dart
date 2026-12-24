@@ -1,29 +1,74 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:ehr_application/elements/ui_components/appointment_info_chip.dart';
+import 'package:ehr_application/elements/ui_components/checkbox.dart';
+import 'package:ehr_application/users/user_model.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MaterialApp());
+  test('User.fromJson parses int and string IDs and omits password in toJson', () {
+    final userFromInt = User.fromJson({
+      'user_id': 42,
+      'user_name': 'Jane Doe',
+      'user_email': 'jane@example.com',
+      'user_password': 'secret',
+    });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(userFromInt.user_id, 42);
+    expect(userFromInt.user_name, 'Jane Doe');
+    expect(userFromInt.toJson().containsKey('user_password'), isFalse);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    final userFromNull = User.fromJson({
+      'user_id': null,
+      'user_name': null,
+      'user_email': null,
+    });
+    expect(userFromNull.user_id, 0);
+    expect(userFromNull.user_name, '');
+  });
+
+  testWidgets('AppointmentInfoChip renders variant and fallback',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              AppointmentInfoChip(variant: 'np'),
+              AppointmentInfoChip(variant: '   '),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('NP'), findsOneWidget);
+    expect(find.text('N/A'), findsOneWidget);
+  });
+
+  testWidgets('YourDRSCheckboxWithText triggers onChanged callback',
+      (WidgetTester tester) async {
+    bool checked = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) {
+              return YourDRSCheckboxWithText(
+                labelText: 'Remember me',
+                value: checked,
+                onChanged: (val) => setState(() => checked = val),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(checked, isFalse);
+    await tester.tap(find.text('Remember me'));
     await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(checked, isTrue);
   });
 }
