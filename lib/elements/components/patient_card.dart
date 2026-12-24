@@ -1,6 +1,7 @@
 import 'package:ehr_application/elements/ui_components/appointment_info_chip.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
@@ -12,6 +13,10 @@ class PatientCard extends StatelessWidget {
   final String providerName;
   final String appointmentTime;
   final String appointmentType;
+  final String? appointmentDate;
+  final String? caseType;
+  final bool showProvider;
+  final bool showDetails;
 
   const PatientCard({
     super.key,
@@ -20,6 +25,10 @@ class PatientCard extends StatelessWidget {
     this.providerName = '',
     this.appointmentTime = '',
     this.appointmentType = '',
+    this.appointmentDate,
+    this.caseType,
+    this.showProvider = true,
+    this.showDetails = true,
   });
 
   // =========================================================
@@ -58,14 +67,74 @@ class PatientCard extends StatelessWidget {
     }
   }
 
+  void _openEpisodeActivityStatement() {
+    if (patientId == null) {
+      debugPrint('No patient ID available for this appointment.');
+      return;
+    }
+
+    Get.toNamed(
+      '/episode_activity_statement',
+      parameters: {
+        'patient_id': patientId.toString(),
+        'from': '/office-dashboard',
+      },
+    );
+  }
+
+  void _showInfoDialog(
+    BuildContext context, {
+    required String displayPatientName,
+    required String displayProviderName,
+    required String displayAppointmentTime,
+    required String displayAppointmentType,
+  }) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(displayPatientName),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (patientId != null) Text('Patient ID: $patientId'),
+            Text('Provider: $displayProviderName'),
+            Text('Type: $displayAppointmentType'),
+            Text('Time: $displayAppointmentTime'),
+            if (appointmentDate != null && appointmentDate!.isNotEmpty)
+              Text('Date: $appointmentDate'),
+            if (caseType != null && caseType!.isNotEmpty)
+              Text('Case Type: $caseType'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop();
+              _openEpisodeActivityStatement();
+            },
+            child: const Text('Open EAS'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Safe display values
-    final displayPatientName = patientName.trim().isNotEmpty ? patientName.trim() : 'Unknown Patient';
+    final displayPatientName =
+        patientName.trim().isNotEmpty ? patientName.trim() : 'Unknown Patient';
 
-    final displayProviderName = providerName.trim().isNotEmpty ? providerName.trim() : 'No Provider';
+    final displayProviderName =
+        providerName.trim().isNotEmpty ? providerName.trim() : 'No Provider';
 
-    final displayAppointmentType = appointmentType.trim().isNotEmpty ? appointmentType.trim() : 'N/A';
+    final displayAppointmentType =
+        appointmentType.trim().isNotEmpty ? appointmentType.trim() : 'N/A';
 
     final displayAppointmentTime = _formatTime(
       appointmentTime,
@@ -106,20 +175,43 @@ class PatientCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    AppointmentInfoChip(
-                      variant: displayAppointmentType,
-                    ),
-                    IconButton(
+                    if (showDetails)
+                      AppointmentInfoChip(
+                        variant: displayAppointmentType,
+                      )
+                    else
+                      const SizedBox.shrink(),
+                    PopupMenuButton<String>(
                       iconSize: 20,
+                      padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(
                         maxHeight: 36,
                         maxWidth: 36,
                       ),
-                      padding: EdgeInsets.zero,
-                      onPressed: () {},
-                      icon: const Icon(
-                        Icons.more_vert,
-                      ),
+                      icon: const Icon(Icons.more_vert),
+                      onSelected: (value) {
+                        if (value == 'open') {
+                          _openEpisodeActivityStatement();
+                        } else if (value == 'info') {
+                          _showInfoDialog(
+                            context,
+                            displayPatientName: displayPatientName,
+                            displayProviderName: displayProviderName,
+                            displayAppointmentTime: displayAppointmentTime,
+                            displayAppointmentType: displayAppointmentType,
+                          );
+                        }
+                      },
+                      itemBuilder: (context) => const [
+                        PopupMenuItem(
+                          value: 'info',
+                          child: Text('View Details'),
+                        ),
+                        PopupMenuItem(
+                          value: 'open',
+                          child: Text('Open EAS'),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -145,37 +237,44 @@ class PatientCard extends StatelessWidget {
                   ),
                 ),
 
-                const SizedBox(
-                  height: 12,
-                ),
+                if (showProvider || showDetails) ...[
+                  const SizedBox(
+                    height: 12,
+                  ),
 
-                // =============================================
-                // PROVIDER + APPOINTMENT TIME
-                // =============================================
+                  // =============================================
+                  // PROVIDER + APPOINTMENT TIME
+                  // =============================================
 
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        displayProviderName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
+                  Row(
+                    children: [
+                      if (showProvider)
+                        Expanded(
+                          child: Text(
+                            displayProviderName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                            ),
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      if (showDetails) ...[
+                        const SizedBox(
+                          width: 8,
                         ),
-                      ),
-                    ),
-                    const SizedBox(
-                      width: 8,
-                    ),
-                    Text(
-                      displayAppointmentTime,
-                      style: const TextStyle(
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
+                        Text(
+                          displayAppointmentTime,
+                          style: const TextStyle(
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
 
                 const SizedBox(
                   height: 8,
@@ -184,7 +283,7 @@ class PatientCard extends StatelessWidget {
             ),
           ),
 
-          Divider(
+          const Divider(
             color: AppColor.uiLightGrey,
             thickness: 1,
             height: 1,
@@ -199,6 +298,7 @@ class PatientCard extends StatelessWidget {
               // MESSAGE
               Expanded(
                 child: IconButton(
+                  tooltip: 'Send message',
                   style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
@@ -209,7 +309,13 @@ class PatientCard extends StatelessWidget {
                     ),
                   ),
                   iconSize: 20,
-                  onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Messaging $displayPatientName...'),
+                      ),
+                    );
+                  },
                   icon: const Icon(
                     IconsaxPlusLinear.sms_tracking,
                   ),
@@ -225,6 +331,7 @@ class PatientCard extends StatelessWidget {
               // WEB / PORTAL
               Expanded(
                 child: IconButton(
+                  tooltip: 'Patient portal',
                   style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
@@ -235,7 +342,15 @@ class PatientCard extends StatelessWidget {
                     ),
                   ),
                   iconSize: 20,
-                  onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Patient portal status for $displayPatientName',
+                        ),
+                      ),
+                    );
+                  },
                   icon: const Icon(
                     IconsaxPlusLinear.global,
                   ),
@@ -251,6 +366,7 @@ class PatientCard extends StatelessWidget {
               // PATIENT INFO
               Expanded(
                 child: IconButton(
+                  tooltip: 'Appointment info',
                   style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
@@ -261,7 +377,13 @@ class PatientCard extends StatelessWidget {
                     ),
                   ),
                   iconSize: 20,
-                  onPressed: () {},
+                  onPressed: () => _showInfoDialog(
+                    context,
+                    displayPatientName: displayPatientName,
+                    displayProviderName: displayProviderName,
+                    displayAppointmentTime: displayAppointmentTime,
+                    displayAppointmentType: displayAppointmentType,
+                  ),
                   icon: const Icon(
                     IconsaxPlusLinear.info_circle,
                   ),
@@ -277,6 +399,7 @@ class PatientCard extends StatelessWidget {
               // OPEN APPOINTMENT
               Expanded(
                 child: IconButton(
+                  tooltip: 'Open Episode Activity Statement',
                   style: const ButtonStyle(
                     shape: WidgetStatePropertyAll(
                       RoundedRectangleBorder(
@@ -287,20 +410,7 @@ class PatientCard extends StatelessWidget {
                     ),
                   ),
                   iconSize: 20,
-                  onPressed: () {
-                    if (patientId == null) {
-                      debugPrint('No patient ID available for this appointment.');
-                      return;
-                    }
-
-                    Get.toNamed(
-                      '/episode_activity_statement',
-                      parameters: {
-                        'patient_id': patientId.toString(),
-                        'from': '/office-dashboard',
-                      },
-                    );
-                  },
+                  onPressed: _openEpisodeActivityStatement,
                   icon: const Icon(
                     IconsaxPlusLinear.arrow_right,
                   ),

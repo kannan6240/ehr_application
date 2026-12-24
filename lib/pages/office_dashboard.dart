@@ -6,6 +6,7 @@ import 'package:ehr_application/elements/ui_components/checkbox.dart';
 import 'package:ehr_application/elements/ui_components/date_picker_button.dart';
 import 'package:ehr_application/elements/ui_components/like_button.dart';
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -21,23 +22,14 @@ class OfficeDashboard extends StatefulWidget {
 
 class _OfficeDashboardState extends State<OfficeDashboard> {
   final GlobalKey<OfficeDBTabsState> officeTabsKey =
-    GlobalKey<OfficeDBTabsState>();
-  // ignore: unused_field
+      GlobalKey<OfficeDBTabsState>();
   String? _selectedProvider;
-  final bool _isHovered = false;
+  String? _selectedLocation;
 
-  bool isProviderChecked = false;
-  bool isDetailsChecked = false;
+  bool isProviderChecked = true;
+  bool isDetailsChecked = true;
 
-  bool isFavorite = false;
   DateTime selectedDate = DateTime.now();
-
-  // ignore: unused_element
-  void _toggleFavorite() {
-    setState(() {
-      isFavorite = !isFavorite;
-    });
-  }
 
   final List<String> providerOptions = [
     'All',
@@ -50,152 +42,186 @@ class _OfficeDashboardState extends State<OfficeDashboard> {
     'Vipul Patel',
   ];
 
+  void _syncFilters() {
+    officeTabsKey.currentState?.applyFilters(
+      provider: (_selectedProvider == null || _selectedProvider == 'All')
+          ? null
+          : _selectedProvider,
+      location: _selectedLocation,
+      showProvider: isProviderChecked,
+      showDetails: isDetailsChecked,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: MediaQuery.of(context).size.width,
+      width: double.infinity,
       height: MediaQuery.of(context).size.height - AppSize.headerHeight,
       color: Colors.white,
-      child: Column(
+      child: Stack(
         children: [
-          Stack(
-            children: [
-              Container(
-                width: MediaQuery.of(context).size.width,
-                height: 48,
-                color: AppColor.secondaryColor,
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8), //Padding for the top of the Tab Bars
-                child: SizedBox(
-                  width: MediaQuery.of(context).size.width,
-                  height: MediaQuery.of(context).size.height - AppSize.headerHeight - 8, //Negative Padding to eliminate the overflow.
-                  child: OfficeDBTabs(
-                    key: officeTabsKey,
+          Container(
+            width: double.infinity,
+            height: 48,
+            color: AppColor.secondaryColor,
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: OfficeDBTabs(
+              key: officeTabsKey,
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 48,
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  FilterDropdownButton(
+                    label: 'Filter',
+                    icon: SvgPicture.asset(
+                      'assets/icons/filter-list.svg',
+                      colorFilter:
+                          const ColorFilter.mode(Colors.black, BlendMode.srcIn),
+                      width: 16,
+                      height: 16,
+                    ),
+                    dropdownTitle: 'Filter',
+                    dropdownItems: const [
+                      'HEASC @ 54 Dean',
+                      'Bronx Cabatu',
+                      'West New York',
+                      'Staten Island',
+                      'HEMA Astoria',
+                    ],
+                    onApply: (
+                      provider,
+                      location,
+                      favorite,
+                    ) {
+                      setState(() {
+                        _selectedProvider = provider ?? _selectedProvider;
+                        _selectedLocation = location ?? favorite;
+                      });
+                      _syncFilters();
+                    },
+                    onClear: () {
+                      setState(() {
+                        _selectedProvider = null;
+                        _selectedLocation = null;
+                      });
+                      officeTabsKey.currentState?.clearFilters();
+                    },
                   ),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    FilterDropdownButton(
-                      label: 'Filter',
-                      icon: SvgPicture.asset(
-                        'assets/icons/filter-list.svg',
-                        colorFilter: ColorFilter.mode(Colors.black, BlendMode.srcIn),
-                        width: 16,
-                        height: 16,
-                      ),
-                      dropdownTitle: 'Filter',
-                      dropdownItems: [
-                        'HEASC @ 54 Dean',
-                        'Bronx Cabatu',
-                        'West New York',
-                        'Staten Island',
-                        'HEMA Astoria',
-                      ],
-                      onApply: (
-                        provider,
-                        location,
-                        favorite,
-                      ) {
-                        debugPrint('Provider: $provider');
-                        debugPrint('Location: $location');
-                        debugPrint('Favorite: $favorite');
-                      },
-                      onClear: () {
-                        debugPrint('Filter cleared');
-                      },
-                    ),
-                    SizedBox(
-                      width: 16,
-                    ),
-                    SizedBox(
-                      width: 171,
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: CustomDropdown(
-                          hintText: 'Select Provider',
-                          listItemPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 12),
-                          expandedHeaderPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 12),
-                          closedHeaderPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 12),
-                          decoration: CustomDropdownDecoration(
-                            closedBorderRadius: BorderRadius.circular(widget.borderRadius),
-                            expandedBorderRadius: BorderRadius.circular(widget.borderRadius),
-                            expandedShadow: [
-                              BoxShadow(
-                                color: Colors.black12,
-                                blurRadius: 20,
-                              ),
-                            ],
-                            closedFillColor: _isHovered
-                                ? Colors.grey.shade200 // Hover color
-                                : Colors.grey.shade100,
-                            closedBorder: Border.fromBorderSide(
-                              BorderSide(
-                                color: AppColor.formFieldColor,
-                                width: 1,
-                              ),
-                            ),
-                            expandedBorder: Border.fromBorderSide(
-                              BorderSide(
-                                color: Colors.blue,
-                                width: 1,
-                              ),
-                            ),
-                            hintStyle: TextStyle(fontSize: 14),
-                            headerStyle: TextStyle(fontSize: 14),
-                            listItemStyle: TextStyle(fontSize: 14),
-                          ),
-                          items: providerOptions,
-                          onChanged: (value) {
-                            setState(
-                              () {
-                                _selectedProvider = value;
-                              },
-                            );
-                          },
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    width: 171,
+                    child: MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: CustomDropdown(
+                        hintText: 'Select Provider',
+                        listItemPadding: const EdgeInsets.symmetric(
+                          vertical: 5,
+                          horizontal: 12,
                         ),
+                        expandedHeaderPadding: const EdgeInsets.symmetric(
+                          vertical: 5,
+                          horizontal: 12,
+                        ),
+                        closedHeaderPadding: const EdgeInsets.symmetric(
+                          vertical: 5,
+                          horizontal: 12,
+                        ),
+                        decoration: CustomDropdownDecoration(
+                          closedBorderRadius:
+                              BorderRadius.circular(widget.borderRadius),
+                          expandedBorderRadius:
+                              BorderRadius.circular(widget.borderRadius),
+                          expandedShadow: const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 20,
+                            ),
+                          ],
+                          closedFillColor: Colors.grey.shade100,
+                          closedBorder: const Border.fromBorderSide(
+                            BorderSide(
+                              color: AppColor.formFieldColor,
+                              width: 1,
+                            ),
+                          ),
+                          expandedBorder: const Border.fromBorderSide(
+                            BorderSide(
+                              color: AppColor.brandColor,
+                              width: 1,
+                            ),
+                          ),
+                          hintStyle: const TextStyle(fontSize: 14),
+                          headerStyle: const TextStyle(fontSize: 14),
+                          listItemStyle: const TextStyle(fontSize: 14),
+                        ),
+                        items: providerOptions,
+                        onChanged: (value) {
+                          setState(() {
+                            _selectedProvider = value;
+                          });
+                          _syncFilters();
+                        },
                       ),
                     ),
-                    SizedBox(
-                      width: 16,
-                    ),
-                    YourDRSCheckboxWithText(labelText: 'Provider'),
-                    SizedBox(
-                      width: 16,
-                    ),
-                    YourDRSCheckboxWithText(labelText: 'Details'),
-                    SizedBox(
-                      width: 16,
-                    ),
-                    YourDRSLikeButton(),
-                    SizedBox(
-                      width: 16,
-                    ),
-                    QuickAppointment(),
-                    SizedBox(
-                      width: 16,
-                    ),
-                    DatePickerButton(
-                      initialDate: DateTime.now(),
-                      onDateChanged: (newDate) {
-                        debugPrint(
-                          "Selected Date: $newDate",
-                        );
-
-                        officeTabsKey.currentState?.loadAppointments(
-                          newDate,
-                        );
-                      },
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 16),
+                  YourDRSCheckboxWithText(
+                    labelText: 'Provider',
+                    value: isProviderChecked,
+                    onChanged: (value) {
+                      setState(() {
+                        isProviderChecked = value;
+                      });
+                      officeTabsKey.currentState?.setDisplayOptions(
+                        showProvider: value,
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 16),
+                  YourDRSCheckboxWithText(
+                    labelText: 'Details',
+                    value: isDetailsChecked,
+                    onChanged: (value) {
+                      setState(() {
+                        isDetailsChecked = value;
+                      });
+                      officeTabsKey.currentState?.setDisplayOptions(
+                        showDetails: value,
+                      );
+                    },
+                  ),
+                  const SizedBox(width: 16),
+                  const YourDRSLikeButton(),
+                  const SizedBox(width: 16),
+                  const QuickAppointment(),
+                  const SizedBox(width: 16),
+                  DatePickerButton(
+                    initialDate: selectedDate,
+                    onDateChanged: (newDate) {
+                      setState(() {
+                        selectedDate = newDate;
+                      });
+                      officeTabsKey.currentState?.loadAppointments(
+                        newDate,
+                      );
+                    },
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ],
       ),

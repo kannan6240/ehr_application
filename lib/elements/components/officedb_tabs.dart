@@ -2,6 +2,7 @@ import 'package:ehr_application/elements/components/patient_card.dart';
 import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:tab_container/tab_container.dart';
 import 'dart:convert';
@@ -15,10 +16,7 @@ class OfficeDBTabs extends StatefulWidget {
   State<OfficeDBTabs> createState() => OfficeDBTabsState();
 }
 
-class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderStateMixin {
-  late final TabController _controller;
-  late TextTheme textTheme;
-
+class OfficeDBTabsState extends State<OfficeDBTabs> {
   final List<String> statuses = [
     'Scheduled',
     'Unresponsive',
@@ -36,16 +34,14 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
   bool isLoadingAppointments = true;
   String? appointmentError;
 
+  String? _providerFilter;
+  String? _locationFilter;
+  bool _showProvider = true;
+  bool _showDetails = true;
 
   @override
   void initState() {
     super.initState();
-
-    _controller = TabController(
-      vsync: this,
-      length: 2,
-    );
-
     _horizontalScrollController = ScrollController();
 
     loadAppointments(
@@ -53,12 +49,68 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
     );
   }
 
+  void applyFilters({
+    String? provider,
+    String? location,
+    bool? showProvider,
+    bool? showDetails,
+  }) {
+    setState(() {
+      _providerFilter = provider;
+      _locationFilter = location;
+      if (showProvider != null) _showProvider = showProvider;
+      if (showDetails != null) _showDetails = showDetails;
+    });
+  }
+
+  void setDisplayOptions({
+    bool? showProvider,
+    bool? showDetails,
+  }) {
+    setState(() {
+      if (showProvider != null) _showProvider = showProvider;
+      if (showDetails != null) _showDetails = showDetails;
+    });
+  }
+
+  void clearFilters() {
+    setState(() {
+      _providerFilter = null;
+      _locationFilter = null;
+    });
+  }
+
+  List<KanbanAppointment> get _filteredAppointments {
+    return appointments.where((appointment) {
+      if (_providerFilter != null && _providerFilter!.trim().isNotEmpty) {
+        if (appointment.providerName.trim().toLowerCase() !=
+            _providerFilter!.trim().toLowerCase()) {
+          return false;
+        }
+      }
+      if (_locationFilter != null && _locationFilter!.trim().isNotEmpty) {
+        if (appointment.location.trim().toLowerCase() !=
+            _locationFilter!.trim().toLowerCase()) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
+  }
+
   Future<void> loadAppointments(
     DateTime selectedDate,
   ) async {
-  final formattedDate = "${selectedDate.year.toString().padLeft(4, '0')}-"
-      "${selectedDate.month.toString().padLeft(2, '0')}-"
-      "${selectedDate.day.toString().padLeft(2, '0')}";
+    if (mounted) {
+      setState(() {
+        isLoadingAppointments = true;
+        appointmentError = null;
+      });
+    }
+
+    final formattedDate = "${selectedDate.year.toString().padLeft(4, '0')}-"
+        "${selectedDate.month.toString().padLeft(2, '0')}-"
+        "${selectedDate.day.toString().padLeft(2, '0')}";
     try {
       debugPrint('==============================');
       debugPrint('FETCHING APPOINTMENTS');
@@ -70,8 +122,6 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
       ));
 
       debugPrint('STATUS CODE: ${response.statusCode}');
-      debugPrint('RAW RESPONSE:');
-      debugPrint(response.body);
 
       if (response.statusCode != 200) {
         throw Exception(
@@ -86,10 +136,6 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
       }
 
       final dynamic decoded = jsonDecode(response.body);
-
-      debugPrint(
-        'DECODED TYPE: ${decoded.runtimeType}',
-      );
 
       if (decoded is! Map<String, dynamic>) {
         throw Exception(
@@ -137,22 +183,13 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
             Map<String, dynamic>.from(item),
           );
 
-          debugPrint(
-            'Appointment $i -> '
-            'ID: ${appointment.appointmentId}, '
-            'Patient: ${appointment.patientName}, '
-            'Status: ${appointment.status}',
-          );
-
           if (appointment.appointmentId > 0) {
             loadedAppointments.add(
               appointment,
             );
           }
         } catch (e, stackTrace) {
-          debugPrint(
-            'ERROR PARSING APPOINTMENT $i',
-          );
+          debugPrint('ERROR PARSING APPOINTMENT $i');
           debugPrint('$e');
           debugPrint('$stackTrace');
         }
@@ -162,22 +199,12 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
 
       setState(() {
         appointments = loadedAppointments;
-        //filteredAppointments = List.from(loadedAppointments);
-        //filterByDate(DateTime.now());
         isLoadingAppointments = false;
         appointmentError = null;
       });
-
-      debugPrint(
-        'SUCCESSFULLY LOADED '
-        '${appointments.length} APPOINTMENTS',
-      );
     } catch (e, stackTrace) {
-      debugPrint('==============================');
-      debugPrint('APPOINTMENT API ERROR');
-      debugPrint('$e');
+      debugPrint('APPOINTMENT API ERROR: $e');
       debugPrint('$stackTrace');
-      debugPrint('==============================');
 
       if (!mounted) return;
 
@@ -190,7 +217,7 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
   }
 
   Widget _buildKanbanColumn(String status) {
-    final statusAppointments = appointments
+    final statusAppointments = _filteredAppointments
         .where(
           (appointment) => appointment.status == status,
         )
@@ -258,7 +285,9 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
                 cornerSmoothing: .6,
               ),
             ),
-            color: isHovering ? AppColor.dropZoneColor.withValues(alpha: 0.7) : AppColor.dropZoneColor,
+            color: isHovering
+                ? AppColor.dropZoneColor.withValues(alpha: 0.7)
+                : AppColor.dropZoneColor,
             border: isHovering
                 ? Border.all(
                     color: AppColor.primaryColor,
@@ -338,62 +367,40 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
   Widget _buildDraggableCard(
     KanbanAppointment appointment,
   ) {
+    final card = PatientCard(
+      patientId: appointment.patientId,
+      patientName: appointment.patientName,
+      providerName: appointment.providerName,
+      appointmentTime: appointment.appointmentTime,
+      appointmentType: appointment.appointmentType,
+      appointmentDate: appointment.appointmentDate,
+      caseType: appointment.caseType,
+      showProvider: _showProvider,
+      showDetails: _showDetails,
+    );
+
     return Draggable<KanbanAppointment>(
       data: appointment,
-
-      // =========================================
-      // CARD SHOWN WHILE DRAGGING
-      // =========================================
-
       feedback: Material(
         color: Colors.transparent,
         child: SizedBox(
           width: 284,
           child: Opacity(
             opacity: 0.9,
-            child: PatientCard(
-              patientId: appointment.patientId,
-              patientName: appointment.patientName,
-              providerName: appointment.providerName,
-              appointmentTime: appointment.appointmentTime,
-              appointmentType: appointment.appointmentType,
-            ),
+            child: card,
           ),
         ),
       ),
-
-      // =========================================
-      // ORIGINAL CARD WHILE DRAGGING
-      // =========================================
-
       childWhenDragging: Opacity(
         opacity: 0.25,
-        child: PatientCard(
-          patientId: appointment.patientId,
-          patientName: appointment.patientName,
-          providerName: appointment.providerName,
-          appointmentTime: appointment.appointmentTime,
-          appointmentType: appointment.appointmentType,
-        ),
+        child: card,
       ),
-
-      // =========================================
-      // NORMAL CARD
-      // =========================================
-
-      child: PatientCard(
-        patientId: appointment.patientId,
-        patientName: appointment.patientName,
-        providerName: appointment.providerName,
-        appointmentTime: appointment.appointmentTime,
-        appointmentType: appointment.appointmentType,
-      ),
+      child: card,
     );
   }
 
   @override
   void dispose() {
-    _controller.dispose();
     _horizontalScrollController.dispose();
     super.dispose();
   }
@@ -432,98 +439,176 @@ class OfficeDBTabsState extends State<OfficeDBTabs> with SingleTickerProviderSta
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return TabContainer(
-      tabBorderRadius: BorderRadius.circular(20),
-      borderRadius: BorderRadius.circular(0),
-      tabEdge: TabEdge.top,
-      tabExtent: 40,
-      tabsStart: .81,
-      tabsEnd: .981,
-      curve: Curves.easeInOutQuart,
-      transitionBuilder: (child, animation) {
-        animation = CurvedAnimation(curve: Curves.easeIn, parent: animation);
-        return SlideTransition(
-          position: Tween(
-            begin: const Offset(-0.2, 0.0),
-            end: const Offset(0.0, 0.0),
-          ).animate(animation),
-          child: FadeTransition(
-            opacity: animation,
-            child: child,
+  Widget _buildScheduleTab() {
+    if (isLoadingAppointments) {
+      return const AppLoading();
+    }
+    if (appointmentError != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: SelectableText(
+            appointmentError!,
+            style: const TextStyle(color: Colors.red, fontSize: 14),
+          ),
+        ),
+      );
+    }
+
+    final list = List<KanbanAppointment>.from(_filteredAppointments)
+      ..sort((a, b) => a.appointmentTime.compareTo(b.appointmentTime));
+
+    if (list.isEmpty) {
+      return const Center(
+        child: Text(
+          'No appointments scheduled for the selected filters.',
+          style: TextStyle(color: AppColor.textColorGrey),
+        ),
+      );
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.all(24),
+      itemCount: list.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final item = list[index];
+        return Card(
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: AppColor.uiLightGrey),
+          ),
+          child: ListTile(
+            title: Text(
+              item.patientName.isEmpty ? 'Unknown Patient' : item.patientName,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+            subtitle: Text(
+              '${item.providerName.isEmpty ? 'No Provider' : item.providerName} • ${item.appointmentType}',
+            ),
+            trailing: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  item.appointmentTime,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  item.status,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColor.textColorGrey,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
-      colors: const <Color>[
-        Colors.white,
-        Colors.white,
-      ],
-      selectedTextStyle: TextStyle(fontSize: 15.0),
-      unselectedTextStyle: TextStyle(fontSize: 13.0),
-      tabs: [
-        MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text('Appointment'),
-            )),
-        MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text('Schedule'),
-            ))
-      ],
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            vertical: 0,
-          ),
-          child: isLoadingAppointments
-              ? AppLoading()
-              : appointmentError != null
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: SelectableText(
-                          appointmentError!,
-                          style: const TextStyle(
-                            color: Colors.red,
-                            fontSize: 14,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth > 0 ? constraints.maxWidth : 1200.0;
+        final double tabsStart =
+            ((width - 260) / width).clamp(0.55, 0.81).toDouble();
+
+        return TabContainer(
+          tabBorderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(0),
+          tabEdge: TabEdge.top,
+          tabExtent: 40,
+          tabsStart: tabsStart,
+          tabsEnd: .981,
+          curve: Curves.easeInOutQuart,
+          transitionBuilder: (child, animation) {
+            animation = CurvedAnimation(curve: Curves.easeIn, parent: animation);
+            return SlideTransition(
+              position: Tween(
+                begin: const Offset(-0.2, 0.0),
+                end: const Offset(0.0, 0.0),
+              ).animate(animation),
+              child: FadeTransition(
+                opacity: animation,
+                child: child,
+              ),
+            );
+          },
+          colors: const <Color>[
+            Colors.white,
+            Colors.white,
+          ],
+          selectedTextStyle: const TextStyle(fontSize: 15.0),
+          unselectedTextStyle: const TextStyle(fontSize: 13.0),
+          tabs: const [
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Text('Appointment'),
+              ),
+            ),
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Padding(
+                padding: EdgeInsets.all(8.0),
+                child: Text('Schedule'),
+              ),
+            ),
+          ],
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 0),
+              child: isLoadingAppointments
+                  ? const AppLoading()
+                  : appointmentError != null
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: SelectableText(
+                              appointmentError!,
+                              style: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        )
+                      : Scrollbar(
+                          controller: _horizontalScrollController,
+                          thumbVisibility: true,
+                          trackVisibility: true,
+                          interactive: true,
+                          scrollbarOrientation: ScrollbarOrientation.bottom,
+                          child: ListView.separated(
+                            controller: _horizontalScrollController,
+                            scrollDirection: Axis.horizontal,
+                            padding: const EdgeInsets.only(
+                              left: 24,
+                              right: 24,
+                              bottom: 24,
+                              top: 24,
+                            ),
+                            itemCount: statuses.length,
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(width: 20),
+                            itemBuilder: (context, index) {
+                              return _buildKanbanColumn(
+                                statuses[index],
+                              );
+                            },
                           ),
                         ),
-                      ),
-                    )
-                  : Scrollbar(
-                      controller: _horizontalScrollController,
-                      thumbVisibility: true,
-                      trackVisibility: true,
-                      interactive: true,
-                      scrollbarOrientation: ScrollbarOrientation.bottom,
-                      child: ListView.separated(
-                        controller: _horizontalScrollController,
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.only(left: 24, right: 24, bottom: 24, top: 24),
-                        itemCount: statuses.length,
-                        separatorBuilder: (
-                          context,
-                          index,
-                        ) =>
-                            const SizedBox(width: 20),
-                        itemBuilder: (
-                          context,
-                          index,
-                        ) {
-                          return _buildKanbanColumn(
-                            statuses[index],
-                          );
-                        },
-                      ),
-                    ),
-        ),
-        Text('Child 2'),
-      ],
+            ),
+            _buildScheduleTab(),
+          ],
+        );
+      },
     );
   }
 }
@@ -538,6 +623,7 @@ class KanbanAppointment {
   final String appointmentType;
   final String providerName;
   final String caseType;
+  final String location;
 
   String status;
 
@@ -551,6 +637,7 @@ class KanbanAppointment {
     required this.appointmentType,
     required this.providerName,
     required this.caseType,
+    required this.location,
     required this.status,
   });
 
@@ -575,6 +662,7 @@ class KanbanAppointment {
       appointmentType: json['appointment_type']?.toString() ?? '',
       providerName: json['provider_name']?.toString() ?? '',
       caseType: json['case_type']?.toString() ?? '',
+      location: json['location']?.toString() ?? '',
       status: json['appointment_status']?.toString() ?? 'Scheduled',
     );
   }
