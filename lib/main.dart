@@ -14,6 +14,7 @@ import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/gestures.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:get/get.dart';
 
@@ -53,6 +54,8 @@ class _YourDrsMainState extends State<YourDrsMain> {
       child: GetMaterialApp(
         debugShowCheckedModeBanner: false,
         theme: baseTheme,
+        defaultTransition: Transition.noTransition,
+        transitionDuration: Duration.zero,
         initialRoute: '/',
         scrollBehavior: const MaterialScrollBehavior().copyWith(
           dragDevices: {
@@ -302,23 +305,33 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
   void updateBody(Widget newBody) {
     String path = '/dashboard';
     String title = '';
+    ShellPage nextPage = ShellPage.home;
 
     if (newBody is ProviderDashboard) {
       path = '/provider-dashboard';
       title = 'Provider Dashboard';
+      nextPage = ShellPage.provider;
     } else if (newBody is OfficeDashboard) {
       path = '/office-dashboard';
       title = 'Office Dashboard';
+      nextPage = ShellPage.office;
     } else if (newBody is VirtualOffice) {
       path = '/virtual-office';
       title = 'Virtual Office';
+      nextPage = ShellPage.virtualOffice;
     }
 
     AppState.of(context)?.updateTitle(title);
 
-    if (Get.currentRoute != path) {
-      Get.toNamed(path);
+    if (currentPage != nextPage) {
+      setState(() {
+        currentPage = nextPage;
+      });
     }
+
+    SystemNavigator.routeInformationUpdated(
+      uri: Uri.parse(path),
+    );
   }
 
   @override
@@ -333,7 +346,10 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
       ),
       body: Material(
         color: Colors.transparent,
-        child: _bodyForPage(currentPage),
+        child: KeyedSubtree(
+          key: ValueKey<ShellPage>(currentPage),
+          child: _bodyForPage(currentPage),
+        ),
       ),
       endDrawer: const EndDrawer(),
     );
