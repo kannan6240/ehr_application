@@ -1,5 +1,6 @@
 import 'package:ehr_application/variables/constants.dart';
 import 'package:figma_squircle_updated/figma_squircle.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
@@ -21,440 +22,263 @@ class _EASbodyState extends State<EASbody> {
     });
   }
 
+  String _val(String key, [String fallback = 'N/A']) {
+    final v = (widget.appointment?[key] ?? '').toString().trim();
+    return v.isEmpty ? fallback : v;
+  }
+
+  Widget _buildInfoCard({
+    required String title,
+    required List<Widget> children,
+  }) {
+    return Card.filled(
+      margin: EdgeInsets.zero,
+      color: Colors.white,
+      borderOnForeground: true,
+      shape: SmoothRectangleBorder(
+        side: const BorderSide(color: AppColor.uiLightGrey),
+        borderRadius: SmoothBorderRadius.all(
+          SmoothRadius(
+            cornerRadius: 20,
+            cornerSmoothing: .6,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: Row(
+          spacing: AppSpacing.twelve,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: const BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(5)),
+              ),
+              width: 3,
+              height: 100,
+              child: const ColoredBox(color: AppColor.brandColor),
+            ),
+            Expanded(
+              child: Column(
+                spacing: 8,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColor.textColorDark,
+                    ),
+                  ),
+                  Column(
+                    spacing: 4,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: children,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRichRow(String label, String value) {
+    return RichText(
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      text: TextSpan(
+        text: label,
+        style: const TextStyle(
+          fontSize: 14,
+          color: AppColor.textColorDark,
+        ),
+        children: [
+          TextSpan(
+            text: value,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              color: AppColor.primaryColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildIconRow(IconData icon, String value) {
+    return Row(
+      spacing: 8,
+      children: [
+        Icon(icon, size: 16, color: AppColor.textColorGrey),
+        Expanded(
+          child: Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColor.textColorDark,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final caseCard = _buildInfoCard(
+      title: 'Case Info',
+      children: [
+        Text(
+          _val('case_type'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 14, color: AppColor.textColorDark),
+        ),
+        _buildRichRow('Case #: ', _val('patient_id')),
+        _buildRichRow('DOB: ', _val('patient_dob')),
+      ],
+    );
+
+    final incidentCard = _buildInfoCard(
+      title: 'Incident & Visit',
+      children: [
+        Text(
+          _val('incident_type'),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 14,
+            color: AppColor.textColorDark,
+          ),
+        ),
+        _buildRichRow('Incident Date: ', _val('date_of_incident')),
+        _buildRichRow('Visit Type: ', _val('appointment_type')),
+      ],
+    );
+
+    final contactCard = _buildInfoCard(
+      title: 'Patient Contact',
+      children: [
+        _buildIconRow(IconsaxPlusLinear.user, _val('patient_auth')),
+        _buildIconRow(IconsaxPlusLinear.call, _val('patient_cell_num')),
+        _buildIconRow(IconsaxPlusLinear.sms, _val('patient_email')),
+      ],
+    );
+
+    final providerCard = _buildInfoCard(
+      title: 'Provider Info',
+      children: [
+        _buildIconRow(IconsaxPlusLinear.user, _val('provider_name')),
+        _buildIconRow(
+          IconsaxPlusLinear.calendar,
+          '${_val('appointment_date')} • ${_val('appointment_time')}',
+        ),
+        _buildIconRow(
+          IconsaxPlusLinear.status,
+          _val('appointment_status', 'Scheduled'),
+        ),
+      ],
+    );
+
     return Stack(
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 16, right: 84, top: 8, bottom: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            spacing: 20,
-            children: [
-              SizedBox(
-                width: 600,
-                height: double.infinity,
-                child: SvgPicture.asset(
-                  'assets/images/human_anatomy.svg',
-                  width: double.infinity,
-                  height: double.infinity,
-                ),
-              ),
-              Container(width: 1, color: Colors.grey.shade300),
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  spacing: 12,
-                  children: [
-                    //Case Info
-                    Expanded(
-                      child: Card.filled(
-                        margin: EdgeInsets.all(0),
-                        color: Colors.white,
-                        borderOnForeground: true,
-                        shape: SmoothRectangleBorder(
-                          side: BorderSide(color: AppColor.uiLightGrey),
-                          borderRadius: SmoothBorderRadius.all(
-                            SmoothRadius(
-                              cornerRadius: 20,
-                              cornerSmoothing: .6,
-                            ),
-                          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final bool isCompact = constraints.maxWidth < 1200;
+              final cards = [caseCard, incidentCard, contactCard, providerCard];
+
+              if (isCompact) {
+                return SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 16,
+                    children: [
+                      SizedBox(
+                        height: 360,
+                        child: SvgPicture.asset(
+                          'assets/images/human_anatomy.svg',
+                          fit: BoxFit.contain,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                          child: Row(
-                            spacing: AppSpacing.twelve,
-                            mainAxisSize: MainAxisSize.min,
+                      ),
+                      const Divider(color: Colors.grey, height: 1),
+                      ...cards,
+                    ],
+                  ),
+                );
+              }
+
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.start,
+                spacing: 20,
+                children: [
+                  SizedBox(
+                    width: (constraints.maxWidth * 0.35).clamp(280.0, 520.0),
+                    height: double.infinity,
+                    child: SvgPicture.asset(
+                      'assets/images/human_anatomy.svg',
+                      width: double.infinity,
+                      height: double.infinity,
+                    ),
+                  ),
+                  Container(width: 1, color: Colors.grey.shade300),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: LayoutBuilder(
+                        builder: (context, cardsConstraints) {
+                          if (cardsConstraints.maxWidth >= 900) {
+                            return Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              spacing: 12,
+                              children: cards
+                                  .map((c) => Expanded(child: c))
+                                  .toList(),
+                            );
+                          }
+                          return Column(
+                            spacing: 12,
                             children: [
-                              Column(
-                                children: [
-                                  Container(
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
-                                    width: 3,
-                                    height: 100,
-                                    child: ColoredBox(color: AppColor.brandColor),
-                                  )
-                                ],
-                              ),
-                              Column(
-                                spacing: 8,
+                              Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 12,
                                 children: [
-                                  Text(
-                                    'Case Info',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                                  ),
-                                  Column(
-                                    spacing: 4,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'NY Workers’ Comp',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      RichText(
-                                        text: TextSpan(
-                                          text: 'Case #: ',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                          ),
-                                          children: [
-                                            TextSpan(
-                                              text: 'Y2401098.1',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColor.primaryColor,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      RichText(
-                                        text: TextSpan(
-                                          text: 'DOB: ',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                          ),
-                                          children: [
-                                            TextSpan(
-                                              text: '10/17/2023',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColor.primaryColor,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    //Insurance Info
-                    Expanded(
-                      child: Card.filled(
-                        margin: EdgeInsets.all(0),
-                        color: Colors.white,
-                        borderOnForeground: true,
-                        shape: SmoothRectangleBorder(
-                          side: BorderSide(color: AppColor.uiLightGrey),
-                          borderRadius: SmoothBorderRadius.all(
-                            SmoothRadius(
-                              cornerRadius: 20,
-                              cornerSmoothing: .6,
-                            ),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                          child: Row(
-                            spacing: AppSpacing.twelve,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Column(
-                                children: [
-                                  Container(
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
-                                    width: 3,
-                                    height: 100,
-                                    child: ColoredBox(color: AppColor.brandColor),
-                                  )
+                                  Expanded(child: caseCard),
+                                  Expanded(child: incidentCard),
                                 ],
                               ),
-                              Column(
-                                spacing: 8,
+                              Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 12,
                                 children: [
-                                  Text(
-                                    'Insurance Info',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, overflow: TextOverflow.ellipsis),
-                                  ),
-                                  Column(
-                                    spacing: 4,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        spacing: 8,
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            'Employers Assurance',
-                                            style: TextStyle(fontSize: 14, color: AppColor.textColorDark, overflow: TextOverflow.ellipsis),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        spacing: 8,
-                                        children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              text: 'WCB#: ',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                              ),
-                                              children: [
-                                                TextSpan(
-                                                  text: '2024017494',
-                                                  style: TextStyle(fontWeight: FontWeight.w600, color: AppColor.primaryColor, overflow: TextOverflow.ellipsis),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        spacing: 8,
-                                        children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              text: 'Carrier Case #: ',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                              ),
-                                              children: [
-                                                TextSpan(
-                                                  text: '23000505',
-                                                  style: TextStyle(
-                                                    fontWeight: FontWeight.w600,
-                                                    color: AppColor.primaryColor,
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    // Adjuster Info
-                    Expanded(
-                      child: Card.filled(
-                        margin: EdgeInsets.all(0),
-                        color: Colors.white,
-                        borderOnForeground: true,
-                        shape: SmoothRectangleBorder(
-                          side: BorderSide(color: AppColor.uiLightGrey),
-                          borderRadius: SmoothBorderRadius.all(
-                            SmoothRadius(
-                              cornerRadius: 20,
-                              cornerSmoothing: .6,
-                            ),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                          child: Row(
-                            spacing: AppSpacing.twelve,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Column(
-                                children: [
-                                  Container(
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
-                                    width: 3,
-                                    height: 100,
-                                    child: ColoredBox(color: AppColor.brandColor),
-                                  )
+                                  Expanded(child: contactCard),
+                                  Expanded(child: providerCard),
                                 ],
                               ),
-                              Expanded(
-                                child: Column(
-                                  spacing: 8,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Adjuster Info',
-                                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                                    ),
-                                    Column(
-                                      spacing: 4,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          spacing: 8,
-                                          children: [
-                                            Icon(
-                                              IconsaxPlusLinear.user,
-                                              size: 16,
-                                            ),
-                                            Text(
-                                              'Jennifer Bellucci',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        Row(
-                                          spacing: 8,
-                                          children: [
-                                            Icon(
-                                              IconsaxPlusLinear.call,
-                                              size: 16,
-                                            ),
-                                            Text(
-                                              '(888) 682-6671',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        Row(
-                                          spacing: 8,
-                                          children: [
-                                            Icon(
-                                              IconsaxPlusLinear.sms,
-                                              size: 16,
-                                            ),
-                                            Expanded(
-                                              child: Text(
-                                                'jbellucci@employers.com',
-                                                style: TextStyle(
-                                                  overflow: TextOverflow.ellipsis,
-                                                  fontSize: 14,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              )
                             ],
-                          ),
-                        ),
+                          );
+                        },
                       ),
                     ),
-                    // Attorney Infor
-                    Expanded(
-                      child: Card.filled(
-                        margin: EdgeInsets.all(0),
-                        color: Colors.white,
-                        borderOnForeground: true,
-                        shape: SmoothRectangleBorder(
-                          side: BorderSide(color: AppColor.uiLightGrey),
-                          borderRadius: SmoothBorderRadius.all(
-                            SmoothRadius(
-                              cornerRadius: 20,
-                              cornerSmoothing: .6,
-                            ),
-                          ),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                          child: Row(
-                            spacing: AppSpacing.twelve,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Column(
-                                children: [
-                                  Container(
-                                    clipBehavior: Clip.antiAlias,
-                                    decoration: BoxDecoration(borderRadius: BorderRadius.all(Radius.circular(5))),
-                                    width: 3,
-                                    height: 100,
-                                    child: ColoredBox(color: AppColor.brandColor),
-                                  )
-                                ],
-                              ),
-                              Column(
-                                spacing: 8,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Attorney Info',
-                                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                                  ),
-                                  Column(
-                                    spacing: 4,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        spacing: 8,
-                                        children: [
-                                          Icon(
-                                            IconsaxPlusLinear.user,
-                                            size: 16,
-                                          ),
-                                          Text(
-                                            'Brandon Broderick',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        spacing: 8,
-                                        children: [
-                                          Icon(
-                                            IconsaxPlusLinear.call,
-                                            size: 16,
-                                          ),
-                                          Text(
-                                            '(201)853-1505',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        spacing: 8,
-                                        children: [
-                                          Icon(
-                                            IconsaxPlusLinear.sms,
-                                            size: 16,
-                                          ),
-                                          Text(
-                                            'email@domain.com',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                ],
+              );
+            },
           ),
         ),
         Positioned(
           right: 0,
+          top: 0,
+          bottom: 0,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -470,23 +294,27 @@ class _EASbodyState extends State<EASbody> {
                     ),
                   ),
                 ),
-                width: isSidebarExpanded ? AppSize.sidebarWidth(context) : 60,
-                height: AppSize.bodyHeightMinusHeader(context),
+                width: isSidebarExpanded
+                    ? AppSize.sidebarWidth(context).clamp(220.0, 340.0)
+                    : 60,
+                height: double.infinity,
                 margin: const EdgeInsets.only(left: 12),
                 child: Column(
                   children: [
                     AnimatedPadding(
-                      duration: Duration(milliseconds: 300),
+                      duration: const Duration(milliseconds: 300),
                       curve: Curves.easeOutQuad,
-                      padding: isSidebarExpanded ? EdgeInsets.only(top: 20.0) : EdgeInsets.only(top: 72.0),
+                      padding: isSidebarExpanded
+                          ? const EdgeInsets.only(top: 20.0)
+                          : const EdgeInsets.only(top: 72.0),
                       child: AnimatedRotation(
                         turns: isSidebarExpanded ? 0 : 0.25,
                         duration: const Duration(milliseconds: 300),
                         alignment: Alignment.center,
                         curve: Curves.easeOutQuad,
-                        child: SizedBox(
-                          width: 120,
-                          child: const Text(
+                        child: const SizedBox(
+                          width: 130,
+                          child: Text(
                             'Appointments',
                             maxLines: 1,
                             softWrap: false,
@@ -500,6 +328,27 @@ class _EASbodyState extends State<EASbody> {
                         ),
                       ),
                     ),
+                    if (isSidebarExpanded) ...[
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: ListView(
+                            children: [
+                              Card(
+                                child: ListTile(
+                                  title: Text(_val('appointment_type')),
+                                  subtitle: Text(
+                                    '${_val('appointment_date')} • ${_val('appointment_time')}\n${_val('provider_name')}',
+                                  ),
+                                  isThreeLine: true,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -522,7 +371,9 @@ class _EASbodyState extends State<EASbody> {
                   ),
                   onPressed: toggleSidebar,
                   icon: Icon(
-                    isSidebarExpanded ? IconsaxPlusLinear.arrow_right_3 : IconsaxPlusLinear.arrow_left_1,
+                    isSidebarExpanded
+                        ? IconsaxPlusLinear.arrow_right_3
+                        : IconsaxPlusLinear.arrow_left_1,
                     size: 18,
                   ),
                 ),

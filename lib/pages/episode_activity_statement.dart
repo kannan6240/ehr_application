@@ -1,6 +1,7 @@
 import 'package:ehr_application/elements/components/eas_tabs.dart';
 import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'dart:convert';
@@ -58,18 +59,18 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
-        if (data['success'] == true) {
-          final List<dynamic> appointments = data['appointments'] ?? [];
+        if (data is Map && data['success'] == true && data['appointments'] is List) {
+          final List<dynamic> appointments = data['appointments'] as List<dynamic>;
 
           // Find the patient matching the patient_id from URL
           final matchingAppointments = appointments.where(
-            (item) => item['patient_id'].toString() == patientId.toString(),
+            (item) => item is Map && item['patient_id'].toString() == patientId.toString(),
           );
 
           if (matchingAppointments.isNotEmpty) {
             setState(() {
               appointment = Map<String, dynamic>.from(
-                matchingAppointments.first,
+                matchingAppointments.first as Map,
               );
 
               isLoading = false;
@@ -87,9 +88,10 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
             });
           }
         } else {
+          final message = (data is Map ? data['message'] : null)?.toString();
           setState(() {
             isLoading = false;
-            errorMessage = data['message'] ?? 'Unable to load patient information.';
+            errorMessage = message ?? 'Unable to load patient information.';
           });
         }
       } else {
@@ -133,23 +135,31 @@ class _EpisodeActivityStatementState extends State<EpisodeActivityStatement> {
     }
 
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned(
-            child: EasTabs(),
-          ),
-          Positioned(
-            width: 500,
-            height: AppSize.headerHeight,
-            child: EASAppBar(
-              appointment: appointment,
-            ),
-          ),
-        ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final appBarWidth = (constraints.maxWidth * 0.45).clamp(280.0, 500.0);
+
+          return Stack(
+            children: [
+              Positioned.fill(
+                child: EasTabs(
+                  appointment: appointment,
+                  reservedLeftWidth: appBarWidth,
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                width: appBarWidth,
+                height: AppSize.headerHeight,
+                child: EASAppBar(
+                  appointment: appointment,
+                ),
+              ),
+            ],
+          );
+        },
       ),
-      /* body: EASbody(
-        appointment: appointment,
-      ), */
     );
   }
 }
@@ -166,38 +176,20 @@ class EASAppBar extends StatefulWidget implements PreferredSizeWidget {
   EASAppBarState createState() => EASAppBarState();
 
   @override
-  Size get preferredSize => Size.fromHeight(AppSize.headerHeight);
+  Size get preferredSize => const Size.fromHeight(AppSize.headerHeight);
 }
 
 // HEADER
-class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _tabController = TabController(
-      length: 5,
-      vsync: this,
-    );
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
+class EASAppBarState extends State<EASAppBar> {
   @override
   Widget build(BuildContext context) {
     final patientName = '${widget.appointment?['patient_first_name'] ?? ''} '
             '${widget.appointment?['patient_last_name'] ?? ''}'
         .trim();
 
-    final gender = widget.appointment?['patient_gender'] ?? 'N/A';
+    final gender = (widget.appointment?['patient_gender'] ?? 'N/A').toString();
 
-    final dob = widget.appointment?['patient_dob'];
+    final dob = widget.appointment?['patient_dob']?.toString();
 
     final age = _calculateAge(dob);
 
@@ -210,63 +202,60 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
           vertical: 0,
           horizontal: 16,
         ),
-        child: Stack(
+        child: Row(
+          spacing: AppSpacing.eight,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    spacing: AppSpacing.eight,
-                    children: [
-                      IconButton(
-                        color: Colors.white,
-                        onPressed: () {
-                          final previousPage = Get.parameters['from'] ?? '/provider-dashboard';
+            IconButton(
+              color: Colors.white,
+              onPressed: () {
+                final previousPage =
+                    Get.parameters['from'] ?? '/provider-dashboard';
 
-                          Get.offNamed(previousPage);
-                        },
-                        icon: const Icon(
-                          IconsaxPlusLinear.arrow_left,
-                        ),
+                Get.offNamed(previousPage);
+              },
+              icon: const Icon(
+                IconsaxPlusLinear.arrow_left,
+              ),
+            ),
+            const CircleAvatar(
+              backgroundImage: AssetImage(
+                'assets/images/profile-image-10.jpg',
+              ),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Transform.translate(
+                    offset: const Offset(0, 2),
+                    child: Text(
+                      patientName.isEmpty ? 'N/A' : patientName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                        letterSpacing: 1,
+                        wordSpacing: 2,
                       ),
-                      const CircleAvatar(
-                        backgroundImage: AssetImage(
-                          'assets/images/profile-image-10.jpg',
-                        ),
-                      ),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Transform.translate(
-                            offset: const Offset(0, 2),
-                            child: Text(
-                              patientName.isEmpty ? 'N/A' : patientName,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                                letterSpacing: 1,
-                                wordSpacing: 2,
-                              ),
-                            ),
-                          ),
-                          Transform.translate(
-                            offset: const Offset(0, -2),
-                            child: Text(
-                              age != null ? '$gender, $age years' : gender,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                  Transform.translate(
+                    offset: const Offset(0, -2),
+                    child: Text(
+                      age != null ? '$gender, $age years' : gender,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -274,12 +263,33 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
     );
   }
 
+  DateTime? _parseDob(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+
+    final iso = DateTime.tryParse(trimmed);
+    if (iso != null) return iso;
+
+    final parts = trimmed.split(RegExp(r'[-/]'));
+    if (parts.length == 3) {
+      final a = int.tryParse(parts[0]);
+      final b = int.tryParse(parts[1]);
+      final c = int.tryParse(parts[2]);
+      if (a != null && b != null && c != null && c > 31) {
+        final day = a > 12 ? a : b;
+        final month = a > 12 ? b : a;
+        return DateTime(c, month, day);
+      }
+    }
+    return null;
+  }
+
   int? _calculateAge(String? dobString) {
     if (dobString == null || dobString.isEmpty) {
       return null;
     }
 
-    final dob = DateTime.tryParse(dobString);
+    final dob = _parseDob(dobString);
 
     if (dob == null) {
       return null;
@@ -289,7 +299,8 @@ class EASAppBarState extends State<EASAppBar> with SingleTickerProviderStateMixi
 
     int age = now.year - dob.year;
 
-    if (now.month < dob.month || (now.month == dob.month && now.day < dob.day)) {
+    if (now.month < dob.month ||
+        (now.month == dob.month && now.day < dob.day)) {
       age--;
     }
 
