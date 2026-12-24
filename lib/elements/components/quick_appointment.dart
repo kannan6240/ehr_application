@@ -281,17 +281,30 @@ class _QuickAppointmentState extends State<QuickAppointment> {
 
       if (!mounted) return false;
 
+      debugPrint('STATUS CODE: ${response.statusCode}');
+      debugPrint('API RESPONSE: ${response.body}');
+
       if (response.statusCode == 200) {
         final result = _tryDecodeResponseJson(response.body);
         if (result == null) {
           final readableError = _stripHtmlTags(response.body);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                readableError.isEmpty
-                    ? 'Server returned an invalid response.'
-                    : 'Server error: $readableError',
+          await showDialog<void>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('Server Error'),
+              content: SingleChildScrollView(
+                child: SelectableText(
+                  readableError.isEmpty
+                      ? 'Server returned an empty or invalid response.'
+                      : readableError,
+                ),
               ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: const Text('Close'),
+                ),
+              ],
             ),
           );
           return false;
