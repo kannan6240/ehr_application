@@ -1,20 +1,17 @@
 import 'dart:convert';
 
 import 'package:ehr_application/api_connection/api_connection.dart';
+import 'package:ehr_application/elements/ui_components/app_state.dart';
 import 'package:ehr_application/elements/ui_components/checkbox.dart';
-import 'package:ehr_application/main.dart';
 import 'package:ehr_application/users/user_model.dart';
 import 'package:ehr_application/users/user_preferences.dart';
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:http/http.dart' as http;
+import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:toastification/toastification.dart';
-
-void main() {
-  runApp(LoginPage());
-}
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -24,289 +21,277 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  var formKey = GlobalKey<FormState>();
-
+  final _formKey = GlobalKey<FormState>();
   final _passwordFocusNode = FocusNode();
 
-  var emailController = TextEditingController();
-  var passwordController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
 
-  var isObscure = true.obs;
+  bool _isObscure = true;
+  bool _rememberMe = false;
+  bool _isLoading = false;
+
+  static final _emailRegex = RegExp(
+    r'^[\w\.\+\-]+@[\w\-]+\.[a-zA-Z]{2,}$',
+  );
 
   @override
-  void initState() {
-    super.initState();
-
-    passwordController.addListener(updateIconState);
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _passwordFocusNode.dispose();
+    super.dispose();
   }
 
   void _togglePasswordView() {
     setState(() {
-      isObscure.value = !isObscure.value;
+      _isObscure = !_isObscure;
     });
   }
 
-  @override
-  void dispose() {
-    passwordController.removeListener(updateIconState);
-
-    emailController.dispose();
-    passwordController.dispose();
-    _passwordFocusNode.dispose();
-
-    super.dispose();
+  void _submitForm() {
+    if (_isLoading) return;
+    if (_formKey.currentState?.validate() ?? false) {
+      loginUserNow();
+    }
   }
 
-  void updateIconState() {
-    setState(() {});
+  void _showToast({
+    required ToastificationType type,
+    required String title,
+    required String description,
+    bool applyBlur = false,
+  }) {
+    toastification.show(
+      context: context,
+      type: type,
+      style: ToastificationStyle.flatColored,
+      title: Text(title),
+      description: Text(description),
+      alignment: Alignment.topRight,
+      autoCloseDuration: const Duration(seconds: 4),
+      animationBuilder: (context, animation, alignment, child) {
+        return ScaleTransition(
+          scale: animation,
+          child: child,
+        );
+      },
+      boxShadow: highModeShadow,
+      showProgressBar: true,
+      applyBlurEffect: applyBlur,
+    );
+  }
+
+  void _showForgotPasswordDialog() {
+    final resetEmailController = TextEditingController(
+      text: _emailController.text.trim(),
+    );
+
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Reset Password'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Enter your account email or contact your clinic administrator to reset your password.',
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: resetEmailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final email = resetEmailController.text.trim();
+                Navigator.of(dialogContext).pop();
+                if (!mounted) return;
+                _showToast(
+                  type: email.isNotEmpty
+                      ? ToastificationType.info
+                      : ToastificationType.warning,
+                  title: 'Password Reset',
+                  description: email.isNotEmpty
+                      ? 'Please contact your administrator to reset access for $email.'
+                      : 'Please enter a valid email address.',
+                );
+              },
+              child: const Text('Submit'),
+            ),
+          ],
+        );
+      },
+    ).whenComplete(resetEmailController.dispose);
   }
 
   Future<void> loginUserNow() async {
+    if (_isLoading) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
     try {
-      var res = await http.post(
+      final res = await http.post(
         Uri.parse(API.login),
         body: {
-          "user_email": emailController.text.trim(),
-          "user_password": passwordController.text.trim(),
+          "user_email": _emailController.text.trim(),
+          "user_password": _passwordController.text.trim(),
         },
       );
 
       if (res.statusCode == 200) {
-        var resBodyOfLogin = jsonDecode(res.body);
+        final decoded = jsonDecode(res.body);
+        if (decoded is! Map) {
+          throw const FormatException('Invalid login response format');
+        }
+        final resBodyOfLogin = Map<String, dynamic>.from(decoded);
 
-        if (resBodyOfLogin['success'] == true) {
-          // Get logged-in user information
-          User userInfo = User.fromJson(
-            resBodyOfLogin["userData"],
+        if (resBodyOfLogin['success'] == true &&
+            resBodyOfLogin['userData'] is Map) {
+          final userInfo = User.fromJson(
+            Map<String, dynamic>.from(resBodyOfLogin["userData"] as Map),
           );
 
-          // Save user information
-          await RememberUserPrefs.storeUserInfo(userInfo);
+          await RememberUserPrefs.storeUserInfo(
+            userInfo,
+            rememberMe: _rememberMe,
+          );
 
           if (!mounted) return;
 
-          // Welcome message with username
-          toastification.show(
-            context: context,
+          _showToast(
             type: ToastificationType.success,
-            style: ToastificationStyle.flatColored,
-
-            title: Text(
-              "Welcome Back, ${userInfo.user_name}!",
-            ),
-
-            description: const Text(
-              "Let's go to your Dashboard.",
-            ),
-
-            alignment: Alignment.topRight,
-            autoCloseDuration: const Duration(seconds: 4),
-
-            animationBuilder: (
-              context,
-              animation,
-              alignment,
-              child,
-            ) {
-              return ScaleTransition(
-                scale: animation,
-                child: child,
-              );
-            },
-
-            boxShadow: highModeShadow,
-            showProgressBar: true,
-            applyBlurEffect: true,
+            title: "Welcome Back, ${userInfo.user_name}!",
+            description: "Let's go to your Dashboard.",
+            applyBlur: true,
           );
 
           Future.delayed(
-            const Duration(milliseconds: 2000),
+            const Duration(milliseconds: 1200),
             () {
               if (!mounted) return;
-
-              Get.to(
-                () => YourDrsScaffold(),
-                routeName: 'dashboard',
-                transition: Transition.noTransition,
-              );
+              AppState.of(context)?.updateTitle('');
+              Get.offAllNamed('/dashboard');
             },
           );
+          return;
         } else {
           if (!mounted) return;
-
-          toastification.show(
-            context: context,
+          _showToast(
             type: ToastificationType.warning,
-            style: ToastificationStyle.flatColored,
-
-            title: const Text(
-              "Check your credentials.",
-            ),
-
-            description: const Text(
-              "Either your email or Password is wrong.",
-            ),
-
-            alignment: Alignment.topRight,
-            autoCloseDuration: const Duration(seconds: 4),
-
-            animationBuilder: (
-              context,
-              animation,
-              alignment,
-              child,
-            ) {
-              return ScaleTransition(
-                scale: animation,
-                child: child,
-              );
-            },
-
-            boxShadow: highModeShadow,
-            showProgressBar: true,
+            title: "Check your credentials.",
+            description: "Either your email or password is wrong.",
           );
         }
       } else {
         if (!mounted) return;
-
-        toastification.show(
-          context: context,
+        _showToast(
           type: ToastificationType.error,
-          style: ToastificationStyle.flatColored,
-
-          title: const Text(
-            "Server Error",
-          ),
-
-          description: Text(
-            '${res.statusCode}',
-          ),
-
-          alignment: Alignment.topRight,
-          autoCloseDuration: const Duration(seconds: 4),
-
-          animationBuilder: (
-            context,
-            animation,
-            alignment,
-            child,
-          ) {
-            return ScaleTransition(
-              scale: animation,
-              child: child,
-            );
-          },
-
-          boxShadow: highModeShadow,
-          showProgressBar: true,
+          title: "Server Error",
+          description: '${res.statusCode}',
         );
       }
     } on http.ClientException catch (e) {
       debugPrint("Client Error: $e");
-
       if (!mounted) return;
-
-      toastification.show(
-        context: context,
+      _showToast(
         type: ToastificationType.error,
-        style: ToastificationStyle.flatColored,
-
-        title: const Text(
-          "Network Error",
-        ),
-
-        description: const Text(
-          "Unable to connect to the server. Please try again later.",
-        ),
-
-        alignment: Alignment.topRight,
-        autoCloseDuration: const Duration(seconds: 4),
-
-        animationBuilder: (
-          context,
-          animation,
-          alignment,
-          child,
-        ) {
-          return ScaleTransition(
-            scale: animation,
-            child: child,
-          );
-        },
-
-        boxShadow: highModeShadow,
-        showProgressBar: true,
+        title: "Network Error",
+        description: "Unable to connect to the server. Please try again later.",
       );
     } catch (e) {
       debugPrint("Unexpected Error: $e");
-
       if (!mounted) return;
-
-      toastification.show(
-        context: context,
+      _showToast(
         type: ToastificationType.error,
-        style: ToastificationStyle.flatColored,
-
-        title: const Text(
-          "Error",
-        ),
-
-        description: const Text(
-          "Something went wrong. Please try again.",
-        ),
-
-        alignment: Alignment.topRight,
-        autoCloseDuration: const Duration(seconds: 4),
-
-        animationBuilder: (
-          context,
-          animation,
-          alignment,
-          child,
-        ) {
-          return ScaleTransition(
-            scale: animation,
-            child: child,
-          );
-        },
-
-        boxShadow: highModeShadow,
-        showProgressBar: true,
+        title: "Error",
+        description: "Something went wrong. Please try again.",
       );
     }
+
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _showFooterInfoDialog(String title, String message) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFooterLink(String label, String message) {
+    return TextButton(
+      onPressed: () => _showFooterInfoDialog(label, message),
+      style: TextButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Text(label),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final double formBorderRadius = 12;
+    const double formBorderRadius = 12;
 
     return Scaffold(
-      body: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width,
-                      height: MediaQuery.of(context).size.height,
-                      child: Image.asset(
-                        'assets/images/login-page-image.webp',
-                        fit: BoxFit.cover,
-                      ),
-                    )
-                  ],
-                ),
-              ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool showHeroImage = constraints.maxWidth >= 900;
 
+          return Row(
+            children: [
+              if (showHeroImage)
+                Expanded(
+                  flex: 3,
+                  child: SizedBox.expand(
+                    child: Image.asset(
+                      'assets/images/login-page-image.webp',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
               Expanded(
                 flex: 2,
-                child: Column(
-                  children: [
-                    Center(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 32,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 450),
                       child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
                           Image.asset(
                             'assets/images/yourdrs-logo.png',
@@ -314,11 +299,7 @@ class _LoginPageState extends State<LoginPage> {
                             color: AppColor.brandColor,
                             colorBlendMode: BlendMode.srcIn,
                           ),
-
-                          const SizedBox(
-                            height: 100,
-                          ),
-
+                          const SizedBox(height: 56),
                           Text(
                             'Sign in to your account',
                             style: TextStyle(
@@ -327,299 +308,240 @@ class _LoginPageState extends State<LoginPage> {
                               color: AppColor.primaryColor,
                             ),
                           ),
-
-                          const SizedBox(
-                            height: 24,
-                          ),
-
-                          SizedBox(
-                            width: 450,
-                            child: Form(
-                              key: formKey,
-                              child: Column(
-                                spacing: 16,
-                                children: [
-                                  TextFormField(
-                                    controller: emailController,
-
-                                    autovalidateMode:
-                                        AutovalidateMode.onUnfocus,
-
-                                    validator: (value) {
-                                      if (value == null ||
-                                          value.isEmpty) {
-                                        return 'Please enter an email address';
-                                      } else if (!value.contains('@')) {
-                                        return 'Please enter a valid email address';
-                                      } else {
-                                        return null;
-                                      }
-                                    },
-
-                                    onFieldSubmitted: (_) {
-                                      FocusScope.of(context).requestFocus(
-                                        _passwordFocusNode,
-                                      );
-                                    },
-
-                                    decoration: InputDecoration(
-                                      alignLabelWithHint: true,
-
-                                      contentPadding:
-                                          const EdgeInsets.only(
-                                        left: 16,
+                          const SizedBox(height: 24),
+                          Form(
+                            key: _formKey,
+                            child: Column(
+                              spacing: 16,
+                              children: [
+                                TextFormField(
+                                  controller: _emailController,
+                                  keyboardType: TextInputType.emailAddress,
+                                  autovalidateMode: AutovalidateMode.onUnfocus,
+                                  validator: (value) {
+                                    final email = value?.trim() ?? '';
+                                    if (email.isEmpty) {
+                                      return 'Please enter an email address';
+                                    }
+                                    if (!_emailRegex.hasMatch(email)) {
+                                      return 'Please enter a valid email address';
+                                    }
+                                    return null;
+                                  },
+                                  onFieldSubmitted: (_) {
+                                    FocusScope.of(context).requestFocus(
+                                      _passwordFocusNode,
+                                    );
+                                  },
+                                  decoration: InputDecoration(
+                                    alignLabelWithHint: true,
+                                    contentPadding:
+                                        const EdgeInsets.only(left: 16),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        formBorderRadius,
                                       ),
-
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(
-                                          formBorderRadius,
-                                        ),
-                                        borderSide: BorderSide(
-                                          color: AppColor.formFieldColor,
-                                        ),
-                                      ),
-
-                                      focusedBorder: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(
-                                          formBorderRadius,
-                                        ),
-                                        borderSide: BorderSide(
-                                          color: AppColor.brandColor,
-                                        ),
-                                      ),
-
-                                      errorBorder: OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(
-                                          formBorderRadius,
-                                        ),
-                                        borderSide: const BorderSide(
-                                          color: Colors.red,
-                                        ),
-                                      ),
-
-                                      focusedErrorBorder:
-                                          OutlineInputBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(
-                                          formBorderRadius,
-                                        ),
-                                        borderSide: const BorderSide(
-                                          color: Colors.red,
-                                        ),
-                                      ),
-
-                                      fillColor: Colors.grey.shade100,
-                                      filled: true,
-
-                                      label: const Text(
-                                        'Email',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                        ),
+                                      borderSide: BorderSide(
+                                        color: AppColor.formFieldColor,
                                       ),
                                     ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        formBorderRadius,
+                                      ),
+                                      borderSide: BorderSide(
+                                        color: AppColor.brandColor,
+                                      ),
+                                    ),
+                                    errorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        formBorderRadius,
+                                      ),
+                                      borderSide: const BorderSide(
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                    focusedErrorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        formBorderRadius,
+                                      ),
+                                      borderSide: const BorderSide(
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                    fillColor: Colors.grey.shade100,
+                                    filled: true,
+                                    label: const Text(
+                                      'Email',
+                                      style: TextStyle(fontSize: 14),
+                                    ),
                                   ),
-
-                                  Obx(
-                                    () => TextFormField(
+                                ),
+                                ValueListenableBuilder<TextEditingValue>(
+                                  valueListenable: _passwordController,
+                                  builder: (context, value, _) {
+                                    return TextFormField(
                                       focusNode: _passwordFocusNode,
-
-                                      obscureText: isObscure.value,
-
-                                      controller:
-                                          passwordController,
-
-                                      validator: (value) =>
-                                          value == ""
-                                              ? "Please enter your password"
-                                              : null,
-
-                                      onFieldSubmitted: (_) {
-                                        if (formKey.currentState!
-                                            .validate()) {
-                                          loginUserNow();
+                                      obscureText: _isObscure,
+                                      controller: _passwordController,
+                                      validator: (val) {
+                                        if (val == null || val.trim().isEmpty) {
+                                          return 'Please enter your password';
                                         }
+                                        return null;
                                       },
-
+                                      onFieldSubmitted: (_) => _submitForm(),
                                       decoration: InputDecoration(
-                                        suffixIcon:
-                                            passwordController
-                                                    .text
-                                                    .isNotEmpty
-                                                ? IconButton(
-                                                    icon: Icon(
-                                                      isObscure.value
-                                                          ? IconsaxPlusLinear
-                                                              .eye
-                                                          : IconsaxPlusLinear
-                                                              .eye_slash,
-                                                    ),
-                                                    onPressed:
-                                                        _togglePasswordView,
-                                                  )
-                                                : null,
-
+                                        suffixIcon: value.text.isNotEmpty
+                                            ? IconButton(
+                                                icon: Icon(
+                                                  _isObscure
+                                                      ? IconsaxPlusLinear.eye
+                                                      : IconsaxPlusLinear
+                                                          .eye_slash,
+                                                ),
+                                                onPressed: _togglePasswordView,
+                                              )
+                                            : null,
                                         alignLabelWithHint: true,
-
                                         contentPadding:
-                                            const EdgeInsets.only(
-                                          left: 16,
-                                        ),
-
-                                        enabledBorder:
-                                            OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(
+                                            const EdgeInsets.only(left: 16),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
                                             formBorderRadius,
                                           ),
                                           borderSide: BorderSide(
-                                            color:
-                                                AppColor.formFieldColor,
+                                            color: AppColor.formFieldColor,
                                           ),
                                         ),
-
-                                        focusedBorder:
-                                            OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
                                             formBorderRadius,
                                           ),
                                           borderSide: BorderSide(
                                             color: AppColor.brandColor,
                                           ),
                                         ),
-
-                                        errorBorder:
-                                            OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(
+                                        errorBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
                                             formBorderRadius,
                                           ),
-                                          borderSide:
-                                              const BorderSide(
+                                          borderSide: const BorderSide(
                                             color: Colors.red,
                                           ),
                                         ),
-
                                         focusedErrorBorder:
                                             OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(
+                                          borderRadius: BorderRadius.circular(
                                             formBorderRadius,
                                           ),
-                                          borderSide:
-                                              const BorderSide(
+                                          borderSide: const BorderSide(
                                             color: Colors.red,
                                           ),
                                         ),
-
-                                        fillColor:
-                                            Colors.grey.shade100,
+                                        fillColor: Colors.grey.shade100,
                                         filled: true,
-
                                         label: const Text(
                                           'Password',
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                          ),
+                                          style: TextStyle(fontSize: 14),
                                         ),
                                       ),
+                                    );
+                                  },
+                                ),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    YourDRSCheckboxWithText(
+                                      labelText: 'Remember me',
+                                      value: _rememberMe,
+                                      onChanged: (checked) {
+                                        setState(() {
+                                          _rememberMe = checked;
+                                        });
+                                      },
                                     ),
-                                  ),
-
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment
-                                            .spaceBetween,
-                                    children: [
-                                      YourDRSCheckboxWithText(
-                                        labelText: 'Remember me',
-                                      ),
-
-                                      TextButton(
-                                        onPressed: () {},
-                                        child: const Text(
-                                          'Forgot Password?',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  FilledButton(
+                                    TextButton(
+                                      onPressed: _showForgotPasswordDialog,
+                                      child: const Text('Forgot Password?'),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: FilledButton(
                                     style: ButtonStyle(
-                                      fixedSize:
-                                          const WidgetStatePropertyAll(
-                                        Size.fromWidth(450),
-                                      ),
-
                                       backgroundColor:
-                                          WidgetStateProperty
-                                              .resolveWith(
+                                          WidgetStateProperty.resolveWith(
                                         (states) {
                                           if (states.contains(
                                             WidgetState.hovered,
                                           )) {
-                                            return AppColor
-                                                .brandSecondaryColor;
+                                            return AppColor.brandSecondaryColor;
                                           }
-
-                                          return AppColor
-                                              .primaryColor;
+                                          return AppColor.primaryColor;
                                         },
                                       ),
-
-                                      padding:
-                                          const WidgetStatePropertyAll(
+                                      padding: const WidgetStatePropertyAll(
                                         EdgeInsets.symmetric(
                                           horizontal: 48,
                                           vertical: 20,
                                         ),
                                       ),
                                     ),
-
-                                    onPressed: () {
-                                      if (formKey.currentState!
-                                          .validate()) {
-                                        loginUserNow();
-                                      }
-                                    },
-
-                                    child: const Text(
-                                      'Sign in',
-                                    ),
+                                    onPressed: _isLoading ? null : _submitForm,
+                                    child: _isLoading
+                                        ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : const Text('Sign in'),
                                   ),
-
-                                  const SizedBox(
-                                    height: 100,
-                                  ),
-
-                                  const Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment
-                                            .spaceBetween,
+                                ),
+                                const SizedBox(height: 48),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: Wrap(
+                                    alignment: WrapAlignment.spaceBetween,
+                                    spacing: 16,
+                                    runSpacing: 8,
                                     children: [
-                                      Text('Terms of Use'),
-                                      Text('Privacy Policy'),
-                                      Text('Cookies'),
-                                      Text('Help Center'),
+                                      _buildFooterLink(
+                                        'Terms of Use',
+                                        'Access to YourDrs EHR is restricted to authorized healthcare personnel.',
+                                      ),
+                                      _buildFooterLink(
+                                        'Privacy Policy',
+                                        'Patient and user records are handled in accordance with clinic privacy policies.',
+                                      ),
+                                      _buildFooterLink(
+                                        'Cookies',
+                                        'Local storage is only used when "Remember me" is enabled.',
+                                      ),
+                                      _buildFooterLink(
+                                        'Help Center',
+                                        'Contact your clinic IT administrator for login or account support.',
+                                      ),
                                     ],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }
