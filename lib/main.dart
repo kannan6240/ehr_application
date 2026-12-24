@@ -7,20 +7,20 @@ import 'package:ehr_application/pages/home.dart';
 import 'package:ehr_application/pages/login_page.dart';
 import 'package:ehr_application/pages/office_dashboard.dart';
 import 'package:ehr_application/pages/provider_dashboard.dart';
+import 'package:ehr_application/pages/virtual_office.dart';
+import 'package:ehr_application/users/user_model.dart';
 import 'package:ehr_application/users/user_preferences.dart';
 import 'package:ehr_application/variables/constants.dart';
 import 'package:flutter/gestures.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
-//import 'package:web/web.dart' as web;
 import 'package:flutter_web_plugins/url_strategy.dart';
-import 'package:web/web.dart' as web;
+import 'package:get/get.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
-  runApp(YourDrsMain());
+  runApp(const YourDrsMain());
 }
 
 class YourDrsMain extends StatefulWidget {
@@ -41,18 +41,18 @@ class _YourDrsMainState extends State<YourDrsMain> {
 
   @override
   Widget build(BuildContext context) {
+    final baseTheme = ThemeData(
+      colorSchemeSeed: AppColor.primaryColor,
+      useMaterial3: true,
+      fontFamily: 'DMSans',
+    );
+
     return AppState(
       title: _title,
       updateTitle: _updateTitle,
       child: GetMaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorSchemeSeed: AppColor.primaryColor,
-          useMaterial3: true,
-          //fontFamily: 'DMSans'
-          fontFamily: 'Plus Jakarta Sans',
-          textTheme: GoogleFonts.dmSansTextTheme(Theme.of(context).textTheme),
-        ),
+        theme: baseTheme,
         initialRoute: '/',
         scrollBehavior: const MaterialScrollBehavior().copyWith(
           dragDevices: {
@@ -68,29 +68,37 @@ class _YourDrsMainState extends State<YourDrsMain> {
           ),
           GetPage(
             name: '/login',
-            page: () => LoginPage(),
+            page: () => const LoginPage(),
           ),
           GetPage(
             name: '/dashboard',
-            page: () => const AuthenticatedShell(
-              initialPage: ShellPage.home,
+            page: () => const AuthenticatedPage(
+              child: YourDrsScaffold(initialPage: ShellPage.home),
             ),
           ),
           GetPage(
             name: '/office-dashboard',
-            page: () => const AuthenticatedShell(
-              initialPage: ShellPage.office,
+            page: () => const AuthenticatedPage(
+              child: YourDrsScaffold(initialPage: ShellPage.office),
             ),
           ),
           GetPage(
             name: '/provider-dashboard',
-            page: () => const AuthenticatedShell(
-              initialPage: ShellPage.provider,
+            page: () => const AuthenticatedPage(
+              child: YourDrsScaffold(initialPage: ShellPage.provider),
+            ),
+          ),
+          GetPage(
+            name: '/virtual-office',
+            page: () => const AuthenticatedPage(
+              child: YourDrsScaffold(initialPage: ShellPage.virtualOffice),
             ),
           ),
           GetPage(
             name: '/episode_activity_statement',
-            page: () => const EpisodeActivityStatement(),
+            page: () => const AuthenticatedPage(
+              child: EpisodeActivityStatement(),
+            ),
           ),
         ],
         unknownRoute: GetPage(
@@ -106,15 +114,40 @@ enum ShellPage {
   home,
   office,
   provider,
+  virtualOffice,
 }
 
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  late final Future<User?> _userFuture;
+  bool _hasRedirected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _userFuture = RememberUserPrefs.readUserInfo();
+  }
+
+  void _redirectOnce(String route) {
+    if (_hasRedirected) return;
+    _hasRedirected = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Get.offAllNamed(route);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: RememberUserPrefs.readUserInfo(),
+    return FutureBuilder<User?>(
+      future: _userFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -122,15 +155,11 @@ class AuthGate extends StatelessWidget {
           );
         }
 
-        if (snapshot.data == null) {
-          return LoginPage();
+        if (snapshot.hasError || snapshot.data == null) {
+          _redirectOnce('/login');
+        } else {
+          _redirectOnce('/dashboard');
         }
-
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (Get.currentRoute == '/') {
-            Get.offNamed('/dashboard');
-          }
-        });
 
         return const Scaffold(
           body: SizedBox.shrink(),
@@ -140,18 +169,48 @@ class AuthGate extends StatelessWidget {
   }
 }
 
-class AuthenticatedShell extends StatelessWidget {
-  final ShellPage initialPage;
+class AuthenticatedPage extends StatefulWidget {
+  final Widget child;
 
-  const AuthenticatedShell({
+  const AuthenticatedPage({
     super.key,
-    required this.initialPage,
+    required this.child,
   });
 
   @override
+  State<AuthenticatedPage> createState() => _AuthenticatedPageState();
+}
+
+class _AuthenticatedPageState extends State<AuthenticatedPage> {
+  Future<User?>? _userFuture;
+  bool _hasRedirected = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (RememberUserPrefs.cachedUser == null) {
+      _userFuture = RememberUserPrefs.readUserInfo();
+    }
+  }
+
+  void _redirectToLoginOnce() {
+    if (_hasRedirected) return;
+    _hasRedirected = true;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Get.offAllNamed('/login');
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return FutureBuilder(
-      future: RememberUserPrefs.readUserInfo(),
+    if (RememberUserPrefs.cachedUser != null) {
+      return widget.child;
+    }
+
+    return FutureBuilder<User?>(
+      future: _userFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
@@ -159,21 +218,14 @@ class AuthenticatedShell extends StatelessWidget {
           );
         }
 
-        if (snapshot.data == null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            Get.offAllNamed('/');
-          });
-
+        if (snapshot.hasError || snapshot.data == null) {
+          _redirectToLoginOnce();
           return const Scaffold(
             body: SizedBox.shrink(),
           );
         }
 
-        // IMPORTANT:
-        // The actual Scaffold + Header lives here.
-        return YourDrsScaffold(
-          initialPage: initialPage,
-        );
+        return widget.child;
       },
     );
   }
@@ -199,18 +251,49 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
   @override
   void initState() {
     super.initState();
-
     currentPage = widget.initialPage;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _syncHeaderTitle(currentPage);
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant YourDrsScaffold oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialPage != widget.initialPage) {
+      currentPage = widget.initialPage;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _syncHeaderTitle(currentPage);
+      });
+    }
+  }
+
+  void _syncHeaderTitle(ShellPage page) {
+    final appState = AppState.of(context);
+    if (appState == null) return;
+
+    final expectedTitle = switch (page) {
+      ShellPage.office => 'Office Dashboard',
+      ShellPage.provider => 'Provider Dashboard',
+      ShellPage.virtualOffice => 'Virtual Office',
+      ShellPage.home => '',
+    };
+
+    if (appState.title != expectedTitle) {
+      appState.updateTitle(expectedTitle);
+    }
   }
 
   Widget _bodyForPage(ShellPage page) {
     switch (page) {
       case ShellPage.office:
         return const OfficeDashboard();
-
       case ShellPage.provider:
         return const ProviderDashboard();
-
+      case ShellPage.virtualOffice:
+        return const VirtualOffice();
       case ShellPage.home:
         return const YourDrsHome();
     }
@@ -218,25 +301,24 @@ class _YourDrsScaffoldState extends State<YourDrsScaffold> {
 
   void updateBody(Widget newBody) {
     String path = '/dashboard';
-    ShellPage page = ShellPage.home;
+    String title = '';
 
     if (newBody is ProviderDashboard) {
       path = '/provider-dashboard';
-      page = ShellPage.provider;
+      title = 'Provider Dashboard';
     } else if (newBody is OfficeDashboard) {
       path = '/office-dashboard';
-      page = ShellPage.office;
+      title = 'Office Dashboard';
+    } else if (newBody is VirtualOffice) {
+      path = '/virtual-office';
+      title = 'Virtual Office';
     }
 
-    setState(() {
-      currentPage = page;
-    });
+    AppState.of(context)?.updateTitle(title);
 
-    web.window.history.pushState(
-      null,
-      '',
-      path,
-    );
+    if (Get.currentRoute != path) {
+      Get.toNamed(path);
+    }
   }
 
   @override

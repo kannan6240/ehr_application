@@ -9,17 +9,15 @@ class User {
   User(this.user_id, this.user_name, this.user_email, this.user_password);
 
   factory User.fromJson(Map<String, dynamic> json) => User(
-    int.parse(json["user_id"]),
-    json["user_name"],
-    json["user_email"],
-    json["user_password"],
-
-  );
+    int.tryParse(json['user_id']?.toString() ?? '') ?? 0,
+        json['user_name']?.toString() ?? '',
+        json['user_email']?.toString() ?? '',
+        json['user_password']?.toString() ?? '',
+      );
 
   Map<String, dynamic> toJson() => {
         'user_id': user_id.toString(),
         'user_name': user_name,
         'user_email': user_email,
-        'user_password': user_password,
       };
 }
