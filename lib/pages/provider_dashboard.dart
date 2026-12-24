@@ -6,12 +6,12 @@ import 'package:ehr_application/elements/components/filter_dropdown.dart';
 import 'package:ehr_application/elements/components/quick_appointment.dart';
 import 'package:ehr_application/elements/ui_components/app_loading.dart';
 import 'package:ehr_application/variables/constants.dart';
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:http/http.dart' as http;
 import 'package:iconsax_plus/iconsax_plus.dart';
 import 'package:like_button/like_button.dart';
-import 'package:web/web.dart' as web;
 import 'package:get/get.dart';
 
 class ProviderDashboard extends StatefulWidget {
@@ -30,17 +30,19 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
   bool _sortAscending = true;
   List<Map<String, dynamic>> _allAppointments = [];
   bool isLoading = true;
+  String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
-    _dataSource = CustomDataTableSource([], _updateSelectedCount, _onRowTap);
+    _dataSource = CustomDataTableSource([], _updateSelectedCount);
     _fetchData(); // Call the method to fetch data
   }
 
   Future<void> _fetchData() async {
     setState(() {
       isLoading = true;
+      _errorMessage = null;
     });
 
     try {
@@ -48,16 +50,19 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         Uri.parse(API.patientAppointment),
       );
 
+      if (!mounted) return;
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
 
-        if (data['success'] == true) {
-          final List<dynamic> appointments = data['appointments'];
+        if (data is Map && data['success'] == true && data['appointments'] is List) {
+          final List<dynamic> appointments = data['appointments'] as List<dynamic>;
 
-          final List<Map<String, dynamic>> appointmentsList = List<Map<String, dynamic>>.from(
+          final List<Map<String, dynamic>> appointmentsList =
+              List<Map<String, dynamic>>.from(
             appointments.map(
               (appointment) => Map<String, dynamic>.from(
-                appointment,
+                appointment as Map,
               ),
             ),
           );
@@ -75,18 +80,23 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
                 appointmentsList,
               ),
               _updateSelectedCount,
-              _onRowTap,
             );
             isLoading = false;
+            _errorMessage = null;
           });
         } else {
-          debugPrint(
-            'Error: ${data['message']}',
-          );
+          final message = (data is Map ? data['message'] : null)?.toString() ??
+              'Unable to load appointments.';
+          setState(() {
+            isLoading = false;
+            _errorMessage = message;
+          });
+          debugPrint('Error: $message');
         }
       } else {
         setState(() {
           isLoading = false;
+          _errorMessage = 'Failed to fetch data (${response.statusCode})';
         });
 
         debugPrint(
@@ -95,8 +105,10 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         );
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         isLoading = false;
+        _errorMessage = 'Failed to fetch appointments: $e';
       });
 
       debugPrint(
@@ -111,13 +123,6 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
 
   void _clearSelectedRows() {
     setState(() => _dataSource.clearSelection());
-  }
-
-  void _onRowTap(int rowIndex) {
-    web.window.open(
-      '/episode_activity_statement?rowIndex=$rowIndex',
-      '_blank',
-    );
   }
 
   void _sort(
@@ -152,6 +157,65 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
     });
   }
 
+  static DateTime _parseSortableDate(String raw) {
+    final value = raw.trim();
+    if (value.isEmpty) return DateTime.fromMillisecondsSinceEpoch(0);
+    final iso = DateTime.tryParse(value);
+    if (iso != null) return iso;
+
+    final slashOrDash = value.split(RegExp(r'[-/]'));
+    if (slashOrDash.length == 3) {
+      final a = int.tryParse(slashOrDash[0]);
+      final b = int.tryParse(slashOrDash[1]);
+      final c = int.tryParse(slashOrDash[2].split(' ').first);
+      if (a != null && b != null && c != null) {
+        if (c > 31) {
+          // dd-MM-yyyy or MM-dd-yyyy -> prefer dd-MM-yyyy when a > 12
+          final day = a > 12 ? a : b;
+          final month = a > 12 ? b : a;
+          return DateTime(c, month, day);
+        }
+      }
+    }
+    return DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
+  static int _parseSortableMinutes(String raw) {
+    final value = raw.trim().toUpperCase();
+    if (value.isEmpty) return -1;
+    final parts = value.replaceAll(RegExp(r'[^0-9:]'), '').split(':');
+    if (parts.length < 2) return -1;
+    var hour = int.tryParse(parts[0]) ?? 0;
+    final minute = int.tryParse(parts[1]) ?? 0;
+    if (value.contains('PM') && hour < 12) hour += 12;
+    if (value.contains('AM') && hour == 12) hour = 0;
+    return hour * 60 + minute;
+  }
+
+  void _sortDate(
+    String Function(Map<String, dynamic> row) getField,
+    int columnIndex,
+    bool ascending,
+  ) {
+    _sortNumber(
+      (row) => _parseSortableDate(getField(row)).millisecondsSinceEpoch,
+      columnIndex,
+      ascending,
+    );
+  }
+
+  void _sortTime(
+    String Function(Map<String, dynamic> row) getField,
+    int columnIndex,
+    bool ascending,
+  ) {
+    _sortNumber(
+      (row) => _parseSortableMinutes(getField(row)),
+      columnIndex,
+      ascending,
+    );
+  }
+
   void _applyFilters(
     String? provider,
     String? location,
@@ -170,29 +234,21 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
       }).toList();
     }
 
-    // LOCATION
-    if (location != null && location.isNotEmpty) {
+    // LOCATION (or favorite fallback when location not explicitly picked)
+    final effectiveLocation =
+        (location != null && location.isNotEmpty) ? location : favorite;
+    if (effectiveLocation != null && effectiveLocation.isNotEmpty) {
       filtered = filtered.where((row) {
         final rowLocation = (row['location'] ?? '').toString().trim().toLowerCase();
 
-        return rowLocation == location.trim().toLowerCase();
+        return rowLocation == effectiveLocation.trim().toLowerCase();
       }).toList();
     }
-
-    /*
-   * Favorite Filter is NOT applied here yet.
-   *
-   * Your Favorite Filter currently contains
-   * saved filter names/locations, rather than
-   * a direct patient_appointments database
-   * column.
-   */
 
     setState(() {
       _dataSource = CustomDataTableSource(
         filtered,
         _updateSelectedCount,
-        _onRowTap,
       );
 
       _selectedRowCount = 0;
@@ -213,7 +269,6 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
           _allAppointments,
         ),
         _updateSelectedCount,
-        _onRowTap,
       );
 
       _selectedRowCount = 0;
@@ -234,6 +289,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
           onClearSelection: _clearSelectedRows,
           onApplyFilter: _applyFilters,
           onClearFilter: _clearFilters,
+          onRefresh: _fetchData,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 48),
@@ -249,19 +305,21 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
             minWidth: 4000,
             autoRowsToHeight: false,
             wrapInCard: false,
-            availableRowsPerPage: [10, 20, 30, 40, 50],
+            availableRowsPerPage: const [10, 20, 30, 40, 50],
             controller: _paginatorController,
             headingRowColor: WidgetStateColor.resolveWith((_) => Colors.blueGrey[50]!),
             isHorizontalScrollBarVisible: true,
             isVerticalScrollBarVisible: true,
             fit: FlexFit.tight,
             onRowsPerPageChanged: (value) {
-              _rowsPerPage = value!;
+              if (value != null) {
+                setState(() {
+                  _rowsPerPage = value;
+                });
+              }
             },
             initialFirstRowIndex: 0,
-            onPageChanged: (rowIndex) {
-              //print(rowIndex / _rowsPerPage);
-            },
+            onPageChanged: (rowIndex) {},
             datarowCheckboxTheme: primaryTheme.checkboxTheme,
             headingCheckboxTheme: primaryTheme.checkboxTheme,
             border: TableBorder(
@@ -274,6 +332,29 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
             ),
           ),
         ),
+        if (_errorMessage != null && !isLoading)
+          Positioned.fill(
+            top: 48,
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.92),
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _errorMessage!,
+                      style: const TextStyle(color: Colors.red, fontSize: 14),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: _fetchData,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         if (isLoading)
           Positioned.fill(
             top: 48,
@@ -340,7 +421,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
           label: const Text('Date of birth'),
           size: ColumnSize.M,
           onSort: (columnIndex, ascending) {
-            _sort(
+            _sortDate(
               (row) => (row['patient_dob'] ?? '').toString(),
               columnIndex,
               ascending,
@@ -440,7 +521,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         DataColumn2(
           label: const Text('Date of Incident'),
           onSort: (columnIndex, ascending) {
-            _sort(
+            _sortDate(
               (row) => (row['date_of_incident'] ?? '').toString(),
               columnIndex,
               ascending,
@@ -473,7 +554,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         DataColumn2(
           label: const Text('Appointment Date'),
           onSort: (columnIndex, ascending) {
-            _sort(
+            _sortDate(
               (row) => (row['appointment_date'] ?? '').toString(),
               columnIndex,
               ascending,
@@ -484,7 +565,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         DataColumn2(
           label: const Text('Appointment time'),
           onSort: (columnIndex, ascending) {
-            _sort(
+            _sortTime(
               (row) => (row['appointment_time'] ?? '').toString(),
               columnIndex,
               ascending,
@@ -561,7 +642,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         DataColumn2(
           label: const Text('Created On'),
           onSort: (columnIndex, ascending) {
-            _sort(
+            _sortDate(
               (row) => (row['created_on'] ?? '').toString(),
               columnIndex,
               ascending,
@@ -583,7 +664,7 @@ class _ProviderDashboardState extends State<ProviderDashboard> {
         DataColumn2(
           label: const Text('Last Modified On'),
           onSort: (columnIndex, ascending) {
-            _sort(
+            _sortDate(
               (row) => (row['last_modified_on'] ?? '').toString(),
               columnIndex,
               ascending,
@@ -602,9 +683,8 @@ class CustomDataTableSource extends DataTableSource {
   final List<Map<String, dynamic>> _fullData;
   final Function(int) onSelectionChanged;
   final Set<int> _selectedRows = {};
-  final Function(int) onRowTap;
 
-  CustomDataTableSource(this._fullData, this.onSelectionChanged, this.onRowTap);
+  CustomDataTableSource(this._fullData, this.onSelectionChanged);
 
   int get totalRows => _fullData.length;
 
@@ -662,30 +742,30 @@ class CustomDataTableSource extends DataTableSource {
                 (_fullData[index]['patient_id'] ?? '').toString(),
               ),
             ), // assuming `case_number` is the field name
-            DataCell(Text('${_fullData[index]['patient_first_name'] ?? ''} ${_fullData[index]['patient_last_name'] ?? ''}')),
-            DataCell(Text(_fullData[index]['patient_dob'])),
-            DataCell(Text(_fullData[index]['patient_gender'])),
-            DataCell(Text(_fullData[index]['patient_cell_num'])),
-            DataCell(Text(_fullData[index]['patient_home_num'])),
-            DataCell(Text(_fullData[index]['patient_work_num'])),
-            DataCell(Text(_fullData[index]['patient_email'])),
-            DataCell(Text(_fullData[index]['patient_auth'])),
-            DataCell(Text(_fullData[index]['case_type'])),
-            DataCell(Text(_fullData[index]['incident_type'])),
-            DataCell(Text(_fullData[index]['date_of_incident'])),
-            DataCell(Text(_fullData[index]['provider_name'])),
-            DataCell(Text(_fullData[index]['appointment_type'])),
-            DataCell(Text(_fullData[index]['appointment_date'])),
-            DataCell(Text(_fullData[index]['appointment_time'])),
-            DataCell(Text(_fullData[index]['reason_of_visit'])),
-            DataCell(Text(_fullData[index]['appointment_memo'])),
-            DataCell(Text(_fullData[index]['appointment_status'] ?? '')),
-            DataCell(Text(_fullData[index]['dictation_status'] ?? '')),
-            DataCell(Text(_fullData[index]['superbill_status'] ?? '')),
-            DataCell(Text(_fullData[index]['created_by'] ?? '')),
-            DataCell(Text(_fullData[index]['created_on'] ?? '')),
-            DataCell(Text(_fullData[index]['last_modified_by'] ?? '')),
-            DataCell(Text(_fullData[index]['last_modified_on'] ?? '')),
+            DataCell(Text('${_fullData[index]['patient_first_name'] ?? ''} ${_fullData[index]['patient_last_name'] ?? ''}'.trim())),
+            DataCell(Text((_fullData[index]['patient_dob'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['patient_gender'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['patient_cell_num'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['patient_home_num'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['patient_work_num'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['patient_email'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['patient_auth'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['case_type'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['incident_type'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['date_of_incident'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['provider_name'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['appointment_type'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['appointment_date'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['appointment_time'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['reason_of_visit'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['appointment_memo'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['appointment_status'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['dictation_status'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['superbill_status'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['created_by'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['created_on'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['last_modified_by'] ?? '').toString())),
+            DataCell(Text((_fullData[index]['last_modified_on'] ?? '').toString())),
             DataCell(
               IconButton(
                 icon: const Icon(Icons.open_in_new),
@@ -728,6 +808,7 @@ class FilterBar extends StatelessWidget {
   ) onApplyFilter;
 
   final VoidCallback onClearFilter;
+  final VoidCallback onRefresh;
 
   const FilterBar({
     super.key,
@@ -735,6 +816,7 @@ class FilterBar extends StatelessWidget {
     required this.onClearSelection,
     required this.onApplyFilter,
     required this.onClearFilter,
+    required this.onRefresh,
   });
 
   @override
@@ -809,24 +891,35 @@ class FilterBar extends StatelessWidget {
               const QuickAppointment(),
               const SizedBox(width: 16),
               IconButton(
-                  constraints: BoxConstraints(
-                    maxHeight: 48,
-                    maxWidth: 48,
-                  ),
-                  style: primaryTheme.iconButtonTheme.style,
-                  iconSize: 18,
-                  onPressed: () {},
-                  icon: const Icon(IconsaxPlusLinear.setting_2)),
-              const SizedBox(width: 16),
-              IconButton(
-                constraints: BoxConstraints(
+                tooltip: 'Refresh Appointments',
+                constraints: const BoxConstraints(
                   maxHeight: 48,
                   maxWidth: 48,
                 ),
                 style: primaryTheme.iconButtonTheme.style,
                 iconSize: 18,
-                onPressed: () {},
-                icon: Icon(
+                onPressed: onRefresh,
+                icon: const Icon(IconsaxPlusLinear.refresh),
+              ),
+              const SizedBox(width: 16),
+              IconButton(
+                tooltip: 'Print Schedule',
+                constraints: const BoxConstraints(
+                  maxHeight: 48,
+                  maxWidth: 48,
+                ),
+                style: primaryTheme.iconButtonTheme.style,
+                iconSize: 18,
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Use browser print (Ctrl+P) to print the current table.',
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(
                   IconsaxPlusLinear.printer,
                 ),
               ),
